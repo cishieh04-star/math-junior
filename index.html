@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國中數學　名師教室</title>
+    <style>
+        body { 
+            font-family: "Helvetica Neue", Arial, sans-serif; 
+            padding: 20px; 
+            /* 放寬最大寬度，讓 4 個選項有足夠空間顯示不擁擠 */
+            max-width: 1200px; 
+            margin: auto; 
+            background-color: #9c978a; 
+        }
+
+        /* 統一的按鈕樣式類別 */
+        .box {
+            padding: 12px 10px; /* 稍微縮小左右內距避免字被擠壓 */
+            margin: 10px 0;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            /* 讓按鈕內文字完美垂直/水平置中 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        /* 階層 1：深藍底白字標題 */
+        .header-box { 
+            background: #0b0573; color: #ffffff; 
+            font-size: 1.5em; margin-bottom: 20px;
+        }
+        
+        /* 階層 2：黃底黑字副標題 */
+        .category-box { 
+            background: #f1c40f; color: #000000; 
+            font-size: 1.1em; width: fit-content; margin: 10px auto; 
+        }
+        
+        /* 階層 3：橘色按鈕 Grid 佈局 */
+        ul { 
+            list-style-type: none; 
+            padding: 0; 
+            display: grid; 
+            /* 關鍵修改：強制設定為 4 個一排 */
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 15px; 
+        }
+        
+        .game-link { 
+            background: #d35400; color: #ffffff; 
+            font-size: 1.1em; 
+            transition: transform 0.2s;
+            height: 100%; /* 讓每一排的按鈕高度自動對齊一致 */
+            margin: 0;
+        }
+        .game-link:hover { transform: scale(1.02); }
+
+        a { text-decoration: none; color: inherit; width: 100%; }
+
+        /* RWD 微調：如果是在直立的小螢幕手機上觀看，字體自動縮小以防破版 */
+        @media (max-width: 768px) {
+            .game-link { font-size: 0.9em; padding: 10px 5px; }
+            ul { gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="box header-box">國中數學　名師教室</div>
+    <div class="box category-box">請選擇章節</div>
+
+    <ul id="game-list"></ul>
+
+    <script>
+        const version = "2";
+        const games = [
+            { name: "第1章<br>整數的運算", file: "math-7-1.html" },
+            { name: "第2章<br>分數的運算", file: "math-7-2.html" }
+        ];
+
+        const listElement = document.getElementById('game-list');
+        
+        /* 透過迴圈中的 index 自動幫每一個項目加上流水編號 */
+        games.forEach((game, index) => {
+            const li = document.createElement('li');
+            const displayNumber = index + 1; // 自動計算編號 (1, 2, 3...)
+            li.innerHTML = `<div class="box game-link"><a href="${game.file}?v=${version}">${displayNumber}.${game.name}</a></div>`;
+            listElement.appendChild(li);
+        });
+    </script>
+
+    <!-- ===== 2026-12 每個單元旁邊加「名師教室」按鈕：點了直接進名師教室 ===== -->
+    <style>
+      .game-link.has-mst{display:flex !important;flex-direction:column !important;justify-content:space-between;align-items:stretch !important}
+      .mst-link{display:block;width:auto !important;flex:0 0 auto;margin-top:8px;min-width:0;line-height:1.25;padding:6px 4px;border-radius:999px;background:linear-gradient(#ffe066,#fcc419);color:#5c3c00 !important;font-weight:900;font-size:.85em;box-shadow:0 3px 0 #e8a200;text-align:center}
+      .mst-link:active{transform:translateY(2px);box-shadow:0 1px 0 #e8a200}
+    </style>
+    <script>
+      (function(){
+        document.querySelectorAll('#game-list li').forEach(function(li){
+          var a=li.querySelector('a');if(!a)return;
+          var m=(a.getAttribute('href')||'').match(/^(math-\d+-\d+\.html)(\?v=([^&]*))?/);if(!m)return;
+          var b=document.createElement('a');b.className='mst-link';
+          b.href=m[1]+'?class=1'+(m[3]?'&v='+m[3]:'');
+          b.innerHTML='<span>👩‍🏫</span> <span style="white-space:nowrap">名師教室</span>';
+          a.parentNode.appendChild(b);a.parentNode.classList.add('has-mst');
+        });
+      })();
+    </script>
+</body>
+</html>
