@@ -4351,6 +4351,53 @@ LS('j3','對照課本：除法','我們的說法，和課本的說法，是同�
 
 Object.assign(LES_SET,{e8:['i0','i4','i5','i1','i2','i3','i6','i7'],e9:['j1','j2','j3']});
 
+/* ===== 7-1 第8段：水庫水位（新版：一天一天看、影片倒著播） ===== */
+const RVW={y0:128,u:9.5,days:['前天','昨天','今天','明天','後天']};
+function rvFig(){const Y=v=>RVW.y0-v*RVW.u;let tk='';for(let v=-10;v<=10;v+=2){const y=Y(v);tk+=`<line x1="246" y1="${y}" x2="${v%4===0?262:256}" y2="${y}" stroke="#495057" stroke-width="2"/>`;if(v%4===0)tk+=`<text x="268" y="${y+6}" font-size="17" font-weight="900" fill="${v>0?'#1971c2':v<0?'#e03131':'#212529'}">${v>0?'＋'+v:v<0?'−'+(-v):'0'}</text>`}
+  let dc='';RVW.days.forEach((d,k)=>{const x=14+k*76;dc+=`<g class="rvd" data-k="${k}"><rect x="${x}" y="252" width="68" height="46" rx="8" fill="#fff" stroke="#adb5bd" stroke-width="2"/><text x="${x+34}" y="272" text-anchor="middle" font-size="17" font-weight="900" fill="#212529">${d}</text><text class="rvn" x="${x+34}" y="292" text-anchor="middle" font-size="15" font-weight="900" fill="${k<2?'#e03131':k>2?'#1971c2':'#495057'}" opacity="0">${k===2?'0':k<2?'−'+(2-k):'＋'+(k-2)}</text></g>`});
+  return `<svg class="rv71" viewBox="0 0 400 300" style="width:100%;height:100%"><rect x="40" y="26" width="200" height="216" rx="6" fill="#f8f9fa" stroke="#495057" stroke-width="3"/>
+<rect class="rvw" x="42" y="${RVW.y0}" width="196" height="${240-RVW.y0}" fill="#74c0fc" opacity=".85"/><line class="rvs" x1="42" x2="238" y1="${RVW.y0}" y2="${RVW.y0}" stroke="#1864ab" stroke-width="4"/>
+<line x1="36" x2="244" y1="${RVW.y0}" y2="${RVW.y0}" stroke="#212529" stroke-width="2" stroke-dasharray="6 5"/><text x="0" y="${RVW.y0+5}" font-size="13" font-weight="900" fill="#212529">今天</text>
+<line x1="250" y1="${Y(10)}" x2="250" y2="${Y(-10)}" stroke="#495057" stroke-width="3"/>${tk}
+<text class="rvl" x="140" y="${RVW.y0-10}" text-anchor="middle" font-size="24" font-weight="900" fill="#1864ab"></text>
+<text class="rvp" x="288" y="18" font-size="14" font-weight="900" fill="#1971c2" opacity="0">比今天高：＋</text><text class="rvm" x="288" y="244" font-size="14" font-weight="900" fill="#e03131" opacity="0">比今天低：−</text>
+<g class="rva" opacity="0"><rect x="300" y="96" width="96" height="62" rx="10" fill="#fff3bf" stroke="#f08c00" stroke-width="2"/><text class="rvat" x="348" y="122" text-anchor="middle" font-size="16" font-weight="900" fill="#212529"></text><text class="rvaa" x="348" y="149" text-anchor="middle" font-size="20" font-weight="900"></text></g>
+${dc}</svg>`}
+const rvQ=(r,s)=>r&&r.querySelector(s);
+function rvLevel(r,v,ms){const w=rvQ(r,'.rvw'),s=rvQ(r,'.rvs'),l=rvQ(r,'.rvl');if(!w)return;ms=ms||1800;const y1=RVW.y0-v*RVW.u,y0=+s.getAttribute('y1'),t0=performance.now();animHold(ms+200);
+  const lab=v>0?'＋'+v:v<0?'−'+(-v):'0';
+  const f=t=>{const p=Math.min(1,(performance.now()-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,y=y0+(y1-y0)*e;w.setAttribute('y',y);w.setAttribute('height',240-y);s.setAttribute('y1',y);s.setAttribute('y2',y);l.setAttribute('y',y-10);
+    const cur=Math.round((RVW.y0-y)/RVW.u);l.textContent=p<1?(cur>0?'＋'+cur:cur<0?'−'+(-cur):'0'):lab;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f);try{tap8()}catch(e){}}
+function rvDay(r,k){if(!r)return;r.querySelectorAll('.rvd rect').forEach((e,j)=>{e.setAttribute('fill',j===k?'#ffd43b':'#fff');e.setAttribute('stroke',j===k?'#f08c00':'#adb5bd')})}
+function rvRate(r,v){const g=rvQ(r,'.rva');if(!g)return;g.setAttribute('opacity','1');rvQ(r,'.rvat').textContent='每天';const a=rvQ(r,'.rvaa');a.textContent=v>0?'⬆ 上升'+v:'⬇ 下降'+(-v);a.setAttribute('fill',v>0?'#1971c2':'#e03131')}
+function rvReset(r){rvLevel(r,0,900);rvDay(r,2)}
+function rvSum(r){const sv=r&&r.querySelector('svg.rv71');if(!sv)return;const st=document.createElement('div');st.style.cssText='width:100%;height:100%';sv.replaceWith(st);const C=[['上升，2天後','＋8'],['上升，2天前','−8'],['下降，2天後','−8'],['下降，2天前','＋8']];
+  st.innerHTML=`<div class="rvsum">${C.map((c,k)=>{const v=+c[1].replace('＋','').replace('−','-');const y=60-v*4.5;return `<div class="rvc" style="opacity:0"><svg viewBox="0 0 120 130"><rect x="20" y="10" width="80" height="100" rx="4" fill="#f8f9fa" stroke="#495057" stroke-width="2"/><rect x="21" y="${y}" width="78" height="${109-y}" fill="#74c0fc"/><line x1="14" x2="106" y1="60" y2="60" stroke="#212529" stroke-dasharray="4 3"/><text x="60" y="${y-4}" text-anchor="middle" font-size="16" font-weight="900" fill="${v>0?'#1971c2':'#e03131'}">${c[1]}</text></svg><b>${c[0]}</b></div>`}).join('')}</div>`;
+  st.querySelectorAll('.rvc').forEach((e,k)=>later(()=>{e.style.transition='opacity .6s';e.style.opacity=1;try{tap8()}catch(x){}},k*1000));animHold(4200)}
+document.head.insertAdjacentHTML('beforeend',`<style>.rvsum{display:grid;grid-template-columns:1fr 1fr;gap:4%;width:100%;height:100%;padding:2%;box-sizing:border-box}.rvc{display:flex;flex-direction:column;align-items:center;min-height:0}.rvc svg{flex:1 1 0;min-height:0;width:100%}.rvc b{font-size:calc(var(--u,10px)*1.3);font-weight:900}</style>`);
+LS('i1','水庫的水位：一天一天看','水庫每天上升或下降，2天後、2天前的水面在哪裡？',rvFig,[
+ ['我們用水庫的水位，看看負數乘負數，為什麼會變成正的。','',r=>rvDay(r,2),1200],
+ ['今天的水面，我們把它當作0。比今天高，記成正的；比今天低，記成負的。','水面：比今天高＋，比今天低−',r=>{const p=rvQ(r,'.rvp'),m=rvQ(r,'.rvm');p&&p.setAttribute('opacity','1');later(()=>m&&m.setAttribute('opacity','1'),1000);animHold(1500)},1300],
+ ['時間也一樣：今天以後的日子，記成正的；今天以前的日子，記成負的。','時間：以後＋，以前−',r=>{r.querySelectorAll('.rvn').forEach((e,k)=>later(()=>e.setAttribute('opacity','1'),[2,3,4,1,0].indexOf(k)*500));animHold(2800)},1300],
+ ['第一種：水庫每天上升4公分，記成正4。','每天上升4公分：＋4',r=>rvRate(r,4),1200],
+ ['明天，水面上升4公分，到正4。','明天：＋4',r=>{rvDay(r,3);later(()=>rvLevel(r,4),500)},1200],
+ ['後天，再上升4公分，到正8。','後天：＋8',r=>{rvDay(r,4);later(()=>rvLevel(r,8),500)},1200],
+ ['所以2天後，水面比今天高8公分。正4乘以正2，等於正8。','(＋4)×(＋2)＝＋8',null,1600],
+ ['第二種：一樣每天上升4公分。那2天前，水面在哪裡？','每天上升4公分，2天前？',r=>rvReset(r),1600],
+ ['我們把影片倒著播。每天都在上升，所以昨天的水面，一定比今天低4公分，在負4。','昨天：−4',r=>{rvDay(r,1);later(()=>rvLevel(r,-4,2200),500)},1400],
+ ['前天，又比昨天低4公分，在負8。','前天：−8',r=>{rvDay(r,0);later(()=>rvLevel(r,-8,2200),500)},1300],
+ ['所以2天前，水面比今天低8公分。正4乘以負2，等於負8。時間倒回去，上升就變成下降，方向轉了一次。','(＋4)×(−2)＝−8',null,2000],
+ ['第三種：水庫每天下降4公分，記成負4。','每天下降4公分：−4',r=>{rvReset(r);later(()=>rvRate(r,-4),900)},1600],
+ ['明天，水面下降4公分，到負4。','明天：−4',r=>{rvDay(r,3);later(()=>rvLevel(r,-4),500)},1200],
+ ['後天，再下降4公分，到負8。','後天：−8',r=>{rvDay(r,4);later(()=>rvLevel(r,-8),500)},1200],
+ ['所以2天後，水面比今天低8公分。負4乘以正2，等於負8。','(−4)×(＋2)＝−8',null,1600],
+ ['第四種：一樣每天下降4公分。那2天前呢？','每天下降4公分，2天前？',r=>rvReset(r),1600],
+ ['再把影片倒著播。每天都在下降，所以昨天的水面，一定比今天高4公分，在正4。','昨天：＋4',r=>{rvDay(r,1);later(()=>rvLevel(r,4,2200),500)},1400],
+ ['前天，又比昨天高4公分，在正8。','前天：＋8',r=>{rvDay(r,0);later(()=>rvLevel(r,8,2200),500)},1300],
+ ['所以2天前，水面比今天高8公分。負4乘以負2，等於正8。下降，再加上時間倒回去，方向轉了兩次，又變回往上。','(−4)×(−2)＝＋8',null,2200],
+ ['四種情況排在一起看：上升，2天後，高8公分；上升，2天前，低8公分；下降，2天後，低8公分；下降，2天前，高8公分。','',r=>rvSum(r),2000],
+ ['負數乘負數是正的，就像下降的影片倒著播，看起來反而是在上升。','負×負＝正',null,1800]]);
+
 /* ===== 國一 題型練習：共用卡片 ===== */
 const cdP=rows=>`<div class="cdP">${rows.map((x,i)=>`<div data-i="${i}">${tokH(x)}</div>`).join('')}</div>`;
 function cdPOn(r,i){const e=r&&r.querySelector(`.cdP div[data-i="${i}"]`);if(e){e.classList.add('on');tap8()}animHold(600)}
