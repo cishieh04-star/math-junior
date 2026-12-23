@@ -3249,7 +3249,7 @@ const POP=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.5)',transformOrigin
 /* 指數：3^2 → 3²（畫面上） */
 {const _f=fracHTML;fracHTML=function(s){return _f(s).replace(/\^(−?\d+|n)/g,'<sup>$1</sup>')}}
 /* 唸法：負號、指數、絕對值 */
-{const _sp=spoken;spoken=function(s){s=String(s)
+{const _sp=spoken;spoken=function(s){s=String(s).replace(/(\d)：/g,'$1，')
   .replace(/（　　）/g,'多少').replace(/（　）/g,'').replace(/＿+|_{2,}|ˉ{2,}/g,'，多少，')
   .replace(/選\(([A-D])\)/g,'選$1').replace(/\((\d)\)/g,'，第$1小題，').replace(/\(([A-D])\)/g,'，選項$1，')
   .replace(/(\d+)\[(\d+)\/(\d+)\]/g,'$1又[$2/$3]')
@@ -3580,7 +3580,7 @@ LS('e1a','x 是一個箱子','一個箱子裡裝了一些糖果，我們不知�
 LS('e2a','等號：兩邊一樣重','3x＋2＝14 是什麼意思？',()=>scFig(['x','x','x','1','1'],['1','1','1','1','1','1','1','1','1','1','1','1','1','1'],{title:'3x＋2 ＝ 14'}),[
  ['等號的意思，不是「答案是」，而是兩邊一樣多。','＝：兩邊一樣多',null,1300],
  ['就像一個天平：左邊放3箱糖果和2顆糖果，右邊放14顆糖果，天平是平的。','3x＋2 ＝ 14',null,1600],
- ['這種有等號、有一個未知數x、x沒有次方的式子，叫做一元一次方程式。','一元：一個未知數　一次：x 沒有次方',null,1700],
+ ['這種有等號、有一個未知數x的式子：x就是x的1次方，平常1次方的1不寫出來；x最高只到1次方，就叫做一元一次方程式。','一元：一個未知數　一次：x 是1次方（x＝x¹）',null,2600],
  ['這一章，我們就是要找出：一個箱子裡，到底有幾顆糖果。',null,null,1300]]);
 LS('e3a','從數字到□，再到x','買3枝筆，再買一本15元的筆記本，一共花了63元。',()=>cd73(['買3枝筆，每枝16元，再買一本15元的筆記本','3×16＋15＝48＋15＝63（元）','每枝不知道多少錢：3×□＋15＝63','倒著算：63−15＝48，48÷3＝16，□＝16','用 x 代替□：3x＋15＝63，x＝16']),[
  ['先看我們國小就會的：買3枝筆，每枝16元，再買一本15元的筆記本。','每枝16元＋筆記本15元',r=>cdOn73(r,0),1500],
@@ -3862,10 +3862,10 @@ PB73('e9a','題型2：倒著算出另一個人','小華身上有x元，小華身
  ['兩人共有：x加3分之(x加5)。','x＋[x＋5/3]',r=>cdOn73(r,2),1500],
  ['x寫成3分之3x，通分相加，等於3分之(4x加5)元。','[4x＋5/3]',r=>cdOn73(r,3),2000],
  ['用數字檢查：小華10元，小明就是5元，5的3倍是15，少5是10，對了。兩人共15元；把10代入3分之(4x加5)，也是15。','x＝10 → 15 ✔',r=>cdOn73(r,4),3000]]);
-PB73('e10a','題型3：哪一個是一元一次方程式','下列何者為一元一次方程式？(A)3x＝7　(B)x＋3　(C)x＋7＝x²　(D)2x＋y＝1',['一元：只有一種未知數','一次：x 沒有平方','方程式：要有等號','(B) 沒有等號　(C) 有 x²　(D) 有 x 和 y','答案：(A) 3x＝7'],[
+PB73('e10a','題型3：哪一個是一元一次方程式','下列何者為一元一次方程式？(A)3x＝7　(B)x＋3　(C)x＋7＝x²　(D)2x＋y＝1',['一元：只有一種未知數','一次：x 最高是1次方，沒有 x²','方程式：要有等號','(B) 沒有等號　(C) 有 x²　(D) 有 x 和 y','答案：(A) 3x＝7'],[
  ...TQ73('哪一個是一元一次方程式？選項A，3x等於7；B，x加3；C，x加7等於x的平方；D，2x加y等於1。'),
- ['一元一次方程式，三個條件：一元，只有一種未知數；一次，x沒有平方；方程式，要有等號。','一元、一次、有等號',r=>{cdOn73(r,0);cdOn73(r,1);cdOn73(r,2)},2800],
- ['B沒有等號，只是一個式子。C有x的平方，是二次。D有x和y兩種未知數，是二元。','',r=>cdOn73(r,3),2600],
+ ['一元一次方程式，三個條件：一元，只有一種未知數；一次，x最高是1次方，沒有x的平方；方程式，要有等號。','一元、一次、有等號',r=>{cdOn73(r,0);cdOn73(r,1);cdOn73(r,2)},2800],
+ ['B沒有等號，只是一個式子。C有x的平方，是2次方，不是一次。D有x和y兩種未知數，是二元。','',r=>cdOn73(r,3),2600],
  ['只有A，3x等於7，三個條件都符合。答案是A。','答案：(A)',r=>cdOn73(r,4),1600]]);
 /* ---------- 第2節 ---------- */
 PB73('f8a','題型1：x 就是 1x','化簡 5x＋x＝？(A)5x　(B)5x²　(C)6x　(D)5＋2x',['x 就是 1x，1箱','5x＋1x＝(5＋1)x','＝6x，答案：(C)','x＝10：50＋10＝60＝6×10 ✔'],[
@@ -4112,6 +4112,8 @@ function openChar(first){
   const row=document.querySelector('#level .row2');if(row)row.insertAdjacentHTML('afterbegin','<div id="avBox"></div>');
   ptRefresh();
 })();
+
+
 
 </script>
 <!-- ===== 2026-10 修訂：名師教室、解說圖自動縮放、暫停／速度按鈕加文字 ===== -->
@@ -4468,5 +4470,82 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
 })();
 </script>
 
+
+
+<script>/* ===== SENTNAV START ===== */
+/* ===== SENTNAV：名師教室「上一句／下一句／句子清單」（共用） ===== */
+(function(){
+if(window.__SNAV||typeof runLesson!=='function'||typeof speakSeq!=='function'||typeof LES!=='object'||typeof lessonStart!=='function')return;window.__SNAV=1;
+const W={on:false,vt:0,off:0,q:[],id:1e9,map:{}};
+const RST=window.setTimeout.bind(window),RCT=window.clearTimeout.bind(window),RRAF=window.requestAnimationFrame.bind(window),RCAF=window.cancelAnimationFrame.bind(window),RPN=performance.now.bind(performance);
+const now=()=>W.on?W.vt:RPN()+W.off;
+try{performance.now=now}catch(e){}
+window.requestAnimationFrame=f=>{if(W.on){const id=W.id++;W.q.push({id,due:W.vt+16,f,raf:1});return id}return RRAF(t=>f(t+W.off))};
+window.cancelAnimationFrame=id=>{if(id>=1e9){W.q=W.q.filter(x=>x.id!==id);if(W.map[id]!=null)RCAF(W.map[id])}else RCAF(id)};
+window.setTimeout=function(f,ms,...a){if(W.on&&typeof f==='function'){const id=W.id++;W.q.push({id,due:W.vt+Math.max(0,+ms||0),f,a});return id}return RST(f,ms,...a)};
+window.clearTimeout=id=>{if(id>=1e9){W.q=W.q.filter(x=>x.id!==id);if(W.map[id]!=null)RCT(W.map[id])}else RCT(id)};
+function warpOn(){if(W.on)return;W.vt=RPN()+W.off;W.on=true}
+function warpOff(keep){if(!W.on)return;const vt=W.vt;W.on=false;W.off=vt-RPN();const q=W.q;W.q=[];
+  if(keep)q.forEach(x=>{W.map[x.id]=x.raf?RRAF(t=>x.f(t+W.off)):RST(()=>x.f(...(x.a||[])),Math.max(0,x.due-vt))});
+  window.ANIM_END=0;window.__labEnd=0}
+function drain(cap){let n=0;const lim=W.vt+cap;
+  while(W.on&&W.q.length&&n<400000){n++;let k=0;for(let j=1;j<W.q.length;j++)if(W.q[j].due<W.q[k].due)k=j;const x=W.q.splice(k,1)[0];if(x.due>lim){W.q.push(x);break}W.vt=Math.max(W.vt,x.due);
+    try{x.raf?x.f(W.vt):x.f(...(x.a||[]))}catch(e){}}}
+/* 語音：快轉時不出聲、不出音效 */
+if(typeof TTS==='object'){const one=TTS.one.bind(TTS);TTS.one=function(text,gen,done){if(W.on){setTimeout(()=>{if(gen===TTS.gen)done&&done()},1);return}return one(text,gen,done)}}
+if(typeof SFX==='object')Object.keys(SFX).forEach(k=>{const f=SFX[k];if(typeof f==='function')SFX[k]=function(){if(W.on)return;return f.apply(this,arguments)}});
+if(typeof confetti==='function'){const c=confetti;window.confetti=function(){if(W.on)return;return c.apply(this,arguments)}}
+/* 數句子 */
+LES.sn=0;LES.si=0;LES.skip=0;LES.rec=[];LES.cache={};
+const SQ=speakSeq;
+speakSeq=function(items,onAll,gap){
+  if(LES.host&&LES.opt&&(LES.opt.watch||LES.opt.cls)&&LES.host.isConnected&&Array.isArray(items))items=items.map(it=>{const o=typeof it==='string'?{t:it}:Object.assign({},it),on=o.on,t=String(o.t||'').trim();
+    o.on=function(){if(t){const k=LES.sn++;if(W.on&&!LES.dry&&k>=LES.skip)warpOff(true);LES.rec[k]=t;if(!W.on){LES.si=k;mark()}}return on&&on.apply(this,arguments)};return o});
+  return SQ(items,onAll,gap)};
+window.speakSeq=speakSeq;
+const RL=runLesson;
+runLesson=function(i){LES.sn=0;LES.rec=[];LES.si=0;LES.stepIdx=i;const r=RL(i);return r};
+window.runLesson=runLesson;
+function unpause(){try{if(window.SP2&&SP2.paused){const b=document.querySelector('.psbtn');b&&b.click()}}catch(e){}try{if(CLK.paused)setPaused(false)}catch(e){}}
+function dry(i){if(LES.cache[i])return LES.cache[i];const sv=[LES.cur,LES.si,LES.sn,LES.rec];const go=LES.go;LES.go=()=>{};LES.dry=true;LES.skip=1e9;warpOn();
+  try{runLesson(i);drain(15*60000)}catch(e){}const t=LES.rec.slice();W.q=[];warpOff(false);LES.dry=false;LES.go=go;LES.tok++;try{TTS.stop()}catch(e){}LES.cache[i]=t;[LES.cur,LES.si,LES.sn,LES.rec]=sv;return t}
+function seek(i,k){unpause();try{typeof stopSeq==='function'?stopSeq():TTS.stop()}catch(e){}if(typeof clearLater==='function')clearLater();
+  if(!k){LES.skip=0;runLesson(i);return}
+  LES.skip=k;warpOn();try{runLesson(i);drain(15*60000)}catch(e){}if(W.on)warpOff(true)}
+window.__snSeek=seek;window.__snDry=dry;
+function count(i){return dry(i).length}
+function prev(){const i=LES.cur;if(LES.si>0){seek(i,LES.si-1);return}if(i>0){const n=count(i-1);seek(i-1,Math.max(0,n-1))}else seek(0,0)}
+function next(){const i=LES.cur,n=count(i);if(LES.si+1<n)seek(i,LES.si+1);else if(i<LES.steps.length-1)seek(i+1,0)}
+function mark(){const b=LES.host&&LES.host.querySelector('#snNow');if(b)b.textContent=`第${LES.si+1}句`}
+function list(){const i0=LES.cur,si0=LES.si,opt=LES.opt;if(!opt.chaps)opt.chaps=[{at:0,name:''}];let a=0,b=LES.steps.length;(opt.chaps||[]).forEach((c,k)=>{if(c.at<=i0){a=c.at;const nx=opt.chaps[k+1];b=nx?nx.at:LES.steps.length}});
+  const ov=document.createElement('div');ov.className='snlist';ov.innerHTML='<div class="snbox"><div class="snhead"><b>句子清單</b><span>點一句，就從那一句開始</span><button class="btn" id="snClose">✕ 關閉</button></div><div class="snbody">準備中……</div></div>';document.body.appendChild(ov);
+  setTimeout(()=>{let h='';for(let i=a;i<b;i++){const t=dry(i);h+=`<div class="snstep">第${i-a+1}步</div>`+t.map((s,k)=>`<button class="snrow${i===i0&&k===si0?' cur':''}" data-i="${i}" data-k="${k}"><span>${k+1}</span>${typeof tokH==='function'?tokH(s):s}</button>`).join('')}
+    ov.querySelector('.snbody').innerHTML=h;const c=ov.querySelector('.snrow.cur');c&&c.scrollIntoView({block:'center'});
+    ov.querySelectorAll('.snrow').forEach(r=>r.onclick=()=>{ov.remove();seek(+r.dataset.i,+r.dataset.k)});
+    ov.querySelector('#snClose').onclick=()=>{ov.remove();seek(i0,si0)}},30)}
+const LSS=lessonStart;
+lessonStart=function(host,opt){const r=LSS.apply(this,arguments);try{
+  if(opt&&(opt.watch||opt.cls)&&host&&!host.querySelector('#snPrev')){LES.cache={};
+    const H='<div class="snav"><button class="btn" id="snPrev">⏪ 上一句</button><button class="btn" id="snList">📋 句子清單</button><button class="btn" id="snNext">下一句 ⏩</button></div>';
+    const sb=host.querySelector('.les-scrubbox'),bt=host.querySelector('.les-btns');
+    if(sb)sb.insertAdjacentHTML('beforeend',H);else if(bt)bt.insertAdjacentHTML('beforebegin',H);else host.insertAdjacentHTML('beforeend',H);
+    const q=s=>host.querySelector(s);let lt=0;const g=f=>()=>{const n=Date.now();if(n-lt<350)return;lt=n;f()};
+    q('#snPrev').onclick=g(prev);q('#snNext').onclick=g(next);q('#snList').onclick=g(list)}}catch(e){}return r};
+window.lessonStart=lessonStart;
+document.head.insertAdjacentHTML('beforeend',`<style>.snav{display:flex;gap:calc(var(--u,10px)*.4);margin-top:calc(var(--u,10px)*.35)}
+.snav .btn{flex:1 1 0;min-width:0;padding:.35em .2em;font-size:calc(var(--u,10px)*1.05);white-space:nowrap}
+.snav #snList small{opacity:.7;font-size:.8em}
+.snlist{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center}
+.snbox{background:#fff;border-radius:14px;width:min(94vw,760px);max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.snhead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px solid #eee;font-size:18px}
+.snhead span{flex:1;color:#868e96;font-size:14px}
+.snbody{overflow:auto;padding:8px 12px 14px}
+.snstep{margin:10px 0 4px;color:#e8590c;font-weight:900}
+.snrow{white-space:normal!important;word-break:break-word;color:#212529!important;font-weight:500!important;height:auto!important;min-height:0!important;box-shadow:none!important;align-items:flex-start;display:flex;gap:8px;width:100%;text-align:left;border:1px solid #e9ecef;background:#f8f9fa;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:16px;line-height:1.5;cursor:pointer}
+.snrow span{flex:0 0 auto;min-width:1.8em;color:#1971c2;font-weight:900}
+.snrow.cur{background:#fff3bf;border-color:#fab005}</style>`);
+})();
+
+/* ===== SENTNAV END ===== */</script>
 </body>
 </html>
