@@ -3262,7 +3262,7 @@ const POP=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.5)',transformOrigin
   .replace(/\(\+/g,'(正').replace(/(^|[\s、，：；（(＝])\+(?=\d)/g,'$1正')
   .replace(/−/g,'負').replace(/≤/g,'小於或等於').replace(/≥/g,'大於或等於').replace(/≠/g,'不等於')
   .replace(/(\d)\s*cm/g,'$1公分').replace(/≈/g,'大約').replace(/√/g,'對');
-  return _sp(s).replace(/(^|[^一二三四五六七八九十百千萬零第])二(元|格|度)/g,'$1兩$2').replace(/鼠/g,'樹').replace(/Ⓢ/g,'鼠')}}
+  return _sp(s).replace(/(^|[^一二三四五六七八九十百千萬零第])二(元|格|度|天)/g,'$1兩$2').replace(/鼠/g,'樹').replace(/Ⓢ/g,'鼠')}}
 document.head.insertAdjacentHTML('beforeend',`<style id="css71">
 .pat71{display:flex;flex-direction:column;gap:.35em;font-size:calc(var(--u)*1.25);font-weight:800;padding:.3em .5em;width:100%}
 .pat71 .pr{display:flex;align-items:center;gap:.6em;opacity:.12;transition:opacity .5s,transform .5s;transform:translateX(-12px)}
