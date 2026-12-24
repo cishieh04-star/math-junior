@@ -4801,6 +4801,105 @@ LS('f6','很多層括號：一層一層轉','計算−(−(−3))和2－(−(−
  ['順序都一樣：先一次一次轉向，數清楚捲尺朝哪一邊，再看尺頭停在哪裡。','先轉向 → 看朝哪邊 → 看尺頭',null,1600]]);
 Object.assign(LES_SET,{e4:['d0','d1','d2','d3','d4','d5','d6'],e5:['f1','f5','f2','f6','f4']});
 
+/* ===== 考卷題庫資料 7-1（題目的數字、名詞已改寫） ===== */
+window.BANK_NAME='math-7-1';
+var BANK=[{"q": "若m＜n＜0，則下列哪一個是錯誤的？", "o": ["│n│＜│m│", "│m│＝－m", "│n－m│＝│n│－│m│", "│m＋n│＝│m│＋│n│"], "a": "C", "e": "m比n小，離原點比較遠，所以│m│比│n│大。n減m是正的，它的絕對值是│m│減│n│，不是│n│減│m│，所以C錯誤。"}, {"q": "下面哪一個選項的運算結果與「799×(－47)」的值相同？", "o": ["799×50－799×3", "799×40－799×7", "800×(－47)－1×(－47)", "800×(－47)＋1×(－47)"], "a": "C", "e": "800減1等於799，所以800乘負47，再減去1乘負47，就是799乘負47。答案是C。"}, {"q": "某運動用品店的促銷方式是：每雙球鞋的定價均相同，且每買2雙球鞋可免費多帶走1雙球鞋；此外，若在店內購物總額滿1000元，再打9折。已知促銷期間小芸帶走4雙球鞋及1個定價450元的背包，共花1080元，則每雙球鞋的定價在下列哪一範圍內？", "o": ["240～280元", "200～240元", "160～200元", "120～160元"], "a": "A", "e": "帶走4雙，只要付3雙的錢。設每雙x元，(3x＋450)×0.9＝1080，3x＋450＝1200，x＝250，在240到280元之間，答案是A。"}, {"q": "若一個數的相反數等於它自己，則這個數是多少？", "o": ["0", "1", "－1", "2"], "a": "A", "e": "只有0在原點，它的相反數就是自己，答案是A。"}, {"q": "算式643×269－641×270之值為何？", "o": ["－103", "－102", "102", "103"], "a": "A", "e": "把269寫成270減1：643×270－643－641×270＝270×2－643＝540－643＝－103，答案是A。"}, {"q": "若7＋14＋21＋28＋35＋42＋49＋56＋63＝7×□，則□＝？", "o": ["48", "45", "40", "36"], "a": "B", "e": "每一項都是7的倍數，提出7：7×(1＋2＋3＋…＋9)＝7×45，所以□是45，答案是B。"}, {"q": "若正整數甲＝[36/n]，且n也是正整數，則甲數不可能為下列何者？", "o": ["4", "9", "12", "24"], "a": "D", "e": "n要是36的因數，甲可能是36、18、12、9、6、4、3、2、1，不可能是24，答案是D。"}, {"q": "市場賣的茶葉一斤800元，某人買了一斤又6兩，試問他要給老闆多少錢？(一斤＝16兩)", "o": ["900元", "1100元", "1300元", "1600元"], "a": "B", "e": "6兩是[6/16]斤，也就是[3/8]斤。1[3/8]斤×800＝[11/8]×800＝1100元，答案是B。"}, {"q": "請問下列何者的運算結果為－1？", "o": ["(－2)－(－2)－(－2)", "(－2)＋(－2)＋(－2)", "(－2)×(－2)×(－2)×(－2)", "(－2)÷(－2)÷(－2)"], "a": "D", "e": "A是2，B是負6，C有4個負號是正16，D：負2除以負2是1，再除以負2，等於負1，答案是D。"}, {"q": "有關絕對值的敘述，下列何者正確？", "o": ["0既不是正數也不是負數，因此0沒有絕對值", "絕對值比較小的數，它的值也比較小", "在數線上，離原點越遠的數，它的值越大", "在數線上，任意兩點的距離是兩數相減的絕對值"], "a": "D", "e": "0的絕對值是0；負數的絕對值越小反而越大；負數離原點越遠越小。只有D正確。"}, {"q": "在數線上A、B兩點的距離是6，如果A點所表示的數之絕對值為2，那麼下列哪一個不可能是B點所表示的數？", "o": ["－8", "－4", "5", "8"], "a": "C", "e": "A是2或負2。B可能是2加6等於8、2減6等於負4、負2加6等於4、負2減6等於負8，不可能是5，答案是C。"}, {"q": "某日全球最低氣溫是－31℃，而當天臺中市的氣溫是15℃，則當天臺中市的氣溫比全球最低氣溫高出多少度？", "o": ["15℃", "16℃", "31℃", "46℃"], "a": "D", "e": "15減負31，等於15加31，等於46度，答案是D。"}, {"q": "若乙數為負數，且甲數×5＝乙數×(－3)＝丙數×(－8)，則甲、乙、丙三數的大小關係為何？", "o": ["丙＞乙＞甲", "甲＞乙＞丙", "甲＞丙＞乙", "乙＞甲＞丙"], "a": "C", "e": "乙是負數，乙乘負3是正的，所以甲是正數，丙是負數。乘負8比乘負3離0更遠，所以丙離0比較近，丙比乙大。甲＞丙＞乙，答案是C。"}, {"q": "某座燈塔頂端裝有紅、藍、綠三盞燈，其中紅燈每35分鐘閃一次，藍燈每45分鐘閃一次，綠燈每25分鐘閃一次。若這三盞燈於晚上6點同時閃一次，則當晚7點55分後，哪一盞燈先閃？", "o": ["紅燈", "藍燈", "綠燈", "三盞燈同時閃"], "a": "C", "e": "6點到7點55分是115分鐘。紅燈下一次在140分鐘，藍燈在135分鐘，綠燈在125分鐘，綠燈最早，答案是C。"}, {"q": "阿哲全班在操場上圍坐成一圈。若以班長為第1人，依順時針方向算人數，阿哲是第15人；若以班長為第1人，依逆時針方向算人數，阿哲是第24人。求阿哲班上共有多少人？", "o": ["36", "37", "38", "39"], "a": "B", "e": "扣掉班長和阿哲，一邊有13人，另一邊有22人，再加回2人，13＋22＋2＝37人，答案是B。"}, {"q": "甲、乙、丙三個箱子，各裝有相同數量的橘子。今從甲箱取出4個放入乙箱，再從乙箱取出6個放入丙箱，此時丙箱的橘子數為乙箱的2倍。求三箱中共裝多少個橘子？", "o": ["18", "24", "30", "36"], "a": "C", "e": "設每箱原有x個，乙箱變成x－2個，丙箱變成x＋6個。x＋6＝2(x－2)，x＝10，三箱共30個，答案是C。"}, {"q": "｜甲數－6｜＋｜乙數＋9｜＝0，則甲數－乙數＝？", "o": ["3", "－3", "15", "－15"], "a": "C", "e": "兩個絕對值都不會是負的，加起來是0，兩個都要是0。甲是6，乙是負9，6減負9等於15，答案是C。"}, {"q": "已知晨光麵包店的菠蘿麵包、肉鬆麵包、起司麵包的單價分別為21、25、35元。某日麵包店打烊後分別計算各種麵包當日賣出的收入金額，若菠蘿麵包、肉鬆麵包、起司麵包的收入金額均相等，則此金額可能在下列哪一個範圍？", "o": ["1～250元", "251～500元", "501～750元", "751～1000元"], "a": "C", "e": "收入要同時是21、25、35的倍數。最小公倍數是525，下一個是1050，所以在501到750元之間，答案是C。"}, {"q": "若「⊗」是一個對於1與0的新運算符號，且其運算規則如下：1⊗1＝0，1⊗0＝1，0⊗1＝1，0⊗0＝0。則下列四個運算結果何者正確？", "o": ["(1⊗1)⊗0＝1", "(0⊗1)⊗1＝1", "(1⊗1)⊗1＝0", "(1⊗0)⊗1＝0"], "a": "D", "e": "先算括號。D：1⊗0等於1，1⊗1等於0，所以D正確。其他三個算出來都不對。"}, {"q": "請判斷下面的式子中，左右兩邊的關係是正確的有多少個？甲：－6 ＞ 3乙：－4[1/3] ＜ －3[1/3]丙：0 ＞ [1/4]丁：－(－12) ＝ 12戊：5 ＞ －5己：│－9│＞ －2", "o": ["2個", "3個", "4個", "5個"], "a": "C", "e": "甲錯，負數比正數小；乙對；丙錯，0比正數小；丁對；戊對；己對，9比負2大。正確的有4個，答案是C。"}, {"q": "小凱騎車從家中到學校上課，通常需要40分鐘，今天早上不小心睡晚了一點，所以時速比平常增加4公里，結果比平常所花的時間少了10分鐘，請問小凱家距離學校多少公里？", "o": ["6", "8", "10", "12"], "a": "B", "e": "設平常時速x公里，路程一樣：x×40＝(x＋4)×30，10x＝120，x＝12。路程是12×[40/60]＝8公里，答案是B。"}, {"q": "數線上A、B、C三點，分別表示－4、2、－6，則‾AC－‾BC＝？", "o": ["－6", "－4", "－2", "2"], "a": "A", "e": "AC是負4減負6等於2，BC是2減負6等於8，2減8等於負6，答案是A。"}, {"q": "計算86429×(－7)×8×0×(－3)＝？", "o": ["14520072", "－14520072", "145200720", "0"], "a": "D", "e": "只要有一個數乘以0，答案就是0，答案是D。"}, {"q": "下列四個數中，哪一個與65互質？", "o": ["26", "45", "33", "39"], "a": "C", "e": "65＝5×13。26和39有因數13，45有因數5，33＝3×11，和65沒有相同的因數，答案是C。"}, {"q": "在上古時代，人們的交易是用以物易物的方式進行。阿福家裡所飼養的牛數量過多，希望和鄰居阿順換雞，已知阿福最後一共與阿順換得1517隻雞，請問下列何者可能為阿福以每頭牛與阿順換得的雞數？", "o": ["27隻", "33隻", "37隻", "39隻"], "a": "C", "e": "每頭牛換的雞數要能整除1517。1517＝37×41，只有37可以，答案是C。"}, {"q": "有一工程，甲獨作20天可完工，乙獨作10天可完工，今甲、乙合作2天後，再由乙一人繼續完成，請問乙一人獨作尚需幾天才可完工？", "o": ["5", "7", "8", "9"], "a": "B", "e": "甲每天做[1/20]，乙每天做[1/10]，合作2天做了[3/10]，剩下[7/10]，乙要做7天，答案是B。"}, {"q": "已知四位數3□86被11除餘2，則□應填入哪一個數字？", "o": ["5", "6", "7", "8"], "a": "C", "e": "3□86減2是3□84，要是11的倍數。(3＋8)－(□＋4)＝7－□要被11整除，所以□是7，答案是C。"}, {"q": "小翔計算14＋(－6)＋(－17)＋25的式子如下：步驟一：原式＝(14－6)＋(－17)＋25＝8＋(－17)＋25步驟二：原式＝－(17－8)＋25＝(－9)＋25步驟三：原式＝－(9＋25)＝－34則下列敘述何者正確？", "o": ["步驟一發生錯誤", "步驟二發生錯誤", "步驟三發生錯誤", "小翔的算式完全正確"], "a": "C", "e": "負9加25，往右的比較多，應該是25減9等於16，步驟三錯了，答案是C。"}, {"q": "王媽媽到市場買了5顆橘子與7顆芭樂，共花了220元。若一顆芭樂比一顆橘子貴4元，請問買4顆芭樂需要多少錢？", "o": ["16元", "20元", "64元", "80元"], "a": "D", "e": "設橘子x元，5x＋7(x＋4)＝220，12x＝192，x＝16。芭樂20元，4顆80元，答案是D。"}, {"q": "在數線上分別位於原點兩側，而且和原點距離相等的兩點，所表示的兩個數稱為什麼？", "o": ["正分數", "負分數", "相反數", "對稱數"], "a": "C", "e": "在原點兩邊、離原點一樣遠的兩個數，叫做相反數，例如5和負5，答案是C。"}, {"q": "林老師從家裡出發，步行一段路後，轉搭公車到學校校門口，其總路程為9公里。某日一大早他6點45分出門步行到站牌，剛好有公車靠站，當車子到達學校校門口時已經是7點09分。已知他步行平均時速為5公里，而公車平均時速為40公里，則他每天要從家裡走多少分鐘去搭公車？", "o": ["24分鐘", "12分鐘", "9分鐘", "6分鐘"], "a": "B", "e": "一共24分鐘。設走路x分鐘，5×[x/60]＋40×[24－x/60]＝9，5x＋960－40x＝540，x＝12，答案是B。"}, {"q": "若數學科成績以60分為基準，得72分記作＋12，那麼考54分可記作多少？", "o": ["－54", "＋54", "－6", "＋6"], "a": "C", "e": "54比60少6分，記作負6，答案是C。"}, {"q": "小健全班在週末至日月潭與向山遊客中心郊遊，41人共租了17輛協力車。同學協議每輛只能兩人共騎或三人共騎。請問在這17輛協力車中，由兩人共騎的有幾輛？", "o": ["6", "8", "10", "12"], "a": "C", "e": "設兩人騎的有x輛，2x＋3(17－x)＝41，51－x＝41，x＝10，答案是C。"}, {"q": "關於絕對值的計算，下列哪一個選項是正確的？", "o": ["｜－6｜＋｜－3｜＝－9", "｜－5｜－｜＋8｜＝＋3", "｜－8｜＋｜－4｜＝＋12", "｜－7｜－｜9｜＝－16"], "a": "C", "e": "A是9；B是5減8等於負3；C是8加4等於12，正確；D是7減9等於負2。答案是C。"}, {"q": "阿凱與小陳同時進入職棒隊，兩人年薪均為120萬。阿凱第一年表現良好，第二年加薪10%，後來因受傷表現欠佳，第三年減薪10%；小陳表現平平，年薪一直不變。請問第三年的年薪誰比較多？", "o": ["阿凱較多", "小陳較多", "兩人一樣多", "無法判斷"], "a": "B", "e": "阿凱是120萬乘1.1再乘0.9，1.1乘0.9是0.99，比1小，所以小陳比較多，答案是B。"}, {"q": "若a＝∣6∣、b＝│－11│、c＝－4、d＝0，則下列何者正確？", "o": ["a＞d＞c＞b", "a＞d＞b＞c", "b＞a＞c＞d", "b＞a＞d＞c"], "a": "D", "e": "a是6，b是11，c是負4，d是0。11＞6＞0＞負4，答案是D。"}, {"q": "在數線上要畫出2.6的點，至少要將表示2與3兩點之間分成幾等分？", "o": ["5等分", "6等分", "10等分", "100等分"], "a": "A", "e": "2.6＝2[6/10]＝2[3/5]，至少要分成5等分，答案是A。"}, {"q": "將165個面積為1的正方形，分別緊密的拼成面積為90與75的兩長方形ABCD與EFGH。若‾AB＝‾EF且‾EF＞10，則‾AB＝？", "o": ["12", "15", "18", "25"], "a": "B", "e": "AB要同時是90和75的因數，又要大於10。90和75的公因數有1、3、5、15，只有15，答案是B。"}, {"q": "在數線上，A、B兩點所表示的數分別為－18、b，且A點在B點的左邊，若‾AB的中點C所表示的數為12，則b＝？", "o": ["24", "30", "36", "42"], "a": "D", "e": "A到C是12減負18等於30，C到B也是30，12加30等於42，答案是D。"}, {"q": "在－12、[1/9]、7、－2.6、－[4/5]、5、－1.2七個數中，絕對值小於3的整數有幾個？", "o": ["0個", "1個", "2個", "3個"], "a": "A", "e": "絕對值小於3的有[1/9]、－2.6、－[4/5]、－1.2，可是它們都不是整數，所以是0個，答案是A。"}, {"q": "滿足｜－2[1/3]｜＜甲數＜｜7[1/4]｜的整數甲共有幾個？", "o": ["4個", "5個", "9個", "10個"], "a": "B", "e": "2[1/3]＜甲＜7[1/4]，整數有3、4、5、6、7，共5個，答案是B。"}, {"q": "某人上山、下山共需5小時，如果上山每小時走2公里，下山每小時走3公里，則山路長為多少公里？", "o": ["3公里", "6公里", "9公里", "12公里"], "a": "B", "e": "設山路x公里，[x/2]＋[x/3]＝5，3x＋2x＝30，x＝6，答案是B。"}, {"q": "計算－5678＋2345－(－3334)的結果是多少？", "o": ["11357", "1", "－5677", "－6667"], "a": "B", "e": "減負3334就是加3334，2345加3334是5679，負5678加5679等於1，答案是B。"}, {"q": "最大負整數除以最小正整數的商是多少？", "o": ["－1", "0", "1", "2"], "a": "A", "e": "最大的負整數是負1，最小的正整數是1，負1除以1等於負1，答案是A。"}, {"q": "n等於下列哪一個數時，可使[1/n]＋[2/n]＋[3/n]＋……＋[8/n]為整數？", "o": ["8", "9", "24", "72"], "a": "B", "e": "分子加起來是1加到8等於36，[36/n]要是整數，n要是36的因數，只有9可以，答案是B。"}];
+
+/* ===== 考卷題庫（題目、選項都唸出來；答完唸詳解） ===== */
+(function(){
+if(typeof BANK==='undefined'||!BANK.length)return;
+const KEY='bank_'+(window.BANK_NAME||'math'),LT='ABCD';
+let st={i:0,res:{}};try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.res)st=o}catch(e){}
+if(!(st.i>=0&&st.i<BANK.length))st.i=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const H=s=>(typeof fracHTML==='function'?fracHTML(String(s).replace(/－/g,'−')):String(s));
+/* 唸法：分數、次方、絕對值、線段、自訂符號 */
+function bankSay(t){t=String(t).replace(/−/g,'－');
+  t=t.replace(/((?:\^[^\s^，。；、＝＜＞])+)/g,m=>{const x=m.split('^').join('');return '的'+(x==='2'?'平方':x==='3'?'三次方':x.replace(/^[－−]/,'負')+'次方')});
+  for(let k=0;k<3;k++)t=t.replace(/\[([^\[\]\/]+)\/([^\[\]\/]+)\]/g,(m,a,b)=>(/[＋－−×÷]/.test(b)?'括號'+b+'括號':b)+'分之'+(/[＋－−×÷]/.test(a)?'括號'+a+'括號':a));
+  t=t.replace(/[│∣｜]([^│∣｜]{1,30})[│∣｜]/g,'$1的絕對值').replace(/‾([A-Z]{2})/g,'線段$1')
+   .replace(/⊗/g,'圈叉').replace(/◎/g,'雙圈').replace(/★/g,'星號').replace(/＄/g,'錢字號').replace(/※/g,'米字號').replace(/＃/g,'井字號').replace(/\^/g,'的')
+   .replace(/\[/g,'中括號').replace(/\]/g,'，')
+   .replace(/([0-9A-Za-z□）)\]%％])\s*－/g,'$1減').replace(/－/g,'負').replace(/([0-9A-Za-z□）)\]%％])\s*＋/g,'$1加').replace(/＋/g,'正')
+   .replace(/……/g,'一直到').replace(/≦/g,'小於或等於').replace(/≧/g,'大於或等於').replace(/→/g,'，變成');
+  return t}
+window.bankSay=bankSay;
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+#bankOv{position:fixed;inset:0;z-index:60;background:linear-gradient(#fffdf5,#f3f9ff);display:none;flex-direction:column;font-size:calc(var(--u)*1.05)}
+#bankOv.on{display:flex}
+#bankOv .bk-top{display:flex;align-items:center;gap:.4em;padding:.45em .6em;background:#fff;box-shadow:0 2px 6px #0001}
+#bankOv .bk-top b{flex:1;text-align:center;font-size:1.05em}
+#bankOv .bk-body{flex:1;overflow:auto;padding:.7em .8em 1em;max-width:900px;width:100%;margin:0 auto;box-sizing:border-box}
+#bankOv .bk-no{color:#c2255c;font-weight:800;margin-bottom:.3em}
+#bankOv .bk-q{background:#fff;border:2px solid #ffd8a8;border-radius:14px;padding:.7em .8em;line-height:1.65;font-size:1.08em}
+#bankOv .bk-opts{display:grid;gap:.5em;margin-top:.7em}
+#bankOv .bk-op{display:flex;gap:.6em;align-items:center;text-align:left;background:#fff;border:2px solid #d0ebff;border-radius:12px;padding:.55em .7em;font-size:1.02em;line-height:1.5;cursor:pointer;font-family:inherit;color:#212529}
+#bankOv .bk-op i{font-style:normal;flex:none;width:1.8em;height:1.8em;border-radius:50%;background:#e7f5ff;color:#1864ab;display:flex;align-items:center;justify-content:center;font-weight:800}
+#bankOv .bk-op.ok{border-color:#2f9e44;background:#ebfbee}#bankOv .bk-op.ok i{background:#2f9e44;color:#fff}
+#bankOv .bk-op.bad{border-color:#e03131;background:#fff5f5}#bankOv .bk-op.bad i{background:#e03131;color:#fff}
+#bankOv .bk-ex{display:none;margin-top:.7em;background:#fff9db;border:2px dashed #fab005;border-radius:12px;padding:.6em .8em;line-height:1.65}
+#bankOv .bk-ex.on{display:block}#bankOv .bk-ex b{color:#e67700}
+#bankOv .bk-bot{display:flex;flex-wrap:wrap;gap:.4em;padding:.5em .6em;background:#fff;box-shadow:0 -2px 6px #0001;justify-content:center}
+#bankOv .bk-bot .btn{flex:1 1 45%;min-width:0;white-space:nowrap;font-size:.95em}
+#bankOv .bk-score{font-size:.85em;color:#495057;text-align:center;margin-top:.6em}
+#bankOv .bk-grid{display:none;position:absolute;inset:3.2em .6em 4em;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003;padding:.7em;overflow:auto;z-index:2}
+#bankOv .bk-grid.on{display:block}
+#bankOv .bk-grid div{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.6em,1fr));gap:.35em}
+#bankOv .bk-grid button{font:inherit;font-size:.95em;padding:.35em 0;border-radius:8px;border:2px solid #dee2e6;background:#f8f9fa;cursor:pointer}
+#bankOv .bk-grid button.ok{background:#d3f9d8;border-color:#2f9e44}#bankOv .bk-grid button.bad{background:#ffe3e3;border-color:#e03131}#bankOv .bk-grid button.cur{outline:3px solid #f59f00}
+#bankBtn{white-space:nowrap}
+.floor.bankfl .ic{background:#fff3bf}
+</style>`);
+const ov=document.createElement('div');ov.id='bankOv';
+ov.innerHTML=`<div class="bk-top"><button class="btn" data-k="close">← 回名師教室</button><b>📝 考卷題庫</b><button class="btn" data-k="grid">📋 題號</button></div>
+<div class="bk-body"><div class="bk-no"></div><div class="bk-q"></div><div class="bk-opts"></div><div class="bk-ex"></div><div class="bk-score"></div></div>
+<div class="bk-grid"><p style="margin:.2em 0 .6em">點題號，直接跳到那一題。綠色：答對；紅色：答錯。</p><div></div></div>
+<div class="bk-bot"><button class="btn" data-k="prev">⏮ 上一題</button><button class="btn" data-k="say">🔊 再唸一次</button><button class="btn" data-k="show">👀 看答案</button><button class="btn g" data-k="next">下一題 ⏭</button></div>`;
+const host=document.getElementById('class')||document.body;host.appendChild(ov);
+const $o=s=>ov.querySelector(s);
+let done=false;const SAY=a=>speakSeq(a.map(bankSay));
+function optSay(q){return '選項A，'+q.o[0]+'；B，'+q.o[1]+'；C，'+q.o[2]+'；D，'+q.o[3]+'。'}
+function score(){const v=Object.values(st.res),ok=v.filter(x=>x==='ok').length;$o('.bk-score').textContent=`一共${BANK.length}題　已作答${v.length}題　答對${ok}題`}
+function show(i,quiet){st.i=(i+BANK.length)%BANK.length;save();done=false;const q=BANK[st.i];
+  $o('.bk-no').textContent=`第 ${st.i+1} 題 ／ 共 ${BANK.length} 題`;
+  $o('.bk-q').innerHTML=H(q.q);
+  $o('.bk-opts').innerHTML=q.o.map((t,k)=>`<button class="bk-op" data-o="${k}"><i>${LT[k]}</i><span>${H(t)}</span></button>`).join('');
+  $o('.bk-ex').classList.remove('on');$o('.bk-ex').innerHTML=`<b>答案是 ${q.a}</b><br>${H(q.e)}`;
+  $o('.bk-body').scrollTop=0;score();
+  if(!quiet)SAY(['第'+(st.i+1)+'題。',q.q,optSay(q)])}
+function reveal(k){if(done)return;done=true;const q=BANK[st.i],ans=LT.indexOf(q.a);
+  ov.querySelectorAll('.bk-op').forEach((b,j)=>{if(j===ans)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
+  $o('.bk-ex').classList.add('on');
+  const say=[];
+  if(k!=null){const ok=k===ans;st.res[st.i]=ok?'ok':'bad';save();score();try{ok?SFX.ok():SFX.bad()}catch(e){}say.push(ok?'答對了！':'再想想看。')}
+  say.push('答案是'+q.a+'。',q.e);
+  SAY(say);setTimeout(()=>{try{$o('.bk-ex').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},200)}
+function grid(){const g=$o('.bk-grid');if(g.classList.toggle('on')){g.querySelector('div').innerHTML=BANK.map((q,i)=>`<button data-j="${i}" class="${st.res[i]||''}${i===st.i?' cur':''}">${i+1}</button>`).join('')}}
+ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.o!=null){reveal(+b.dataset.o);return}
+  if(b.dataset.j!=null){$o('.bk-grid').classList.remove('on');show(+b.dataset.j);return}
+  const k=b.dataset.k;try{SFX.tap()}catch(e){}
+  if(k==='close'){closeBank();return}
+  if(k==='grid'){grid();return}
+  if(k==='prev')show(st.i-1);else if(k==='next')show(st.i+1);
+  else if(k==='show')reveal(null);
+  else if(k==='say'){const q=BANK[st.i];SAY(done?['第'+(st.i+1)+'題。',q.q,optSay(q),'答案是'+q.a+'。',q.e]:['第'+(st.i+1)+'題。',q.q,optSay(q)])}});
+function openBank(){try{lessonStop()}catch(e){}try{TTS.stop()}catch(e){}ov.classList.add('on');show(st.i)}
+function closeBank(){try{TTS.stop()}catch(e){}ov.classList.remove('on');$o('.bk-grid').classList.remove('on')}
+window.openBank=openBank;window.closeBank=closeBank;
+/* 名師教室上方的按鈕 */
+const bar=document.querySelector('#class .bar');
+if(bar){const b=document.createElement('button');b.className='btn';b.id='bankBtn';b.textContent='📝 考卷題庫';const h=bar.querySelector('#clsHome');h?h.after(b):bar.prepend(b);b.onclick=()=>{try{SFX.tap()}catch(e){}openBank()}}
+/* 首頁多一層：考卷題庫 */
+if(typeof renderHome==='function'){const rh=renderHome;renderHome=function(){rh.apply(this,arguments);const t=document.getElementById('tower');if(!t||t.querySelector('.bankfl'))return;
+  t.insertAdjacentHTML('beforeend',`<button class="floor bankfl"><span class="no">📝</span><span class="ic">📝</span><span class="nm">考卷題庫<small>${BANK.length}題，題目和選項都會唸</small></span><span class="st">▶</span></button>`);
+  t.querySelector('.bankfl').onclick=()=>{if(typeof guard==='function'&&!guard(350))return;openClass();setTimeout(openBank,60)}};
+  try{if(document.getElementById('tower')&&document.getElementById('tower').children.length)renderHome()}catch(e){}}
+/* 離開名師教室時關掉 */
+if(typeof go==='function'){const g0=go;go=function(n){if(n!=='class')closeBank();return g0.apply(this,arguments)}}
+})();
+
 /* ===== 7-1 END ===== */
 init();
 
