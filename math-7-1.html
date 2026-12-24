@@ -4820,7 +4820,7 @@ function bankSay(t){t=String(t).replace(/−/g,'－');
   t=t.replace(/[│∣｜]([^│∣｜]{1,30})[│∣｜]/g,'$1的絕對值').replace(/‾([A-Z]{2})/g,'線段$1')
    .replace(/⊗/g,'圈叉').replace(/◎/g,'雙圈').replace(/★/g,'星號').replace(/＄/g,'錢字號').replace(/※/g,'米字號').replace(/＃/g,'井字號').replace(/\^/g,'的')
    .replace(/\[/g,'中括號').replace(/\]/g,'，')
-   .replace(/([0-9A-Za-z□）)\]%％])\s*－/g,'$1減').replace(/－/g,'負').replace(/([0-9A-Za-z□）)\]%％])\s*＋/g,'$1加').replace(/＋/g,'正')
+   .replace(/([0-9A-Za-z□）)\]%％方])\s*－/g,'$1減').replace(/－/g,'負').replace(/([0-9A-Za-z□）)\]%％方])\s*＋/g,'$1加').replace(/＋/g,'正')
    .replace(/……/g,'一直到').replace(/≦/g,'小於或等於').replace(/≧/g,'大於或等於').replace(/→/g,'，變成');
   return t}
 window.bankSay=bankSay;
