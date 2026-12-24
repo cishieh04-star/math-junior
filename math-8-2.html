@@ -4061,6 +4061,94 @@ if(typeof renderHome==='function'){const rh=renderHome;renderHome=function(){rh.
 if(typeof go==='function'){const g0=go;go=function(n){if(n!=='class')closeBank();return g0.apply(this,arguments)}}
 })();
 
+/* ===== 8-2 動手做：拉正方形找根號＋畢氏定理 ===== */
+var ACT={title:'拉正方形',sub:'拉動正方形的邊，找出根號；拼出畢氏定理',
+T:[2,3,5,7,10],
+build(box){const self=this;let tab=0;
+  box.innerHTML=`<div class="ac-tabs"><button class="btn sel" data-t="0">🟩 找根號</button><button class="btn" data-t="1">📐 畢氏定理</button></div><div class="a82"></div>`;
+  const host=box.querySelector('.a82');
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{try{SFX.tap()}catch(e){}tab=+b.dataset.t;box.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x===b));tab?pyth():root()});
+  function root(){let T=2,s=1,hit=false;
+    host.innerHTML=`<div class="ac-say"></div><div class="ac-row a82t"></div><div class="ac-fig"></div><div class="ac-eq" style="font-size:1.05em"></div>
+    <div class="ac-row" style="padding:0 .5em"><input type="range" min="0" max="400" value="100" style="width:100%;height:2.2em"></div>
+    <div class="ac-row"><button class="btn" data-k="m">◀ 短一點</button><button class="btn" data-k="p">長一點 ▶</button></div>`;
+    const fig=host.querySelector('.ac-fig'),eq=host.querySelector('.ac-eq'),rg=host.querySelector('input'),tr=host.querySelector('.a82t');
+    tr.innerHTML=self.T.map(t=>`<button class="btn${t===T?' g':''}" data-tg="${t}" style="flex:1 1 28%">面積 ${t}</button>`).join('');
+    tr.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{try{SFX.tap()}catch(e){}T=+b.dataset.tg;hit=false;tr.querySelectorAll('[data-tg]').forEach(x=>x.classList.toggle('g',x===b));upd(true)});
+    function upd(say){const u=55,x0=20,y0=20,w=s*u;let sv=`<svg viewBox="0 0 380 260" class="sp8">`;
+      for(let i=0;i<=6;i++)sv+=`<line x1="${x0+i*u}" y1="${y0}" x2="${x0+i*u}" y2="${y0+4*u}" stroke="#e9ecef"/>`;for(let j=0;j<=4;j++)sv+=`<line x1="${x0}" y1="${y0+j*u}" x2="${x0+6*u}" y2="${y0+j*u}" stroke="#e9ecef"/>`;
+      sv+=`<rect x="${x0}" y="${y0}" width="${w}" height="${w}" fill="${hit?'#b2f2bb':'#a5d8ff'}" fill-opacity=".8" stroke="#1864ab" stroke-width="2.5"/><text x="${x0+w/2}" y="${y0+w+18}" text-anchor="middle" font-size="14" font-weight="800">邊長 ${s.toFixed(2)}</text>
+      <text x="${x0+6*u-4}" y="${y0+4*u+18}" text-anchor="end" font-size="12" fill="#868e96">每一小格邊長是1</text></svg>`;fig.innerHTML=sv;
+      const A=s*s;eq.innerHTML=`面積 ＝ ${s.toFixed(2)} × ${s.toFixed(2)} ＝ ${A.toFixed(2)}　<small>目標 ${T}</small>`;
+      if(!hit&&Math.abs(A-T)<0.03){hit=true;upd(false);try{SFX.ok()}catch(e){}const r=Math.sqrt(T).toFixed(2);actMsg(`找到了！面積是${T}的正方形，邊長大約是${r}，這個邊長就是根號${T}。`);eq.innerHTML+=`<br><b style="color:#2b8a3e">√${T} ≈ ${r}</b>`}
+      else if(say)actMsg(`慢慢拉動下面的拉桿，讓正方形的面積變成${T}。`)}
+    rg.oninput=()=>{s=rg.value/100;upd(false)};
+    host.addEventListener('click',e=>{const k=e.target.closest('button')&&e.target.closest('button').dataset.k;if(!k)return;try{SFX.tap()}catch(x){}s=Math.max(0,Math.min(4,+(s+(k==='p'?.01:-.01)).toFixed(2)));rg.value=Math.round(s*100);upd(false)});
+    upd(true)}
+  function pyth(){let a=3,b=4;
+    host.innerHTML=`<div class="ac-say"></div><div class="ac-row a82p"></div><div class="ac-fig"></div><div class="ac-eq" style="font-size:1.05em;line-height:1.6"></div>`;
+    const fig=host.querySelector('.ac-fig'),eq=host.querySelector('.ac-eq');
+    host.querySelector('.a82p').append(actSteps('股a',a,1,6,v=>{a=v;upd()}),actSteps('股b',b,1,6,v=>{b=v;upd()}));
+    function upd(){const u=Math.min(26,150/(a+b)),Ox=150,Oy=170,A=[Ox,Oy],B=[Ox+b*u,Oy],C=[Ox,Oy-a*u],pt=p=>p.map(v=>v.toFixed(1)).join(',');
+      const sqB=[[Ox,Oy],[Ox+b*u,Oy],[Ox+b*u,Oy+b*u],[Ox,Oy+b*u]],sqA=[[Ox,Oy],[Ox,Oy-a*u],[Ox-a*u,Oy-a*u],[Ox-a*u,Oy]];
+      const dx=B[0]-C[0],dy=B[1]-C[1],sqC=[C,B,[B[0]-dy,B[1]+dx].map((v,i)=>i?v:v),[C[0]-dy,C[1]+dx]];
+      const n=[dy,-dx],sc=[C,B,[B[0]+n[0],B[1]+n[1]],[C[0]+n[0],C[1]+n[1]]];
+      const c2=a*a+b*b,c=Math.sqrt(c2),cs=Number.isInteger(c)?String(c):`√${c2}`;
+      let s=`<svg viewBox="0 0 380 330" class="sp8"><polygon points="${sqA.map(pt).join(' ')}" fill="#74c0fc" fill-opacity=".7" stroke="#1864ab"/><polygon points="${sqB.map(pt).join(' ')}" fill="#ffc078" fill-opacity=".7" stroke="#d9480f"/>
+      <polygon points="${sc.map(pt).join(' ')}" fill="#8ce99a" fill-opacity=".7" stroke="#2b8a3e"/><polygon points="${pt(A)} ${pt(B)} ${pt(C)}" fill="#fff" stroke="#212529" stroke-width="2.5"/>
+      <text x="${Ox-a*u/2}" y="${Oy-a*u/2+5}" text-anchor="middle" font-size="13" font-weight="800">${a*a}</text><text x="${Ox+b*u/2}" y="${Oy+b*u/2+5}" text-anchor="middle" font-size="13" font-weight="800">${b*b}</text>
+      <text x="${(C[0]+B[0]+n[0])/2+ (0)}" y="${(C[1]+B[1]+n[1])/2+5}" text-anchor="middle" font-size="13" font-weight="800">${c2}</text>
+      <text x="${Ox-a*u-4}" y="${Oy-a*u/2+5}" text-anchor="end" font-size="13" fill="#1864ab">a＝${a}</text><text x="${Ox+b*u/2}" y="${Oy+b*u+16}" text-anchor="middle" font-size="13" fill="#d9480f">b＝${b}</text></svg>`;
+      fig.innerHTML=s;eq.innerHTML=`${a}² ＋ ${b}² ＝ ${a*a} ＋ ${b*b} ＝ ${c2}<br>斜邊 ＝ √${c2}${Number.isInteger(c)?' ＝ '+c:''}`;
+      actMsg('藍色和橘色兩個小正方形的面積加起來，剛好等於綠色大正方形的面積。綠色正方形的邊長，就是斜邊。',false)}
+    upd();actSay('藍色和橘色兩個小正方形的面積加起來，剛好等於綠色大正方形的面積。綠色正方形的邊長，就是斜邊。')}
+  root()},
+says(){const L=['藍色和橘色兩個小正方形的面積加起來，剛好等於綠色大正方形的面積。綠色正方形的邊長，就是斜邊。'];this.T.forEach(t=>{L.push(`慢慢拉動下面的拉桿，讓正方形的面積變成${t}。`,`找到了！面積是${t}的正方形，邊長大約是${Math.sqrt(t).toFixed(2)}，這個邊長就是根號${t}。`)});return L}};
+
+/* ===== 動手做：共用外框（首頁一層、名師教室上方一個按鈕） ===== */
+(function(){
+if(typeof ACT==='undefined')return;
+document.head.insertAdjacentHTML('beforeend',`<style>
+#actOv{position:fixed;inset:0;z-index:61;background:linear-gradient(#f4fff4,#fffdf3);display:none;flex-direction:column;font-size:calc(var(--u)*1.05)}
+#actOv.on{display:flex}
+#actOv .ac-top{display:flex;align-items:center;gap:.4em;padding:.45em .6em;background:#fff;box-shadow:0 2px 6px #0001}
+#actOv .ac-top b{flex:1;text-align:center}
+#actOv .ac-body{flex:1;overflow:auto;padding:.6em .7em 1em;max-width:900px;width:100%;margin:0 auto;box-sizing:border-box}
+#actOv .ac-say{background:#fff;border:2px solid #b2f2bb;border-radius:14px;padding:.55em .7em;line-height:1.55;min-height:2.6em;font-weight:700;color:#2b8a3e}
+#actOv .ac-fig{background:#fff;border-radius:14px;margin-top:.55em;padding:.3em;box-shadow:0 1px 4px #0001}
+#actOv .ac-fig svg{width:100%!important;height:auto!important;max-height:none!important;position:static!important;display:block}
+#actOv .ac-eq{text-align:center;font-size:1.35em;font-weight:800;margin:.45em 0;color:#1864ab;min-height:1.4em}
+#actOv .ac-row{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;margin-top:.45em;align-items:center}
+#actOv .ac-row .btn{flex:1 1 40%;min-width:0;white-space:nowrap}
+#actOv .ac-step{display:inline-flex;align-items:center;gap:.25em;background:#fff;border:2px solid #d0ebff;border-radius:12px;padding:.15em .3em}
+#actOv .ac-step button{font:inherit;font-weight:800;width:2.1em;height:2.1em;border-radius:50%;border:none;background:#e7f5ff;color:#1864ab;cursor:pointer}
+#actOv .ac-step b{min-width:2.4em;text-align:center;font-size:1.15em}
+#actOv .ac-tabs{display:flex;gap:.4em;margin-bottom:.5em}#actOv .ac-tabs .btn{flex:1}
+#actOv .ac-tabs .btn.sel{background:#ffe066}
+#actBtn{white-space:nowrap}
+</style>`);
+const ov=document.createElement('div');ov.id='actOv';
+ov.innerHTML=`<div class="ac-top"><button class="btn" data-k="close">← 回名師教室</button><b>🖐 ${ACT.title}</b></div><div class="ac-body"></div>`;
+(document.getElementById('class')||document.body).appendChild(ov);
+const body=ov.querySelector('.ac-body');
+window.actSay=function(a,cb){try{speakSeq((Array.isArray(a)?a:[a]),cb)}catch(e){}};
+window.actMsg=function(t,say){const m=body.querySelector('.ac-say');if(m)m.textContent=t;if(say!==false)actSay(say||t)};
+ov.querySelector('[data-k=close]').onclick=()=>{try{SFX.tap()}catch(e){}closeAct()};
+function openAct(){try{lessonStop()}catch(e){}try{TTS.stop()}catch(e){}try{closeBank()}catch(e){}ov.classList.add('on');body.innerHTML='';ACT.build(body)}
+function closeAct(){try{TTS.stop()}catch(e){}ov.classList.remove('on');body.innerHTML=''}
+window.openAct=openAct;window.closeAct=closeAct;
+const bar=document.querySelector('#class .bar');
+if(bar){const b=document.createElement('button');b.className='btn';b.id='actBtn';b.textContent='🖐 動手做';const h=bar.querySelector('#bankBtn')||bar.querySelector('#clsHome');h?h.after(b):bar.prepend(b);b.onclick=()=>{try{SFX.tap()}catch(e){}openAct()}}
+if(typeof renderHome==='function'){const rh=renderHome;renderHome=function(){rh.apply(this,arguments);const t=document.getElementById('tower');if(!t||t.querySelector('.actfl'))return;
+  t.insertAdjacentHTML('beforeend',`<button class="floor actfl"><span class="no">🖐</span><span class="ic">🖐</span><span class="nm">動手做：${ACT.title}<small>${ACT.sub||'自己動手，看看會怎樣'}</small></span><span class="st">▶</span></button>`);
+  t.querySelector('.actfl').onclick=()=>{if(typeof guard==='function'&&!guard(350))return;openClass();setTimeout(openAct,60)}};
+  try{if(document.getElementById('tower')&&document.getElementById('tower').children.length)renderHome()}catch(e){}}
+if(typeof go==='function'){const g0=go;go=function(n){if(n!=='class')closeAct();return g0.apply(this,arguments)}}
+window.actSteps=function(lab,v,min,max,cb){const w=document.createElement('span');w.className='ac-step';w.innerHTML=`<small>${lab}</small><button>－</button><b>${v}</b><button>＋</button>`;
+  const [m,p]=w.querySelectorAll('button'),bb=w.querySelector('b');const set=x=>{v=Math.max(min,Math.min(max,x));bb.textContent=String(v).replace('-','−');cb(v)};
+  m.onclick=()=>{try{SFX.tap()}catch(e){}set(v-1)};p.onclick=()=>{try{SFX.tap()}catch(e){}set(v+1)};bb.textContent=String(v).replace('-','−');w.get=()=>v;w.set=set;return w};
+})();
+
 /* ===== 8-2 END ===== */
 init();
 

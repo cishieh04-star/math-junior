@@ -4103,6 +4103,83 @@ if(typeof renderHome==='function'){const rh=renderHome;renderHome=function(){rh.
 if(typeof go==='function'){const g0=go;go=function(n){if(n!=='class')closeBank();return g0.apply(this,arguments)}}
 })();
 
+/* ===== 7-3 動手做：天平搬箱子（兩邊做一樣的事，找出x） ===== */
+var ACT={title:'天平搬箱子',sub:'兩邊做一樣的事，天平才會平衡，找出一個箱子裝幾顆糖',
+build(box){let k=2,x=5,c=3,L={b:2,c:3},R=5*2+3,tilt=0,busy=false;
+  box.innerHTML=`<div class="ac-say"></div><div class="ac-eq"></div><div class="ac-fig"></div>
+  <div class="ac-row"><button class="btn" data-k="c1">🍬 兩邊各拿1顆</button><button class="btn" data-k="call">🍬 兩邊拿一樣多</button></div>
+  <div class="ac-row"><button class="btn" data-k="div">➗ 兩邊都平分</button><button class="btn" data-k="bad">🙈 只拿左邊試試</button></div>
+  <div class="ac-row"><button class="btn" data-k="rnd">🔀 換一題</button><button class="btn" data-k="clr">🧹 重來</button></div>`;
+  const eq=box.querySelector('.ac-eq'),fig=box.querySelector('.ac-fig');
+  const E=()=>`${L.b===1?'':L.b}x${L.c?'＋'+L.c:''}＝${R}`;
+  function draw(){const a=tilt*7,ly=150-tilt*18,ry=150+tilt*18;let s=`<svg viewBox="0 0 380 250" class="sp8"><polygon points="190,80 170,235 210,235" fill="#adb5bd"/>
+    <g transform="rotate(${a} 190 80)"><rect x="40" y="76" width="300" height="8" rx="4" fill="#495057"/></g>
+    <line x1="60" y1="${80-tilt*18}" x2="60" y2="${ly}" stroke="#868e96" stroke-width="2"/><line x1="320" y1="${80+tilt*18}" x2="320" y2="${ry}" stroke="#868e96" stroke-width="2"/>
+    <path d="M5 ${ly} h110 l-12 14 h-86z" fill="#ffd43b"/><path d="M265 ${ry} h110 l-12 14 h-86z" fill="#ffd43b"/>`;
+    for(let i=0;i<L.b;i++){const bx=10+i*30;s+=`<rect x="${bx}" y="${ly-30}" width="26" height="28" rx="3" fill="#c68b59" stroke="#7f4f24" stroke-width="2"/><text x="${bx+13}" y="${ly-10}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">x</text>`}
+    for(let i=0;i<L.c;i++){const cx=14+(i%7)*15,cy=ly-48-Math.floor(i/7)*14-(L.b?0:-18);s+=`<circle cx="${cx}" cy="${cy}" r="6" fill="#f06595" stroke="#a61e4d"/>`}
+    for(let i=0;i<R;i++){const cx=274+(i%7)*15,cy=ry-8-Math.floor(i/7)*14;s+=`<circle cx="${cx}" cy="${cy}" r="6" fill="#f06595" stroke="#a61e4d"/>`}
+    s+=`<text x="60" y="${ly+34}" text-anchor="middle" font-size="14" font-weight="800" fill="#495057">左邊</text><text x="320" y="${ry+34}" text-anchor="middle" font-size="14" font-weight="800" fill="#495057">右邊</text>`;
+    s+=`<text x="190" y="20" text-anchor="middle" font-size="13" fill="#868e96">📦 一個箱子裝x顆糖　🍬 一顆糖</text></svg>`;fig.innerHTML=s;eq.textContent=E()}
+  function reset(){L={b:k,c:c};R=k*x+c;tilt=0;busy=false;draw();actMsg('左邊和右邊一樣重。兩邊做一樣的事，讓左邊只剩下一個箱子。',false)}
+  function check(){if(L.b===1&&L.c===0){try{SFX.ok()}catch(e){}actMsg(`左邊只剩一個箱子，右邊有${R}顆糖，所以x＝${R}。`);try{confetti&&confetti()}catch(e){}return true}return false}
+  box.addEventListener('click',e=>{const bt=e.target.closest('button');const kk=bt&&bt.dataset.k;if(!kk||busy)return;try{SFX.tap()}catch(x){}
+    if(kk==='c1'||kk==='call'){if(!L.c){actMsg('左邊已經沒有糖了，試試看「兩邊都平分」。');return}const t=kk==='c1'?1:L.c;L.c-=t;R-=t;draw();
+      if(!check())actMsg(kk==='c1'?'兩邊各拿走1顆糖，天平還是平衡。':'兩邊拿走一樣多的糖，天平還是平衡。')}
+    else if(kk==='div'){if(L.c){actMsg('左邊還有糖，要先把糖拿走，箱子才能平分。');return}if(L.b===1){check();return}const q=L.b;L.b=1;R=R/q;draw();
+      if(!check())actMsg('兩邊都平分，天平還是平衡。')}
+    else if(kk==='bad'){if(!L.c){actMsg('左邊已經沒有糖了，試試看「兩邊都平分」。');return}busy=true;L.c-=1;tilt=1;draw();eq.textContent=E().replace('＝','≠')+'　不平衡';actMsg('只拿走左邊的糖，左邊變輕了，天平不平衡！兩邊要做一樣的事。');
+      later(()=>{L.c+=1;tilt=0;busy=false;draw()},2600)}
+    else if(kk==='rnd'){k=1+Math.floor(Math.random()*3);x=1+Math.floor(Math.random()*6);c=Math.floor(Math.random()*7);reset()}
+    else if(kk==='clr')reset()});
+  reset();actMsg('左邊和右邊一樣重。兩邊做一樣的事，讓左邊只剩下一個箱子。')},
+says(){const L=['左邊和右邊一樣重。兩邊做一樣的事，讓左邊只剩下一個箱子。','左邊已經沒有糖了，試試看「兩邊都平分」。','兩邊各拿走1顆糖，天平還是平衡。','兩邊拿走一樣多的糖，天平還是平衡。','左邊還有糖，要先把糖拿走，箱子才能平分。','兩邊都平分，天平還是平衡。','只拿走左邊的糖，左邊變輕了，天平不平衡！兩邊要做一樣的事。'];
+  for(let v=1;v<=6;v++)L.push(`左邊只剩一個箱子，右邊有${v}顆糖，所以x＝${v}。`);return L}};
+
+/* ===== 動手做：共用外框（首頁一層、名師教室上方一個按鈕） ===== */
+(function(){
+if(typeof ACT==='undefined')return;
+document.head.insertAdjacentHTML('beforeend',`<style>
+#actOv{position:fixed;inset:0;z-index:61;background:linear-gradient(#f4fff4,#fffdf3);display:none;flex-direction:column;font-size:calc(var(--u)*1.05)}
+#actOv.on{display:flex}
+#actOv .ac-top{display:flex;align-items:center;gap:.4em;padding:.45em .6em;background:#fff;box-shadow:0 2px 6px #0001}
+#actOv .ac-top b{flex:1;text-align:center}
+#actOv .ac-body{flex:1;overflow:auto;padding:.6em .7em 1em;max-width:900px;width:100%;margin:0 auto;box-sizing:border-box}
+#actOv .ac-say{background:#fff;border:2px solid #b2f2bb;border-radius:14px;padding:.55em .7em;line-height:1.55;min-height:2.6em;font-weight:700;color:#2b8a3e}
+#actOv .ac-fig{background:#fff;border-radius:14px;margin-top:.55em;padding:.3em;box-shadow:0 1px 4px #0001}
+#actOv .ac-fig svg{width:100%!important;height:auto!important;max-height:none!important;position:static!important;display:block}
+#actOv .ac-eq{text-align:center;font-size:1.35em;font-weight:800;margin:.45em 0;color:#1864ab;min-height:1.4em}
+#actOv .ac-row{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;margin-top:.45em;align-items:center}
+#actOv .ac-row .btn{flex:1 1 40%;min-width:0;white-space:nowrap}
+#actOv .ac-step{display:inline-flex;align-items:center;gap:.25em;background:#fff;border:2px solid #d0ebff;border-radius:12px;padding:.15em .3em}
+#actOv .ac-step button{font:inherit;font-weight:800;width:2.1em;height:2.1em;border-radius:50%;border:none;background:#e7f5ff;color:#1864ab;cursor:pointer}
+#actOv .ac-step b{min-width:2.4em;text-align:center;font-size:1.15em}
+#actOv .ac-tabs{display:flex;gap:.4em;margin-bottom:.5em}#actOv .ac-tabs .btn{flex:1}
+#actOv .ac-tabs .btn.sel{background:#ffe066}
+#actBtn{white-space:nowrap}
+</style>`);
+const ov=document.createElement('div');ov.id='actOv';
+ov.innerHTML=`<div class="ac-top"><button class="btn" data-k="close">← 回名師教室</button><b>🖐 ${ACT.title}</b></div><div class="ac-body"></div>`;
+(document.getElementById('class')||document.body).appendChild(ov);
+const body=ov.querySelector('.ac-body');
+window.actSay=function(a,cb){try{speakSeq((Array.isArray(a)?a:[a]),cb)}catch(e){}};
+window.actMsg=function(t,say){const m=body.querySelector('.ac-say');if(m)m.textContent=t;if(say!==false)actSay(say||t)};
+ov.querySelector('[data-k=close]').onclick=()=>{try{SFX.tap()}catch(e){}closeAct()};
+function openAct(){try{lessonStop()}catch(e){}try{TTS.stop()}catch(e){}try{closeBank()}catch(e){}ov.classList.add('on');body.innerHTML='';ACT.build(body)}
+function closeAct(){try{TTS.stop()}catch(e){}ov.classList.remove('on');body.innerHTML=''}
+window.openAct=openAct;window.closeAct=closeAct;
+const bar=document.querySelector('#class .bar');
+if(bar){const b=document.createElement('button');b.className='btn';b.id='actBtn';b.textContent='🖐 動手做';const h=bar.querySelector('#bankBtn')||bar.querySelector('#clsHome');h?h.after(b):bar.prepend(b);b.onclick=()=>{try{SFX.tap()}catch(e){}openAct()}}
+if(typeof renderHome==='function'){const rh=renderHome;renderHome=function(){rh.apply(this,arguments);const t=document.getElementById('tower');if(!t||t.querySelector('.actfl'))return;
+  t.insertAdjacentHTML('beforeend',`<button class="floor actfl"><span class="no">🖐</span><span class="ic">🖐</span><span class="nm">動手做：${ACT.title}<small>${ACT.sub||'自己動手，看看會怎樣'}</small></span><span class="st">▶</span></button>`);
+  t.querySelector('.actfl').onclick=()=>{if(typeof guard==='function'&&!guard(350))return;openClass();setTimeout(openAct,60)}};
+  try{if(document.getElementById('tower')&&document.getElementById('tower').children.length)renderHome()}catch(e){}}
+if(typeof go==='function'){const g0=go;go=function(n){if(n!=='class')closeAct();return g0.apply(this,arguments)}}
+window.actSteps=function(lab,v,min,max,cb){const w=document.createElement('span');w.className='ac-step';w.innerHTML=`<small>${lab}</small><button>－</button><b>${v}</b><button>＋</button>`;
+  const [m,p]=w.querySelectorAll('button'),bb=w.querySelector('b');const set=x=>{v=Math.max(min,Math.min(max,x));bb.textContent=String(v).replace('-','−');cb(v)};
+  m.onclick=()=>{try{SFX.tap()}catch(e){}set(v-1)};p.onclick=()=>{try{SFX.tap()}catch(e){}set(v+1)};bb.textContent=String(v).replace('-','−');w.get=()=>v;w.set=set;return w};
+})();
+
 /* ===== 7-3 END ===== */
 init();
 

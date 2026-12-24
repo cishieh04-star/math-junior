@@ -4900,6 +4900,81 @@ if(typeof renderHome==='function'){const rh=renderHome;renderHome=function(){rh.
 if(typeof go==='function'){const g0=go;go=function(n){if(n!=='class')closeBank();return g0.apply(this,arguments)}}
 })();
 
+/* ===== 7-1 動手做：自己拉捲尺 ===== */
+var ACT={title:'自己拉捲尺',sub:'選兩個數，自己拉出捲尺，找出尺頭停在哪裡',
+F:v=>v<0?'−'+(-v):String(v),P:v=>v<0?'(−'+(-v)+')':String(v),
+build(box){const T=this;let a=3,b=-5,op='＋',st=0,A1,A2,ans=0;
+  box.innerHTML=`<div class="ac-say"></div><div class="ac-eq"></div><div class="ac-row a71n"></div><div class="ac-fig"></div>
+  <div class="ac-row a71b"><button class="btn" data-k="t1">① 拉第一個捲尺</button><button class="btn" data-k="t2">② 拉第二個捲尺</button></div>
+  <div class="ac-row a71a" style="display:none"></div><div class="ac-row"><button class="btn" data-k="rnd">🔀 換一題</button><button class="btn" data-k="clr">🧹 重來</button></div>`;
+  const eq=box.querySelector('.ac-eq'),fig=box.querySelector('.ac-fig'),nrow=box.querySelector('.a71n'),arow=box.querySelector('.a71a');
+  const sa=actSteps('第一個數',a,-6,6,v=>{a=v;reset()}),opb=document.createElement('button');opb.className='btn';opb.style.flex='0 0 auto';
+  const sb=actSteps('第二個數',b,-6,6,v=>{b=v;reset()});
+  opb.onclick=()=>{try{SFX.tap()}catch(e){}op=op==='＋'?'－':'＋';reset()};nrow.append(sa,opb,sb);
+  const pick=actSteps('尺頭停在',0,-12,12,v=>{ans=v}),ok=document.createElement('button');ok.className='btn g';ok.textContent='✔ 確定';ok.style.flex='0 0 auto';arow.append(pick,ok);
+  function res(){return op==='＋'?a+b:a-b}
+  function reset(){st=0;opb.textContent=op==='＋'?'＋ 加':'－ 減';eq.textContent=`${T.F(a)} ${op} ${T.P(b)} ＝ ？`;fig.innerHTML=nlFigL({min:-12,max:12,y:150});arow.style.display='none';
+    actMsg('選好兩個數，和加號或減號，再按「拉第一個捲尺」。',false);
+    const sv=fig.querySelector('svg');sv.onclick=e=>{if(st<2)return;const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());let best=0,bd=1e9;for(let v=-12;v<=12;v++){const d=Math.abs(nlX(sv,v)-q.x);if(d<bd){bd=d;best=v}}pick.set(best)}}
+  box.addEventListener('click',e=>{const k=e.target.closest('button')&&e.target.closest('button').dataset.k;if(!k)return;try{SFX.tap()}catch(x){}
+    if(k==='t1'){if(st!==0)return;if(a===0){actMsg('0在原點，捲尺不用拉出來。');st=1;return}st=1;A1=arw(fig,0,a,0,T.F(a));A1.grow();actMsg(`第一個數${T.F(a)}，${a>0?'正的往右':'負的往左'}，從原點拉出${Math.abs(a)}格。`)}
+    else if(k==='t2'){if(st!==1){if(st===0)actMsg('先按「拉第一個捲尺」。');return}st=2;if(b===0){actMsg('第二個數是0，捲尺不用拉出來，尺頭停在哪裡？');arow.style.display='flex';return}
+      A2=arw(fig,a,b,1,T.F(b));
+      if(op==='＋'){A2.grow();actMsg(`加號照走。第二個數${T.F(b)}，${b>0?'正的往右':'負的往左'}，底座接在尺頭，拉出${Math.abs(b)}格。`);later(()=>{arow.style.display='flex';actMsg('尺頭停在哪裡？用下面的加減按鈕選答案，也可以直接點數線。',false)},2600)}
+      else{A2.grow(0,()=>A2.flip(0,T.F(-b),()=>{arow.style.display='flex';actMsg('尺頭停在哪裡？用下面的加減按鈕選答案，也可以直接點數線。',false)},1));actMsg(`第二個數${T.F(b)}，底座接在尺頭，先照它的方向拉出${Math.abs(b)}格；前面是減號，捲尺轉向。`)}}
+    else if(k==='rnd'){let x,y,o,r;do{x=Math.round(Math.random()*12-6);y=Math.round(Math.random()*12-6);o=Math.random()<.5?'＋':'－';r=o==='＋'?x+y:x-y}while(!x||!y||Math.abs(r)>12);a=x;b=y;op=o;sa.set(a);sb.set(b);reset()}
+    else if(k==='clr')reset()});
+  ok.onclick=()=>{const r=res();if(ans===r){try{SFX.ok()}catch(e){}nlPt(fig,r,T.F(r),K9.g,1);eq.textContent=`${T.F(a)} ${op} ${T.P(b)} ＝ ${T.F(r)}`;actMsg(`答對了！尺頭停在${T.F(r)}。`);try{confetti&&confetti()}catch(e){}}
+    else{try{SFX.bad()}catch(e){}actMsg('再看看尺頭停在哪一格，從原點數數看。')}};
+  reset();actMsg('選好兩個數，和加號或減號，再按「拉第一個捲尺」。')},
+says(){const F=this.F,L=['選好兩個數，和加號或減號，再按「拉第一個捲尺」。','0在原點，捲尺不用拉出來。','先按「拉第一個捲尺」。','第二個數是0，捲尺不用拉出來，尺頭停在哪裡？','尺頭停在哪裡？用下面的加減按鈕選答案，也可以直接點數線。','再看看尺頭停在哪一格，從原點數數看。'];
+  for(let v=-6;v<=6;v++){if(!v)continue;L.push(`第一個數${F(v)}，${v>0?'正的往右':'負的往左'}，從原點拉出${Math.abs(v)}格。`,`加號照走。第二個數${F(v)}，${v>0?'正的往右':'負的往左'}，底座接在尺頭，拉出${Math.abs(v)}格。`,`第二個數${F(v)}，底座接在尺頭，先照它的方向拉出${Math.abs(v)}格；前面是減號，捲尺轉向。`)}
+  for(let v=-12;v<=12;v++)L.push(`答對了！尺頭停在${F(v)}。`);return L}};
+
+/* ===== 動手做：共用外框（首頁一層、名師教室上方一個按鈕） ===== */
+(function(){
+if(typeof ACT==='undefined')return;
+document.head.insertAdjacentHTML('beforeend',`<style>
+#actOv{position:fixed;inset:0;z-index:61;background:linear-gradient(#f4fff4,#fffdf3);display:none;flex-direction:column;font-size:calc(var(--u)*1.05)}
+#actOv.on{display:flex}
+#actOv .ac-top{display:flex;align-items:center;gap:.4em;padding:.45em .6em;background:#fff;box-shadow:0 2px 6px #0001}
+#actOv .ac-top b{flex:1;text-align:center}
+#actOv .ac-body{flex:1;overflow:auto;padding:.6em .7em 1em;max-width:900px;width:100%;margin:0 auto;box-sizing:border-box}
+#actOv .ac-say{background:#fff;border:2px solid #b2f2bb;border-radius:14px;padding:.55em .7em;line-height:1.55;min-height:2.6em;font-weight:700;color:#2b8a3e}
+#actOv .ac-fig{background:#fff;border-radius:14px;margin-top:.55em;padding:.3em;box-shadow:0 1px 4px #0001}
+#actOv .ac-fig svg{width:100%!important;height:auto!important;max-height:none!important;position:static!important;display:block}
+#actOv .ac-eq{text-align:center;font-size:1.35em;font-weight:800;margin:.45em 0;color:#1864ab;min-height:1.4em}
+#actOv .ac-row{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;margin-top:.45em;align-items:center}
+#actOv .ac-row .btn{flex:1 1 40%;min-width:0;white-space:nowrap}
+#actOv .ac-step{display:inline-flex;align-items:center;gap:.25em;background:#fff;border:2px solid #d0ebff;border-radius:12px;padding:.15em .3em}
+#actOv .ac-step button{font:inherit;font-weight:800;width:2.1em;height:2.1em;border-radius:50%;border:none;background:#e7f5ff;color:#1864ab;cursor:pointer}
+#actOv .ac-step b{min-width:2.4em;text-align:center;font-size:1.15em}
+#actOv .ac-tabs{display:flex;gap:.4em;margin-bottom:.5em}#actOv .ac-tabs .btn{flex:1}
+#actOv .ac-tabs .btn.sel{background:#ffe066}
+#actBtn{white-space:nowrap}
+</style>`);
+const ov=document.createElement('div');ov.id='actOv';
+ov.innerHTML=`<div class="ac-top"><button class="btn" data-k="close">← 回名師教室</button><b>🖐 ${ACT.title}</b></div><div class="ac-body"></div>`;
+(document.getElementById('class')||document.body).appendChild(ov);
+const body=ov.querySelector('.ac-body');
+window.actSay=function(a,cb){try{speakSeq((Array.isArray(a)?a:[a]),cb)}catch(e){}};
+window.actMsg=function(t,say){const m=body.querySelector('.ac-say');if(m)m.textContent=t;if(say!==false)actSay(say||t)};
+ov.querySelector('[data-k=close]').onclick=()=>{try{SFX.tap()}catch(e){}closeAct()};
+function openAct(){try{lessonStop()}catch(e){}try{TTS.stop()}catch(e){}try{closeBank()}catch(e){}ov.classList.add('on');body.innerHTML='';ACT.build(body)}
+function closeAct(){try{TTS.stop()}catch(e){}ov.classList.remove('on');body.innerHTML=''}
+window.openAct=openAct;window.closeAct=closeAct;
+const bar=document.querySelector('#class .bar');
+if(bar){const b=document.createElement('button');b.className='btn';b.id='actBtn';b.textContent='🖐 動手做';const h=bar.querySelector('#bankBtn')||bar.querySelector('#clsHome');h?h.after(b):bar.prepend(b);b.onclick=()=>{try{SFX.tap()}catch(e){}openAct()}}
+if(typeof renderHome==='function'){const rh=renderHome;renderHome=function(){rh.apply(this,arguments);const t=document.getElementById('tower');if(!t||t.querySelector('.actfl'))return;
+  t.insertAdjacentHTML('beforeend',`<button class="floor actfl"><span class="no">🖐</span><span class="ic">🖐</span><span class="nm">動手做：${ACT.title}<small>${ACT.sub||'自己動手，看看會怎樣'}</small></span><span class="st">▶</span></button>`);
+  t.querySelector('.actfl').onclick=()=>{if(typeof guard==='function'&&!guard(350))return;openClass();setTimeout(openAct,60)}};
+  try{if(document.getElementById('tower')&&document.getElementById('tower').children.length)renderHome()}catch(e){}}
+if(typeof go==='function'){const g0=go;go=function(n){if(n!=='class')closeAct();return g0.apply(this,arguments)}}
+window.actSteps=function(lab,v,min,max,cb){const w=document.createElement('span');w.className='ac-step';w.innerHTML=`<small>${lab}</small><button>－</button><b>${v}</b><button>＋</button>`;
+  const [m,p]=w.querySelectorAll('button'),bb=w.querySelector('b');const set=x=>{v=Math.max(min,Math.min(max,x));bb.textContent=String(v).replace('-','−');cb(v)};
+  m.onclick=()=>{try{SFX.tap()}catch(e){}set(v-1)};p.onclick=()=>{try{SFX.tap()}catch(e){}set(v+1)};bb.textContent=String(v).replace('-','−');w.get=()=>v;w.set=set;return w};
+})();
+
 /* ===== 7-1 END ===== */
 init();
 
