@@ -3262,7 +3262,7 @@ const POP=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.5)',transformOrigin
   .replace(/\(\+/g,'(正').replace(/(^|[\s、，：；（(＝])\+(?=\d)/g,'$1正')
   .replace(/−/g,'負').replace(/≤/g,'小於或等於').replace(/≥/g,'大於或等於').replace(/≠/g,'不等於')
   .replace(/(\d)\s*cm/g,'$1公分').replace(/≈/g,'大約').replace(/√/g,'對');
-  return _sp(s).replace(/(^|[^一二三四五六七八九十百千萬零第])二(元|格|度)/g,'$1兩$2').replace(/鼠/g,'樹').replace(/Ⓢ/g,'鼠')}}
+  return _sp(s).replace(/(^|[^一二三四五六七八九十百千萬零第])二(元|格|度|天)/g,'$1兩$2').replace(/鼠/g,'樹').replace(/Ⓢ/g,'鼠')}}
 document.head.insertAdjacentHTML('beforeend',`<style id="css71">
 .pat71{display:flex;flex-direction:column;gap:.35em;font-size:calc(var(--u)*1.25);font-weight:800;padding:.3em .5em;width:100%}
 .pat71 .pr{display:flex;align-items:center;gap:.6em;opacity:.12;transition:opacity .5s,transform .5s;transform:translateX(-12px)}
@@ -3385,7 +3385,7 @@ const LL=(t,e,f,g)=>({t,gap:g==null?1000:g,on:(r,eq)=>{f&&f(r);e&&eq(tokH(e))}})
 const LS=(id,name,prob,fig,lines)=>{STEPNAME[id]=name;LSTEP[id]={f:S=>{S.stage(fig());S.prob(prob);lsRun(S,lines.map(x=>Array.isArray(x)?LL(...x):x),()=>S.ready())}}};
 const THINK=(q,a,e,f)=>[[q,null,null,600],['想一想……',null,null,2600],[a,e,f,1400]];
 for(const k of Object.keys(LES_SET))delete LES_SET[k];CLS_CH.length=0;
-/* ===== 7-1 第二版：箭頭、走路小人、存錢袋欠錢袋、對照課本 ===== */
+/* ===== 7-1 第二版：捲尺、走路小人、存錢袋欠錢袋、對照課本 ===== */
 const F71=v=>v<0?'−'+(-v):String(v),P71=v=>v<0?'(−'+(-v)+')':String(v),S71=v=>v<0?'(−'+(-v)+')':'(＋'+v+')';
 function fadeTo(el,to,ms){if(!el)return;const o0=+(el.getAttribute('opacity')||1);anim(ms||900,t=>el.setAttribute('opacity',(o0+(to-o0)*t).toFixed(2)))}
 function nlOv(r,a,b,lv0,lv1){const sv=nlSv(r);if(!sv)return;const y=+sv.dataset.y,x1=nlX(sv,Math.min(a,b)),x2=nlX(sv,Math.max(a,b)),yt=y-26-lv1*30-15,yb=y-26-lv0*30+15,g=sv.querySelector('.nlb');
@@ -3416,7 +3416,7 @@ const cmpFig=rows=>`<div class="cmp71"><div class="ch">我們的說法</div><div
 function cmpOn(r,i){$$(`.cmp71 .cc[data-i="${i}"]`,r).forEach(e=>e.classList.add('on'));tap8()}
 /* ===== 7-1 第三版：「−」就是轉向；正右負左、加號照走、減號轉向 ===== */
 function nlFigL(o){const y=o.y||110,H=o.h||(y+104);return nlFig(o).replace(/<\/svg>\s*$/,`<text x="372" y="${H-6}" text-anchor="end" font-size="11.5" font-weight="800" fill="#868e96">正→右　負→左｜加：照走　減：轉向</text></svg>`)}
-/* 可以轉向的箭頭：尾巴不動，頭轉到另一邊 */
+/* 可以轉向的捲尺：底座不動，尺頭轉到另一邊 */
 function arw(r,tail,len,lv,lab){const sv=nlSv(r);if(!sv)return null;const y=+sv.dataset.y-26-(lv||0)*30,ns='http://www.w3.org/2000/svg',G=document.createElementNS(ns,'g');sv.querySelector('.nlm').appendChild(G);
   G.innerHTML=`<line y1="${y}" y2="${y}" stroke-width="5" stroke-linecap="round"/><path/><line class="dl" y1="${y}" y2="${+sv.dataset.y}" stroke-width="1.5" stroke-dasharray="3 3"/>`+tx(0,y-10,'',{fs:14,sw:3});
   const ln=G.children[0],hd=G.children[1],dl=G.children[2],t=G.querySelector('text');
@@ -3654,7 +3654,7 @@ LS('f4a','分配律：一份一份算','化簡：2(3x＋1)',()=>bkFig([{lab:'第
 LS('f5a','括號前面是負號：每一項都轉向','化簡：5x＋7−(2x＋3)',()=>brFig(['5x','＋7','−(2x＋3)'],[],{title:'拿走一整包'}),[
  ['減掉括號2x加3，就是拿走一整包：裡面有2箱糖果，也有3顆糖果。','−(2x＋3)',null,1500],
  ['拿走2箱，是減2x；拿走3顆，是減3。所以，負號要乘到括號裡的每一項。','−(2x＋3) ＝ −2x−3',r=>brNew(r,['5x','＋7','−2x','−3'],[],{title:'括號拿掉，每一項都變號'}),1800],
- ['還記得第1章學的嗎？負號就是轉向。括號前面是負號，括號裡每一項都要轉向：加變減，減變加。','負號：每一項都轉向',null,1800],
+ ['還記得第1章的捲尺嗎？負號就是讓捲尺轉向。括號前面是負號，括號裡每一項都要轉向：加變減，減變加。','負號：每一項都轉向',null,1800],
  ['再合併：5x減2x等於3x，7減3等於4。','5x＋7−2x−3 ＝ 3x＋4',r=>brNew(r,['3x','＋4'],[],{title:'合併同類項'}),1500],
  ...THINK2('想一想：4x減括號x減5，等於多少？','答案是：3x加5。括號裡的x變成減x，減5轉向變成加5。','4x−(x−5) ＝ 4x−x＋5 ＝ 3x＋5','化簡：4x−(x−5)',()=>brFig(['4x','−(x−5)'],[]),null,r=>brNew(r,['4x','−x','＋5'],[]))]);
 LS('f6a','乘和除','化簡：2・(6x)、(8x−4)÷4',()=>bkFig([{lab:'6x',x:6},{lab:'6x',x:6}],{res:false,S:28}),[
@@ -4112,8 +4112,6 @@ function openChar(first){
   const row=document.querySelector('#level .row2');if(row)row.insertAdjacentHTML('afterbegin','<div id="avBox"></div>');
   ptRefresh();
 })();
-
-
 
 </script>
 <!-- ===== 2026-10 修訂：名師教室、解說圖自動縮放、暫停／速度按鈕加文字 ===== -->

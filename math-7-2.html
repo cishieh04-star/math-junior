@@ -3249,7 +3249,7 @@ const POP=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.5)',transformOrigin
 /* 指數：3^2 → 3²（畫面上） */
 {const _f=fracHTML;fracHTML=function(s){return _f(s).replace(/\^(−?\d+|n)/g,'<sup>$1</sup>')}}
 /* 唸法：負號、指數、絕對值 */
-{const _sp=spoken;spoken=function(s){s=String(s)
+{const _sp=spoken;spoken=function(s){s=String(s).replace(/(\d)：/g,'$1，')
   .replace(/（　　）/g,'多少').replace(/（　）/g,'').replace(/＿+|_{2,}|ˉ{2,}/g,'，多少，')
   .replace(/選\(([A-D])\)/g,'選$1').replace(/\((\d)\)/g,'，第$1小題，').replace(/\(([A-D])\)/g,'，選項$1，')
   .replace(/(\d+)\[(\d+)\/(\d+)\]/g,'$1又[$2/$3]')
@@ -3262,7 +3262,7 @@ const POP=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.5)',transformOrigin
   .replace(/\(\+/g,'(正').replace(/(^|[\s、，：；（(＝])\+(?=\d)/g,'$1正')
   .replace(/−/g,'負').replace(/≤/g,'小於或等於').replace(/≥/g,'大於或等於').replace(/≠/g,'不等於')
   .replace(/(\d)\s*cm/g,'$1公分').replace(/≈/g,'大約').replace(/√/g,'對');
-  return _sp(s).replace(/(^|[^一二三四五六七八九十百千萬零第])二(元|格|度)/g,'$1兩$2').replace(/鼠/g,'樹').replace(/Ⓢ/g,'鼠')}}
+  return _sp(s).replace(/(^|[^一二三四五六七八九十百千萬零第])二(元|格|度|天)/g,'$1兩$2').replace(/鼠/g,'樹').replace(/Ⓢ/g,'鼠')}}
 document.head.insertAdjacentHTML('beforeend',`<style id="css71">
 .pat71{display:flex;flex-direction:column;gap:.35em;font-size:calc(var(--u)*1.25);font-weight:800;padding:.3em .5em;width:100%}
 .pat71 .pr{display:flex;align-items:center;gap:.6em;opacity:.12;transition:opacity .5s,transform .5s;transform:translateX(-12px)}
@@ -3385,7 +3385,7 @@ const LL=(t,e,f,g)=>({t,gap:g==null?1000:g,on:(r,eq)=>{f&&f(r);e&&eq(tokH(e))}})
 const LS=(id,name,prob,fig,lines)=>{STEPNAME[id]=name;LSTEP[id]={f:S=>{S.stage(fig());S.prob(prob);lsRun(S,lines.map(x=>Array.isArray(x)?LL(...x):x),()=>S.ready())}}};
 const THINK=(q,a,e,f)=>[[q,null,null,600],['想一想……',null,null,2600],[a,e,f,1400]];
 for(const k of Object.keys(LES_SET))delete LES_SET[k];CLS_CH.length=0;
-/* ===== 7-1 第二版：箭頭、走路小人、存錢袋欠錢袋、對照課本 ===== */
+/* ===== 7-1 第二版：捲尺、走路小人、存錢袋欠錢袋、對照課本 ===== */
 const F71=v=>v<0?'−'+(-v):String(v),P71=v=>v<0?'(−'+(-v)+')':String(v),S71=v=>v<0?'(−'+(-v)+')':'(＋'+v+')';
 function fadeTo(el,to,ms){if(!el)return;const o0=+(el.getAttribute('opacity')||1);anim(ms||900,t=>el.setAttribute('opacity',(o0+(to-o0)*t).toFixed(2)))}
 function nlOv(r,a,b,lv0,lv1){const sv=nlSv(r);if(!sv)return;const y=+sv.dataset.y,x1=nlX(sv,Math.min(a,b)),x2=nlX(sv,Math.max(a,b)),yt=y-26-lv1*30-15,yb=y-26-lv0*30+15,g=sv.querySelector('.nlb');
@@ -3416,7 +3416,7 @@ const cmpFig=rows=>`<div class="cmp71"><div class="ch">我們的說法</div><div
 function cmpOn(r,i){$$(`.cmp71 .cc[data-i="${i}"]`,r).forEach(e=>e.classList.add('on'));tap8()}
 /* ===== 7-1 第三版：「−」就是轉向；正右負左、加號照走、減號轉向 ===== */
 function nlFigL(o){const y=o.y||110,H=o.h||(y+104);return nlFig(o).replace(/<\/svg>\s*$/,`<text x="372" y="${H-6}" text-anchor="end" font-size="11.5" font-weight="800" fill="#868e96">正→右　負→左｜加：照走　減：轉向</text></svg>`)}
-/* 可以轉向的箭頭：尾巴不動，頭轉到另一邊 */
+/* 可以轉向的捲尺：底座不動，尺頭轉到另一邊 */
 function arw(r,tail,len,lv,lab){const sv=nlSv(r);if(!sv)return null;const y=+sv.dataset.y-26-(lv||0)*30,ns='http://www.w3.org/2000/svg',G=document.createElementNS(ns,'g');sv.querySelector('.nlm').appendChild(G);
   G.innerHTML=`<line y1="${y}" y2="${y}" stroke-width="5" stroke-linecap="round"/><path/><line class="dl" y1="${y}" y2="${+sv.dataset.y}" stroke-width="1.5" stroke-dasharray="3 3"/>`+tx(0,y-10,'',{fs:14,sw:3});
   const ln=G.children[0],hd=G.children[1],dl=G.children[2],t=G.querySelector('text');
@@ -3430,6 +3430,51 @@ function arw(r,tail,len,lv,lab){const sv=nlSv(r);if(!sv)return null;const y=+sv.
 function figSwap(r,html,prob){[...r.children].filter(e=>!e.classList.contains('lprob')).forEach(e=>e.remove());r.insertAdjacentHTML('beforeend',html);if(prob){const t=r.querySelector('.lprob .tk');if(t)t.innerHTML=tokH(prob)}}
 /* 想一想：題目換成新的圖和題目，答案配動畫 */
 function THINK2(q,a,e,prob,fig,qa,aa){return[[q,null,r=>{figSwap(r,fig(),prob);qa&&qa(r)},600],['想一想……',null,null,2600],[a,e,aa||null,1400]]}
+/* ===== 7-1 捲尺版：每一個數都是一個捲尺；下一個捲尺接在尺頭；減號＝捲尺繞底座慢慢轉半圈 ===== */
+const TPC=['#1c7ed6','#f08c00','#2f9e44','#7048e8'],TPD=['#1864ab','#c26a00','#237032','#5235ab'];
+const tpSpd=()=>{const r=(typeof S!=='undefined'&&S.rate)||1;return r<0.7?1.35:r<0.9?1.15:1};
+function tpWhoosh(){try{if(typeof tone==='function'){tone(260,0,.9,'sine',.05,520);tone(520,.9,.6,'sine',.04,300)}}catch(e){}}
+/* 一個捲尺：底座(圓)在 tail，捲尺往 len 的方向拉出；lv 決定上下位置和顏色 */
+function arw(r,tail,len,lv,lab){const sv=nlSv(r);if(!sv)return null;lv=lv||0;
+  const ay=+sv.dataset.y,y=ay-26-lv*30,u=+sv.dataset.u,bx=nlX(sv,tail),c=TPC[lv%4],cd=TPD[lv%4],ns='http://www.w3.org/2000/svg';
+  const G=document.createElementNS(ns,'g');sv.querySelector('.nlm').appendChild(G);
+  G.innerHTML=`<path class="tarc" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="4 4" opacity="0"/><line class="tdl" y1="${y}" y2="${ay}" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0"/><g class="tt"></g><circle cx="${f1(bx)}" cy="${y}" r="9" fill="#fff" stroke="${c}" stroke-width="3.5"/><circle cx="${f1(bx)}" cy="${y}" r="3" fill="${c}"/>`+tx(bx,y-14,'',{fs:14,col:cd,sw:3})+tx(bx<190?370:10,22,'',{fs:17,col:'#e03131',sw:3,cls:'tnote',a:bx<190?'end':'start'});
+  const T=G.querySelector('.tt'),arc=G.querySelector('.tarc'),dl=G.querySelector('.tdl'),t=G.querySelectorAll('text')[0],note=G.querySelectorAll('text')[1];
+  const body=P=>{if(P<1)return '';const ev=u>=7?1:(u*5>=9?5:10);let s=`<rect x="0" y="-6" width="${f1(Math.max(0,P-9))}" height="12" rx="2" fill="${c}" stroke="${cd}" stroke-width="1"/>`;
+    for(let k=ev;k*u<P-9.5;k+=ev)s+=`<line x1="${f1(k*u)}" y1="-6" x2="${f1(k*u)}" y2="${(k%5===0&&ev===1)?3:0}" stroke="#fff" stroke-width="1.6"/>`;
+    return s+`<path d="M${f1(P-11)} -10 L${f1(P)} 0 L${f1(P-11)} 10z" fill="${cd}"/>`};
+  const place=(P,th,sc)=>{T.setAttribute('transform',`translate(${f1(bx)} ${y}) scale(1 ${(sc==null?1:sc).toFixed(3)}) rotate(${th.toFixed(2)})`);T.innerHTML=body(P)};
+  const A={G,tail,len,lab:lab||'',nf:0,
+    draw(L,lb){const P=Math.abs(L)*u,x2=nlX(sv,tail+L);place(P,L>=0?0:180,1);dl.setAttribute('x1',f1(x2));dl.setAttribute('x2',f1(x2));dl.setAttribute('opacity',P>1?1:0);
+      t.setAttribute('x',f1((bx+x2)/2));if(lb!=null)t.textContent=lb},
+    grow(ms,cb){const L=A.len;ms=(ms||Math.min(4200,650*Math.abs(L)+800))*tpSpd();animHold(ms+250);
+      anim(ms,k=>A.draw(L*ease(k),(Number.isInteger(L)&&!A.nocount)?String(Math.round(Math.abs(L)*ease(k))):A.lab),()=>{A.draw(L,A.lab);tap8();cb&&cb()})},
+    flip(ms,lb,cb,n){const k=tpSpd(),L=A.len,P=Math.abs(L)*u,sc=Math.min(1,(y-12)/Math.max(P,1)),th0=L>=0?0:180,th1=L>=0?-180:360,
+        pre=900*k,half=1700*k,mid=550*k,post=700*k;animHold(pre+2*half+mid+post+300);
+      A.nf++;note.textContent=n?('第'+n+'次轉向'):'轉向';t.textContent='';dl.setAttribute('opacity',0);
+      const arcD=e=>{e=Math.min(e,.995);const a0=th0*Math.PI/180,a=(th0+(th1-th0)*e)*Math.PI/180,x0=bx+P*Math.cos(a0),y0=y+sc*P*Math.sin(a0),x1=bx+P*Math.cos(a),y1=y+sc*P*Math.sin(a);
+        return `M${f1(x0)} ${f1(y0)} A${f1(P)} ${f1(sc*P)} 0 0 ${th1>th0?1:0} ${f1(x1)} ${f1(y1)}`};
+      anim(pre,e=>{G.setAttribute('opacity',(0.55+0.45*Math.abs(Math.cos(e*Math.PI*2))).toFixed(2))},()=>{G.setAttribute('opacity',1);tpWhoosh();arc.setAttribute('opacity',.55);
+        anim(half,e=>{const th=th0+(th1-th0)*ease(e)/2;place(P,th,sc);arc.setAttribute('d',arcD(ease(e)/2))},()=>{
+          later(()=>anim(half,e=>{const th=th0+(th1-th0)*(.5+ease(e)/2);place(P,th,sc);arc.setAttribute('d',arcD(.5+ease(e)/2))},()=>{
+            A.len=-L;A.lab=lb!=null?lb:A.lab;A.draw(-L,A.lab);fadeTo(arc,0,900);SFX&&SFX.tap&&SFX.tap();tap8();
+            later(()=>{note.textContent='';cb&&cb()},post)}),mid)})})},
+    note(s){note.textContent=s||''}};
+  A.draw(0,'');return A}
+/* 沿用舊的 nlWalk 介面：從 a 拉出 d 格 */
+function nlWalk(r,a,d,o){o=o||{};const A=arw(r,a,d,o.lv||0,o.lab!=null?o.lab:(d>0?'＋'+d:'−'+(-d)));if(!A)return;if(o.count===false)A.nocount=1;A.grow(o.ms,()=>{o.cb&&o.cb()});return A.G}
+/* 重疊抵消：兩個捲尺疊住的地方蓋上白色，寫「抵消」 */
+function tpCancel(r,a,b,lv0,lv1,lab){const sv=nlSv(r);if(!sv)return;lv0=lv0||0;lv1=lv1==null?1:lv1;const ay=+sv.dataset.y,yb=ay-26-lv0*30+11,yt=ay-26-lv1*30-11,x1=nlX(sv,Math.min(a,b)),x2=nlX(sv,Math.max(a,b)),ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');
+  sv.querySelector('.nlm').appendChild(g);g.innerHTML=`<rect x="${f1(x1-2)}" y="${f1(yt)}" width="${f1(x2-x1+4)}" height="${f1(yb-yt)}" rx="4" fill="#fff" stroke="#7048e8" stroke-width="2.5" stroke-dasharray="5 4"/>`+tx((x1+x2)/2,(yt+yb)/2+5,lab||'抵消',{fs:14,col:'#7048e8',sw:3});
+  const rc=g.firstChild;rc.setAttribute('fill-opacity',0);animHold(2600);
+  anim(500,e=>g.setAttribute('opacity',e.toFixed(2)),()=>later(()=>anim(1400,e=>rc.setAttribute('fill-opacity',(0.78*e).toFixed(2)),()=>tap8()),500));return g}
+/* 說明文字：在底座下方標「底座」「尺頭」 */
+function tpLabel(r,v,lv,s,col){const sv=nlSv(r);if(!sv)return;const y=+sv.dataset.y-26-(lv||0)*30;sv.querySelector('.nlm').insertAdjacentHTML('beforeend',tx(nlX(sv,v),y-16,s,{fs:13,col:col||'#495057',sw:3}));POP(sv.querySelector('.nlm').lastElementChild)}
+const TP71={};
+{const _nf=nlFigL;nlFigL=function(o){o=Object.assign({},o);if(o.y==null){o.y=150}return _nf(o)}}
+const ASK=(q,a,act,eq)=>[[q,'',null,2300],[a,eq||'',act||null,1000]];
+
+
 /* ===== 國中數學 第2章 分數的運算（7-2）：圖 ===== */
 const NS72='http://www.w3.org/2000/svg';
 const hold=ms=>animHold(ms);
@@ -3728,15 +3773,15 @@ LS('c1c','地基二：乘法和次方','乘法和次方，是什麼的縮寫？'
  ['次方，是很多個一樣的數乘起來。2的3次方，就是2乘3次。','2^3＝2×2×2',r=>patOn(r,1),1000],
  ['所以，次方是乘法的縮寫，乘法是加法的縮寫。','次方 → 乘法 → 加法',r=>patOn(r,2,true),1300]]);
 LS('c1d','地基三：負號就是轉向','負號有幾個，答案是正的還是負的？',()=>nlFigL({min:-4,max:4}),[
- ['地基三：負號就是轉向。先畫一支往右的箭頭，長2格。','',r=>{C72.a=arw(r,0,2,0,'2');C72.a&&C72.a.grow()},800],
- ['遇到1個負號，轉1次，變成往左。','轉1次：往左（負）',r=>C72.a&&C72.a.flip(2400,'−2'),800],
- ['再遇到1個負號，又轉1次，回到往右。','轉2次：回到往右（正）',r=>C72.a&&C72.a.flip(2400,'2'),800],
+ ['地基三：負號就是轉向。還記得第1章的捲尺嗎？先把捲尺往右拉出2格。','',r=>{C72.a=arw(r,0,2,0,'2');C72.a&&C72.a.grow()},800],
+ ['遇到1個負號，捲尺繞著底座，慢慢轉半圈，變成往左。','轉1次：往左（負）',r=>C72.a&&C72.a.flip(2400,'−2'),800],
+ ['再遇到1個負號，又慢慢轉半圈，回到往右。','轉2次：回到往右（正）',r=>C72.a&&C72.a.flip(2400,'2'),800],
  ['再轉1次，又是往左。所以：負號有偶數個，答案是正的；有奇數個，答案是負的。','偶數個負號 → 正　奇數個負號 → 負',r=>C72.a&&C72.a.flip(2400,'−2'),1400]]);
 LS('c1e','地基四：減法就是加上反方向','5－3和5＋(−3)，一樣嗎？',()=>nlFigL({min:-1,max:7}),[
- ['地基四：減法，就是加上反方向。先看5減3。從原點往右走5格。','5－3',r=>nlWalk(r,0,5,{lv:0,lab:'5'}),800],
- ['減3，從5往左走3格，停在2。','5－3＝2',r=>nlWalk(r,5,-3,{lv:1,lab:'－3',cb:()=>nlPt(r,2,'2',K9.g)}),900],
- ['再看5加負3：負3是往左的箭頭，從5往左走3格，也停在2。','5＋(−3)＝2',r=>nlWalk(r,5,-3,{lv:2,lab:'＋(−3)'}),900],
- ['兩種走法一模一樣。所以，減一個數，就是加上它的反方向。','5－3＝5＋(−3)',null,1300]]);
+ ['地基四：減法，就是加上反方向。先看5減3。藍色捲尺的底座放在原點，往右拉出5格。','5－3',r=>nlWalk(r,0,5,{lv:0,lab:'5'}),800],
+ ['減3：橘色捲尺的底座接在5，3本來往右，減號讓它轉向，變成往左3格，停在2。','5－3＝2',r=>{animHold(9000);const a=arw(r,5,3,1,'3');a.grow(1500,()=>a.flip(0,'－3',()=>nlPt(r,2,'2',K9.g)))},900],
+ ['再看5加負3：負3，負的往左，綠色捲尺接在5，往左拉出3格，也停在2。','5＋(−3)＝2',r=>nlWalk(r,5,-3,{lv:2,lab:'＋(−3)'}),900],
+ ['兩種拉法一模一樣。所以，減一個數，就是加上它的反方向。','5－3＝5＋(−3)',null,1300]]);
 LS('c1f','地基五：除以分數就是乘倒數','1÷[1/3]是多少？',()=>barFig({n:1,k:0,top:'1個長條蛋糕'}),[
  ['地基五：除法，就是「裡面有幾個」。6除以2，就是6裡面有幾個2？有3個。','6÷2＝3：6裡面有3個2',null,1200],
  ['那1除以[1/3]呢？就是：1個蛋糕裡面，有幾個[1/3]塊？','1÷[1/3]＝？',null,900],
@@ -3747,7 +3792,7 @@ LS('c1f','地基五：除以分數就是乘倒數','1÷[1/3]是多少？',()=>ba
 LS('c2a','負號放在哪裡都一樣','−[3/4]、[−3/4]、[3/−4]，一樣嗎？',()=>nlFigL({min:-1,max:1,step:.25,every:1,y:150,h:236}),[
  ['負[3/4]，可以有三種寫法：負號在前面、在分子、在分母。','−[3/4]、[−3/4]、[3/−4]',null,1000],
  ['不管負號放在哪裡，都只有1個負號，只轉1次方向。','',r=>{['−3/4','(−3)/4','3/(−4)'].forEach((t,i)=>later(()=>{const a=arw(r,0,-0.75,i,t);a&&a.grow(900)},i*1100));hold(3600)},800],
- ['三支箭頭一樣長，都往左，所以三個都一樣。這是地基三。','−[3/4]＝[−3/4]＝[3/−4]',null,1300],
+ ['三個捲尺一樣長，都往左，所以三個都一樣。這是地基三。','−[3/4]＝[−3/4]＝[3/−4]',null,1300],
  ['如果分子和分母都有負號，就有2個負號，轉2次，回到正的。','[−3/−4]＝[3/4]',r=>{const a=arw(r,0,0.75,3,'(−3)/(−4)');a&&a.grow(900)},1300],
  ...THINK('想一想：分子是負2、分母是負5，這個分數是正的還是負的？','答案是：正的，因為有2個負號，等於[2/5]。','[−2/−5]＝[2/5]')]);
 LS('c3a','分數比大小','−[3/4]和−[2/3]，哪一個比較大？',()=>nlFig({min:-1,max:0,y:110}),[

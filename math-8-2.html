@@ -3249,7 +3249,7 @@ const POP=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.5)',transformOrigin
 /* 指數：3^2 → 3²（畫面上） */
 {const _f=fracHTML;fracHTML=function(s){return _f(s).replace(/\^(−?\d+|n)/g,'<sup>$1</sup>')}}
 /* 唸法：負號、指數、絕對值 */
-{const _sp=spoken;spoken=function(s){s=String(s)
+{const _sp=spoken;spoken=function(s){s=String(s).replace(/(\d)：/g,'$1，')
   .replace(/（　　）/g,'多少').replace(/（　）/g,'').replace(/＿+|_{2,}|ˉ{2,}/g,'，多少，')
   .replace(/選\(([A-D])\)/g,'選$1').replace(/\((\d)\)/g,'，第$1小題，').replace(/\(([A-D])\)/g,'，選項$1，')
   .replace(/(\d+)\[(\d+)\/(\d+)\]/g,'$1又[$2/$3]')
@@ -3262,7 +3262,7 @@ const POP=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.5)',transformOrigin
   .replace(/\(\+/g,'(正').replace(/(^|[\s、，：；（(＝])\+(?=\d)/g,'$1正')
   .replace(/−/g,'負').replace(/≤/g,'小於或等於').replace(/≥/g,'大於或等於').replace(/≠/g,'不等於')
   .replace(/(\d)\s*cm/g,'$1公分').replace(/≈/g,'大約').replace(/√/g,'對');
-  return _sp(s).replace(/(^|[^一二三四五六七八九十百千萬零第])二(元|格|度)/g,'$1兩$2').replace(/鼠/g,'樹').replace(/Ⓢ/g,'鼠')}}
+  return _sp(s).replace(/(^|[^一二三四五六七八九十百千萬零第])二(元|格|度|天)/g,'$1兩$2').replace(/鼠/g,'樹').replace(/Ⓢ/g,'鼠')}}
 document.head.insertAdjacentHTML('beforeend',`<style id="css71">
 .pat71{display:flex;flex-direction:column;gap:.35em;font-size:calc(var(--u)*1.25);font-weight:800;padding:.3em .5em;width:100%}
 .pat71 .pr{display:flex;align-items:center;gap:.6em;opacity:.12;transition:opacity .5s,transform .5s;transform:translateX(-12px)}
@@ -3385,7 +3385,7 @@ const LL=(t,e,f,g)=>({t,gap:g==null?1000:g,on:(r,eq)=>{f&&f(r);e&&eq(tokH(e))}})
 const LS=(id,name,prob,fig,lines)=>{STEPNAME[id]=name;LSTEP[id]={f:S=>{S.stage(fig());S.prob(prob);lsRun(S,lines.map(x=>Array.isArray(x)?LL(...x):x),()=>S.ready())}}};
 const THINK=(q,a,e,f)=>[[q,null,null,600],['想一想……',null,null,2600],[a,e,f,1400]];
 for(const k of Object.keys(LES_SET))delete LES_SET[k];CLS_CH.length=0;
-/* ===== 7-1 第二版：箭頭、走路小人、存錢袋欠錢袋、對照課本 ===== */
+/* ===== 7-1 第二版：捲尺、走路小人、存錢袋欠錢袋、對照課本 ===== */
 const F71=v=>v<0?'−'+(-v):String(v),P71=v=>v<0?'(−'+(-v)+')':String(v),S71=v=>v<0?'(−'+(-v)+')':'(＋'+v+')';
 function fadeTo(el,to,ms){if(!el)return;const o0=+(el.getAttribute('opacity')||1);anim(ms||900,t=>el.setAttribute('opacity',(o0+(to-o0)*t).toFixed(2)))}
 function nlOv(r,a,b,lv0,lv1){const sv=nlSv(r);if(!sv)return;const y=+sv.dataset.y,x1=nlX(sv,Math.min(a,b)),x2=nlX(sv,Math.max(a,b)),yt=y-26-lv1*30-15,yb=y-26-lv0*30+15,g=sv.querySelector('.nlb');
@@ -3416,7 +3416,7 @@ const cmpFig=rows=>`<div class="cmp71"><div class="ch">我們的說法</div><div
 function cmpOn(r,i){$$(`.cmp71 .cc[data-i="${i}"]`,r).forEach(e=>e.classList.add('on'));tap8()}
 /* ===== 7-1 第三版：「−」就是轉向；正右負左、加號照走、減號轉向 ===== */
 function nlFigL(o){const y=o.y||110,H=o.h||(y+104);return nlFig(o).replace(/<\/svg>\s*$/,`<text x="372" y="${H-6}" text-anchor="end" font-size="11.5" font-weight="800" fill="#868e96">正→右　負→左｜加：照走　減：轉向</text></svg>`)}
-/* 可以轉向的箭頭：尾巴不動，頭轉到另一邊 */
+/* 可以轉向的捲尺：底座不動，尺頭轉到另一邊 */
 function arw(r,tail,len,lv,lab){const sv=nlSv(r);if(!sv)return null;const y=+sv.dataset.y-26-(lv||0)*30,ns='http://www.w3.org/2000/svg',G=document.createElementNS(ns,'g');sv.querySelector('.nlm').appendChild(G);
   G.innerHTML=`<line y1="${y}" y2="${y}" stroke-width="5" stroke-linecap="round"/><path/><line class="dl" y1="${y}" y2="${+sv.dataset.y}" stroke-width="1.5" stroke-dasharray="3 3"/>`+tx(0,y-10,'',{fs:14,sw:3});
   const ln=G.children[0],hd=G.children[1],dl=G.children[2],t=G.querySelector('text');
@@ -3634,7 +3634,7 @@ LS('a1a','根號：正方形的邊長','面積是9的正方形，邊長是多少
 LS('a2a','平方根有兩個','9的平方根是多少？',()=>cd82(['3×3＝9','(−3)×(−3)＝9','9的平方根：±3','√9＝3（只取正的）','負數沒有平方根'],{big:1}),[
  ['國小的時候，我們會算：空格乘以空格，等於9，空格是多少？3乘以3等於9，空格是3。','□×□＝9　□＝3',null,2000],
  ['國中把空格寫成x：x的平方等於9。3乘以3等於9。','x²＝9　3²＝9',r=>cdOn73(r,0),1700],
- ['還記得第1章嗎？負負得正：負3乘以負3，也等於9。','(−3)²＝9',r=>cdOn73(r,1),1500],
+ ['還記得第1章的捲尺嗎？負號轉一次，再轉一次，又回到正的。所以負3乘以負3，也等於9。','(−3)²＝9',r=>cdOn73(r,1),1500],
  ['所以9的平方根有兩個：正3和負3，寫成正負3。','9的平方根：±3',r=>cdOn73(r,2),1400],
  ['可是根號9，因為是正方形的邊長，邊長不會是負的，所以只取正的3。','√9＝3',r=>cdOn73(r,3),1600],
  ['那負9呢？不管正數還是負數，自己乘自己都不會是負的，所以負數沒有平方根。','√(−9)：沒有',r=>cdOn73(r,4),1700],
@@ -4425,6 +4425,7 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
   if(lv)new MutationObserver(()=>{if(!lv.classList.contains('on'))box.classList.remove('on')}).observe(lv,{attributes:true,attributeFilter:['class']});
 })();
 </script>
+
 
 
 

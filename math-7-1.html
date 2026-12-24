@@ -4670,7 +4670,7 @@ function arw(r,tail,len,lv,lab){const sv=nlSv(r);if(!sv)return null;lv=lv||0;
     draw(L,lb){const P=Math.abs(L)*u,x2=nlX(sv,tail+L);place(P,L>=0?0:180,1);dl.setAttribute('x1',f1(x2));dl.setAttribute('x2',f1(x2));dl.setAttribute('opacity',P>1?1:0);
       t.setAttribute('x',f1((bx+x2)/2));if(lb!=null)t.textContent=lb},
     grow(ms,cb){const L=A.len;ms=(ms||Math.min(4200,650*Math.abs(L)+800))*tpSpd();animHold(ms+250);
-      anim(ms,k=>A.draw(L*ease(k),String(Math.round(Math.abs(L)*ease(k)))),()=>{A.draw(L,A.lab);tap8();cb&&cb()})},
+      anim(ms,k=>A.draw(L*ease(k),(Number.isInteger(L)&&!A.nocount)?String(Math.round(Math.abs(L)*ease(k))):A.lab),()=>{A.draw(L,A.lab);tap8();cb&&cb()})},
     flip(ms,lb,cb,n){const k=tpSpd(),L=A.len,P=Math.abs(L)*u,sc=Math.min(1,(y-12)/Math.max(P,1)),th0=L>=0?0:180,th1=L>=0?-180:360,
         pre=900*k,half=1700*k,mid=550*k,post=700*k;animHold(pre+2*half+mid+post+300);
       A.nf++;note.textContent=n?('第'+n+'次轉向'):'轉向';t.textContent='';dl.setAttribute('opacity',0);
@@ -4684,7 +4684,7 @@ function arw(r,tail,len,lv,lab){const sv=nlSv(r);if(!sv)return null;lv=lv||0;
     note(s){note.textContent=s||''}};
   A.draw(0,'');return A}
 /* 沿用舊的 nlWalk 介面：從 a 拉出 d 格 */
-function nlWalk(r,a,d,o){o=o||{};const A=arw(r,a,d,o.lv||0,o.lab!=null?o.lab:F71(d));if(!A)return;A.grow(o.ms,()=>{o.cb&&o.cb()});return A.G}
+function nlWalk(r,a,d,o){o=o||{};const A=arw(r,a,d,o.lv||0,o.lab!=null?o.lab:(d>0?'＋'+d:'−'+(-d)));if(!A)return;if(o.count===false)A.nocount=1;A.grow(o.ms,()=>{o.cb&&o.cb()});return A.G}
 /* 重疊抵消：兩個捲尺疊住的地方蓋上白色，寫「抵消」 */
 function tpCancel(r,a,b,lv0,lv1,lab){const sv=nlSv(r);if(!sv)return;lv0=lv0||0;lv1=lv1==null?1:lv1;const ay=+sv.dataset.y,yb=ay-26-lv0*30+11,yt=ay-26-lv1*30-11,x1=nlX(sv,Math.min(a,b)),x2=nlX(sv,Math.max(a,b)),ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');
   sv.querySelector('.nlm').appendChild(g);g.innerHTML=`<rect x="${f1(x1-2)}" y="${f1(yt)}" width="${f1(x2-x1+4)}" height="${f1(yb-yt)}" rx="4" fill="#fff" stroke="#7048e8" stroke-width="2.5" stroke-dasharray="5 4"/>`+tx((x1+x2)/2,(yt+yb)/2+5,lab||'抵消',{fs:14,col:'#7048e8',sw:3});
@@ -4695,6 +4695,7 @@ function tpLabel(r,v,lv,s,col){const sv=nlSv(r);if(!sv)return;const y=+sv.datase
 const TP71={};
 {const _nf=nlFigL;nlFigL=function(o){o=Object.assign({},o);if(o.y==null){o.y=150}return _nf(o)}}
 const ASK=(q,a,act,eq)=>[[q,'',null,2300],[a,eq||'',act||null,1000]];
+
 
 /* ---- 對照課本的小圖示改成捲尺 ---- */
 function icT(x1,x2,y,c){const d=x2>=x1?1:-1;return `<rect x="${Math.min(x1,x2-d*7)}" y="${y-3}" width="${Math.abs(x2-d*7-x1)}" height="6" fill="${c}"/><path d="M${x2} ${y} l${-d*8} -6 v12z" fill="${c}"/><circle cx="${x1}" cy="${y}" r="4" fill="#fff" stroke="${c}" stroke-width="2"/>`}
