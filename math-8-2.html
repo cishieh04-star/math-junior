@@ -3562,28 +3562,89 @@ const twd=(t,fs)=>{const m=String(t).match(/^([^\[]*)\[([^\/\]]+)\/([^\]]+)\]$/)
 function brInner(t,fs){const m=String(t).match(/^([^\[]*)\[([^\/\]]+)\/([^\]]+)\]$/);if(!m)return `<text x="0" y="0" text-anchor="middle" font-size="${fs}" font-weight="900">${esc(t)}</text>`;
   const w0=twd0(m[1],fs),wf=Math.max(twd0(m[2],fs*.7),twd0(m[3],fs*.7))+6,W=w0+wf,x0=-W/2;
   return (m[1]?`<text x="${f1(x0+w0/2)}" y="0" text-anchor="middle" font-size="${fs}" font-weight="900">${esc(m[1])}</text>`:'')+`<text x="${f1(x0+w0+wf/2)}" y="${f1(-fs*.42)}" text-anchor="middle" font-size="${fs*.7}" font-weight="900">${esc(m[2])}</text><line x1="${f1(x0+w0+2)}" x2="${f1(x0+W-2)}" y1="${f1(-fs*.3)}" y2="${f1(-fs*.3)}" stroke="currentColor" stroke-width="2.5"/><text x="${f1(x0+w0+wf/2)}" y="${f1(fs*.32)}" text-anchor="middle" font-size="${fs*.7}" font-weight="900">${esc(m[3])}</text>`}
-function brLay(B){const fs=B.fs,gap=10,all=[...B.L,{t:'＝',eq:1},...B.R];const w=all.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let x=210-w/2;all.forEach(x0=>{const ww=twd(x0.t,fs);x0.nx=x+ww/2;x+=ww+gap})}
+function brLay(B){const fs=B.fs,gap=10,all=B.R.length?[...B.L,{t:'＝',eq:1},...B.R]:[...B.L];const w=all.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let x=210-w/2;all.forEach(x0=>{const ww=twd(x0.t,fs);x0.nx=x+ww/2;x+=ww+gap})}
+const BY=150,BH=230;
 function brFig(L,R,o){o=o||{};const id=++BRID,fs=o.fs||34;const B={L:L.map(t=>({t})),R:R.map(t=>({t})),fs,n:0};BR[id]=B;brLay(B);
   let s='<path class="brg" d="" fill="none" stroke="#adb5bd" stroke-width="3" stroke-dasharray="6 5"/>';[...B.L,{t:'＝',eq:1,nx:0},...B.R].forEach(x=>{});
   const eqX=B.L.length?null:null;
-  [...B.L,...B.R].forEach(x=>{x.id=B.n++;s+=`<g class="brt" data-i="${x.id}" transform="translate(${f1(x.nx)},110)" fill="${K9.ink}" style="color:${K9.ink}">${brInner(x.t,fs)}</g>`;x.x=x.nx});
+  [...B.L,...B.R].forEach(x=>{x.id=B.n++;s+=`<g class="brt" data-i="${x.id}" transform="translate(${f1(x.nx)},${BY})" fill="${K9.ink}" style="color:${K9.ink}">${brInner(x.t,fs)}</g>`;x.x=x.nx});
   const all=[...B.L,{t:'＝'},...B.R];brLay(B);const e=[...B.L,{t:'＝',eq:1},...B.R];let ex=0;{const fs2=fs,gap=10;const w=e.reduce((a,x)=>a+twd(x.t,fs2)+gap,0)-gap;let xx=210-w/2;e.forEach(x=>{const ww=twd(x.t,fs2);if(x.eq)ex=xx+ww/2;xx+=ww+gap})}
-  s+=`<text class="breq" opacity="${B.R.length?1:0}" x="${f1(ex)}" y="110" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${K9.b}">＝</text>`;
-  if(o.title)s+=tx(210,40,o.title,{fs:20,col:K9.v});
-  return `<svg class="ag br73" viewBox="0 0 420 170" data-id="${id}">${s}<g class="brn"></g></svg>`}
+  s+=`<text class="breq" opacity="${B.R.length?1:0}" x="${f1(ex)}" y="${BY}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${K9.b}">＝</text>`;
+  if(o.title)s+=tx(210,24,o.title,{fs:20,col:K9.v});
+  return `<svg class="ag br73" viewBox="0 0 420 ${BH}" data-id="${id}">${s}<g class="brn"></g></svg>`}
 const brSv=r=>r&&r.querySelector('svg.br73');
-function brRe(sv,B,ms,mv){brLay(B);const fs=B.fs,gap=10,e=[...B.L,{t:'＝',eq:1},...B.R];const w=e.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let xx=210-w/2,ex=0;e.forEach(x=>{const ww=twd(x.t,fs);if(x.eq)ex=xx+ww/2;xx+=ww+gap});
+function brRe(sv,B,ms,mv){brLay(B);const fs=B.fs,gap=10,e=B.R.length?[...B.L,{t:'＝',eq:1},...B.R]:[...B.L];const w=e.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let xx=210-w/2,ex=0;e.forEach(x=>{const ww=twd(x.t,fs);if(x.eq)ex=xx+ww/2;xx+=ww+gap});
   const eqE=sv.querySelector('.breq'),ex0=+eqE.getAttribute('x');eqE.setAttribute('opacity',B.R.length?1:0);
-  anim(ms,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));[...B.L,...B.R].forEach(x=>{const el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(!el)return;el.setAttribute('transform',`translate(${f1(x.x+(x.nx-x.x)*k)},${f1(110-(x===mv?70*Math.sin(Math.PI*k):0))})`)})},()=>{[...B.L,...B.R].forEach(x=>x.x=x.nx)})}
+  anim(ms,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));[...B.L,...B.R].forEach(x=>{const el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(!el)return;el.setAttribute('transform',`translate(${f1(x.x+(x.nx-x.x)*k)},${f1(BY-(x===mv?70*Math.sin(Math.PI*k):0))})`)})},()=>{[...B.L,...B.R].forEach(x=>x.x=x.nx)})}
 /* 把第 i 項從 from 邊搬到另一邊，換成 nt（例如 ＋2 → −2） */
-function brMove(r,from,i,nt,ms){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],to=from==='L'?'R':'L';const x=B[from].splice(i,1)[0];B[to].push(x);ms=ms||2400;const t0=x.t;x.t=nt;
-  const el=sv.querySelector(`.brt[data-i="${x.id}"]`);el.setAttribute('fill',K9.r);el.style.color=K9.r;brRe(sv,B,ms,x);later(()=>{el.innerHTML=brInner(nt,B.fs);tap8()},ms/2);later(()=>brTrim(sv,B),ms+80);animHold(ms+900)}
+function brMove(r,from,i,nt,ms){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],to=from==='L'?'R':'L';const x=B[from].splice(i,1)[0];B[to].push(x);ms=ms||4400;const t0=x.t;x.t=nt;let z0=null;if(!B[from].length){z0={t:'0',id:B.n++};B[from].push(z0)}
+  brLay(B);const fs=B.fs,gap=10,e=[...B.L,{t:'＝',eq:1},...B.R];const w=e.reduce((a,y)=>a+twd(y.t,fs)+gap,0)-gap;let xx=210-w/2,ex=0;e.forEach(y=>{const ww=twd(y.t,fs);if(y.eq)ex=xx+ww/2;xx+=ww+gap});
+  {const e2=[...B.L,{t:'＝',eq:1},...B.R];let lo=1e9,hi=-1e9;e2.forEach(y=>{const ww=twd(y.t,fs)/2,cx=y.eq?ex:y.nx;lo=Math.min(lo,cx-ww);hi=Math.max(hi,cx+ww)});const ex00=+sv.querySelector('.breq').getAttribute('x');let sh=ex00-ex;sh=Math.max(6-lo,Math.min(414-hi,sh));if(Math.abs(sh)>.5){[...B.L,...B.R].forEach(y=>y.nx+=sh);ex+=sh}}
+  const eqE=sv.querySelector('.breq'),ex0=+eqE.getAttribute('x'),el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(z0){z0.x=z0.nx;sv.querySelector('.brn').insertAdjacentHTML('beforebegin',`<g class="brt" data-i="${z0.id}" transform="translate(${f1(z0.nx)},${BY})" fill="${K9.ink}" opacity="0">${brInner('0',B.fs)}</g>`)}
+  el.setAttribute('fill',K9.r);el.style.color=K9.r;el.innerHTML=`<g class="fl">${brInner(t0,fs)}</g>`;
+  /* 先畫出等號橋：從這一項的位置，跨過等號，到另一邊 */
+  const x1=x.x,x2=x.nx,H=85,yb=BY+2,bx=ex0;const g=sv.querySelector('.brn');
+  /* 等號橋：從這一項走到等號正上方（最高點），再走下去到另一邊 */
+  const bridge=`<g class="bridge" opacity="0"><path d="M${f1(x1)} ${yb} Q ${f1(x1)} ${f1(yb-H-12)} ${f1(bx)} ${f1(yb-H-12)} Q ${f1(x2)} ${f1(yb-H-12)} ${f1(x2)} ${yb}" fill="none" stroke="#f08c00" stroke-width="4" stroke-dasharray="9 6"/><path d="M${f1(x2-9)} ${yb-12} L${f1(x2)} ${yb} L${f1(x2+9)} ${yb-12}" fill="none" stroke="#f08c00" stroke-width="4"/>${tx(bx,BY+38,'⬆ 等號橋',{fs:17,col:'#e8590c'})}</g>`;
+  g.querySelectorAll('.bridge,.flip').forEach(e=>e.remove());g.insertAdjacentHTML('beforeend',bridge);const bg=g.lastElementChild;anim(500,t=>bg.setAttribute('opacity',t.toFixed(2)));tap8();
+  const others=[...B.L,...B.R].filter(y=>y!==x);
+  const up=ms*.33,hold=1700,down=ms*.36;
+  /* 1. 只有這一項動：慢慢走上橋，停在等號正上方 */
+  later(()=>anim(up,t=>{const k=ease(t);el.setAttribute('transform',`translate(${f1(x1+(bx-x1)*k)},${f1(BY-(H)*Math.sin(Math.PI/2*k))})`)}),600);
+  /* 2. 在等號正上方：準備換號，符號翻過來 */
+  later(()=>{const fl=el.querySelector('.fl');const SG=/^[＋−×÷]/,s0=SG.test(t0)?t0[0]:'＋',s1=SG.test(nt)?nt[0]:'＋';
+    g.insertAdjacentHTML('beforeend',`<g class="flip">${tx(210,BY+68,`在等號上面：${s0} 翻過來變 ${s1}`,{fs:19,col:K9.r})}</g>`);
+    anim(420,t=>fl&&fl.setAttribute('transform',`scale(${(1-t).toFixed(2)},1)`),()=>{el.innerHTML=`<g class="fl" transform="scale(0,1)">${brInner(nt,fs)}</g>`;const f2=el.querySelector('.fl');tap8();anim(420,t=>f2.setAttribute('transform',`scale(${t.toFixed(2)},1)`))})},600+up+200);
+  /* 3. 走下橋到另一邊，其他的字一起排好 */
+  later(()=>anim(down,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));others.forEach(y=>{const q=sv.querySelector(`.brt[data-i="${y.id}"]`);if(q)q.setAttribute('transform',`translate(${f1(y.x+(y.nx-y.x)*k)},${BY})`)});
+      el.setAttribute('transform',`translate(${f1(bx+(x2-bx)*k)},${f1(BY-H*Math.cos(Math.PI/2*k))})`)},
+    ()=>{if(z0){const ze=sv.querySelector(`.brt[data-i="${z0.id}"]`);if(ze)anim(500,k=>ze.setAttribute('opacity',k.toFixed(2)))}[...B.L,...B.R].forEach(y=>y.x=y.nx);const f=g.querySelector('.flip');if(f)f.remove();brTrim(sv,B);later(()=>brRe(sv,B,700),650)}),600+up+hold);
+  animHold(600+up+hold+down+1500)}
 function brTrim(sv,B){let ch=0;['L','R'].forEach(sd=>{const f=B[sd][0];if(f&&/^＋/.test(f.t)){f.t=f.t.slice(1);const el=sv.querySelector(`.brt[data-i="${f.id}"]`);if(el)el.innerHTML=brInner(f.t,B.fs);ch=1}});if(ch)brRe(sv,B,500)}
 /* 某一項換成新的字（例如變號、合併） */
 function brSet(r,sd,i,nt,col){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],x=B[sd][i];const el=sv.querySelector(`.brt[data-i="${x.id}"]`);el.innerHTML=brInner(nt,B.fs);x.t=nt;el.setAttribute('fill',col||K9.r);el.style.color=col||K9.r;tap8();brRe(sv,B,700);animHold(900)}
 /* 整個換成新的一行 */
 function brNew(r,L,R,o){const sv=brSv(r);if(!sv)return;const h=brFig(L,R,o);anim(400,t=>sv.setAttribute('opacity',(1-t).toFixed(2)),()=>{sv.outerHTML=h;const n=brSv(r);n.setAttribute('opacity','0');anim(500,t=>n.setAttribute('opacity',t.toFixed(2)))});animHold(1100)}
-function brNote(r,t,col){const sv=brSv(r);if(!sv)return;const g=sv.querySelector('.brn');g.innerHTML=tx(210,158,t,{fs:18,col:col||K9.v});animHold(500)}
+/* 在某一邊加一項（從上面慢慢掉下來） */
+function brAdd(r,sd,t,col){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id];const x={t,id:B.n++};B[sd].push(x);brLay(B);x.x=x.nx;
+  sv.querySelector('.brn').insertAdjacentHTML('beforebegin',`<g class="brt" data-i="${x.id}" transform="translate(${f1(x.nx)},${BY-90})" fill="${col||K9.g||'#2b8a3e'}" style="color:${col||K9.g||'#2b8a3e'}" opacity="0">${brInner(t,B.fs)}</g>`);
+  const el=sv.querySelector(`.brt[data-i="${x.id}"]`);brRe(sv,B,700);x.x=x.nx;
+  anim(1200,k=>{el.setAttribute('opacity',Math.min(1,k*2).toFixed(2));el.setAttribute('transform',`translate(${f1(x.nx)},${f1(BY-90*(1-ease(k)))})`)},()=>tap8());animHold(1500)}
+/* 同一邊的兩項抵銷：變色→靠在一起→變成0→消失 */
+function brCancel(r,sd,i,j,lab){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id];const a=B[sd][i],c=B[sd][j];if(!a||!c)return;
+  const ea=sv.querySelector(`.brt[data-i="${a.id}"]`),ec=sv.querySelector(`.brt[data-i="${c.id}"]`),g=sv.querySelector('.brn');const O='#e8590c';
+  [ea,ec].forEach(e=>{e.setAttribute('fill',O);e.style.color=O});tap8();const fs=B.fs,m=(a.x+c.x)/2;
+  if(j===i+1){
+    const x0=a.x-twd(a.t,fs)/2-8,x1=c.x+twd(c.t,fs)/2+8;g.innerHTML=`<g class="cbx" opacity="0"><rect x="${f1(x0)}" y="${BY-fs-8}" width="${f1(x1-x0)}" height="${f1(fs*1.6+8)}" rx="12" fill="none" stroke="${O}" stroke-width="3" stroke-dasharray="7 5"/>${tx((x0+x1)/2,BY+42,lab||(a.t+' 和 '+c.t+' 抵銷'),{fs:19,col:O})}</g>`;
+    const cb=g.querySelector('.cbx');anim(500,k=>cb.setAttribute('opacity',k.toFixed(2)));
+    later(()=>anim(1300,k=>{const e=ease(k);const d=Math.max(0,(c.x-a.x)/2-34);ea.setAttribute('transform',`translate(${f1(a.x+d*e)},${BY})`);ec.setAttribute('transform',`translate(${f1(c.x-d*e)},${BY})`)}),900);
+    later(()=>{tap8();ea.innerHTML=brInner('0',fs);ea.setAttribute('transform',`translate(${f1(m)},${BY})`);ec.setAttribute('opacity','0');g.insertAdjacentHTML('beforeend',tx(m,BY-fs-16,'＝ 0',{fs:22,col:O}))},2400);
+  }else{
+    /* 不相鄰：各自框起來，上面用弧線連起來，再畫線刪掉 */
+    let h='';[a,c].forEach(y=>{const w=twd(y.t,fs)+12;h+=`<rect x="${f1(y.x-w/2)}" y="${BY-fs-6}" width="${f1(w)}" height="${f1(fs*1.5+6)}" rx="10" fill="none" stroke="${O}" stroke-width="3" stroke-dasharray="7 5"/>`});
+    const top=BY-fs-60;h+=`<path d="M${f1(a.x)} ${BY-fs-8} Q ${f1(m)} ${top-30} ${f1(c.x)} ${BY-fs-8}" fill="none" stroke="${O}" stroke-width="3"/>`+tx(m,top-4,'一加一減，一樣多',{fs:17,col:O})+tx(m,BY+44,lab||(a.t+' 和 '+c.t+' 抵銷'),{fs:19,col:O});
+    g.innerHTML=`<g class="cbx" opacity="0">${h}</g>`;const cb=g.querySelector('.cbx');anim(600,k=>cb.setAttribute('opacity',k.toFixed(2)));
+    later(()=>{const st=[a,c].map(y=>{const w=twd(y.t,fs)/2+4;g.insertAdjacentHTML('beforeend',`<line x1="${f1(y.x-w)}" y1="${BY-fs*.35}" x2="${f1(y.x-w)}" y2="${BY-fs*.35}" stroke="${K9.r}" stroke-width="4" stroke-linecap="round"/>`);return [g.lastElementChild,y.x-w,y.x+w]});
+      tap8();anim(1200,k=>st.forEach(([l,x0,x1])=>l.setAttribute('x2',f1(x0+(x1-x0)*k))))},1300);
+    later(()=>{tap8();g.insertAdjacentHTML('beforeend',tx(m,top-28,'＝ 0',{fs:22,col:K9.r}))},2700);
+  }
+  later(()=>{anim(600,k=>{ea.setAttribute('opacity',(1-k).toFixed(2));if(j!==i+1)ec.setAttribute('opacity',(1-k).toFixed(2))},()=>{ea.remove();ec.remove();B[sd]=B[sd].filter(y=>y!==a&&y!==c);g.innerHTML='';brTrim(sv,B);brRe(sv,B,700)})},3500);
+  animHold(5000)}
+/* 在原來的圖上面，蓋一張「等號橋」的動畫，做完自己收起來（給其他章節用）
+   mv：[[從哪邊,第幾項,變成什麼],...]；o.res：最後整理好的 [左邊,右邊] */
+function brPop(r,L,R,mv,o){if(!r)return;o=o||{};r.querySelectorAll('.brpop').forEach(e=>e.remove());
+  if(getComputedStyle(r).position==='static')r.style.position='relative';
+  const d=document.createElement('div');d.className='brpop';d.style.cssText='position:absolute!important;inset:0!important;margin:0!important;width:auto!important;height:auto!important;max-width:none!important;z-index:6;background:rgba(255,255,255,.97);display:flex;align-items:center;justify-content:center;border-radius:14px;opacity:0;transition:opacity .4s';
+  d.innerHTML=brFig(L,R,o);r.appendChild(d);const sv=d.querySelector('svg');sv.style.cssText='width:100%!important;height:auto!important;max-height:100%!important;max-width:100%!important';
+  requestAnimationFrame(()=>d.style.opacity='1');
+  const one=6200;let t=900;(mv||[]).forEach(m=>{if(typeof m==='function'){later(()=>m(d),t);t+=m.ms||3000}else{later(()=>brMove(d,m[0],m[1],m[2]),t);t+=one}});
+  if(o.res){later(()=>brNew(d,o.res[0],o.res[1],o),t);t+=1800}
+  const stay=o.stay||2200;animHold(t+stay);
+  setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),450)},t+stay);return t+stay}
+const STEP9=(f,ms)=>{f.ms=ms;return f};
+/* 合併：先顯示整理前，再慢慢換成合併後 */
+function brComb(r,L,R,L2,R2,o){o=o||{};return brPop(r,L,R,[STEP9(d=>later(()=>brNew(d,L2,R2,o),1800),3800)],Object.assign({stay:2600},o))}
+function brNote(r,t,col){const sv=brSv(r);if(!sv)return;const g=sv.querySelector('.brn');g.innerHTML=tx(210,BH-12,t,{fs:18,col:col||K9.v});animHold(500)}
 
 /* ---------- 倒著拆禮物（兩排方塊） ---------- */
 function chFig(rows){let i=0;return `<div class="ch73">${rows.map(rw=>`<div class="chr">${rw.lab?`<span class="chl">${tokH(rw.lab)}</span>`:''}${rw.items.map(it=>`<span class="${it[0]==='>'?'cha':'chb'}" data-i="${i++}">${it[0]==='>'?`<small>${tokH(it.slice(1))}</small>➜`:tokH(it)}</span>`).join('')}</div>`).join('')}</div>`}
@@ -3682,7 +3743,10 @@ LS('c2a','化成最簡根式：拆出完全平方數','√12 可以怎麼化簡�
  ['12等於4乘以3。把這個正方形，切成四個小正方形，每個面積是3。','12＝4×3',r=>{arDel(r,'a');arLine(r,'v',[1.7,0],[1.7,3.4],{col:K9.r,dash:false,w:4});later(()=>arLine(r,'h',[0,1.7],[3.4,1.7],{col:K9.r,dash:false,w:4}),1300);later(()=>{[[0,0],[1,0],[0,1],[1,1]].forEach(([i,j],k)=>later(()=>arText(r,'p'+k,i*1.7+.85,j*1.7+.95,'3',{fs:18,col:K9.v}),k*400))},2600)},4400],
  ['每個小正方形的邊長，是根號3。','小正方形邊長 √3',r=>{arText(r,'s1',.85,-.45,'√3',{col:K9.b});arText(r,'s2',2.55,-.45,'√3',{col:K9.b})},1300],
  ['大正方形的邊長，是2個根號3，寫成2根號3。','√12＝2√3',null,1400],
- ['寫法：根號12，等於根號(4乘以3)，等於根號4乘以根號3，等於2根號3。把完全平方數拆出來，根號外面變成2。','√12＝√(4×3)＝√4×√3＝2√3',null,2200],
+ ['寫法：先把12拆成4乘以3，4是2乘以2，是完全平方數。根號12，等於根號(4乘以3)。','√12＝√(4×3)',null,2200],
+ ['根號(4乘以3)，可以拆成根號4，乘以根號3。','√(4×3)＝√4×√3',null,1800],
+ ['根號4就是2，因為2乘以2等於4。所以根號4乘以根號3，等於2根號3。','√4×√3＝2√3',null,2000],
+ ['把完全平方數拆出來，根號外面就變成2：根號12等於2根號3。','√12＝2√3',null,1800],
  ['根號裡面，不能再有完全平方數的因數，這樣叫做最簡根式。','最簡根式',null,1400],
  ...THINK('想一想：根號18化成最簡根式是多少？','答案是：3根號2。18等於9乘以2，根號9是3。','√18＝√(9×2)＝3√2')]);
 LS('c3a','分母有根號：有理化','[1/√2] 怎麼化成最簡根式？',()=>cd82(['[1/√2]＝[1×√2/√2×√2]','＝[√2/2]','分母乘上√2，分子也乘√2'],{big:1}),[
@@ -3743,7 +3807,9 @@ LS('e2a','為什麼？用四個三角形拼一拼','為什麼 a²＋b²＝c²？
 LS('e3a','求斜邊、求股','斜邊26、一股24，另一股是多少？',()=>cd82(['斜邊²＝股²＋股²','另一股²＝26²−24²','＝676−576＝100','另一股＝√100＝10'],{big:1}),[
  ['先分清楚：最長的是斜邊，在直角的對面。','斜邊最長',null,1100],
  ['畢氏定理：斜邊的平方，等於兩股平方相加。','斜邊²＝股²＋股²',r=>cdOn73(r,0),1500],
- ['先用國小的空格來想：24的平方，加空格的平方，等於26的平方。576加多少等於676？倒著算：676減576，等於100。','24²＋□²＝26²　□²＝676−576＝100',null,2800],
+ ['先用國小的空格來想：24的平方，加空格的平方，等於26的平方。','24²＋□²＝26²',null,2200],
+ ['24的平方是24乘以24，等於576；26的平方是26乘以26，等於676。','576＋□²＝676',null,2200],
+ ['576加多少等於676？加576走上等號橋，在等號上面變成減576：空格的平方，等於676減576，等於100。','□²＝676−576＝100',r=>brPop(r,['576','＋□²'],['676'],[['L',0,'−576']],{title:'576＋□² ＝ 676',res:[['□²'],['100']]}),2400],
  ['所以要找股，就用斜邊的平方，減另一股的平方。','股²＝斜邊²−股²',r=>cdOn73(r,1),1600],
  ['26的平方是676，24的平方是576，相減等於100。','676−576＝100',r=>cdOn73(r,2),1400],
  ['根號100等於10，另一股是10。','√100＝10',r=>cdOn73(r,3),1200],
@@ -3983,7 +4049,6 @@ LS('z1a','動畫：三角形搬家','直角三角形的兩股是 3 和 4，斜�
 ['a','b','c','d','e'].forEach(c=>{for(let n=1;n<=12;n++){const k=c+n;if(LES_SET[k])LES_NAME[k]=STEPNAME[k+'a']}});
 const SEC73=['平方根的意義','近似值與比大小','根式的乘除與化簡','根式的加減','畢氏定理'].map((name,i)=>({name,keys:Object.keys(LES_SET).filter(k=>k[0]==='abcde'[i]).sort((a,b)=>+a.slice(1)-+b.slice(1))}));
 CLS_CH.length=0;
-LES_SET.z1=['z1a'];LES_NAME.z1=STEPNAME.z1a;SEC73[4].keys.splice(1,0,'z1');
 function clsSec73(st,i){const sec=SEC73[i],steps=[],chaps=[],names=[];
   sec.keys.forEach((k,n)=>{chaps.push({at:steps.length,name:LES_NAME[k]});(LES_SET[k]||[]).forEach(id=>names.push(STEPNAME[id]||''));
     lessonSteps(k).forEach((f,j)=>{if(j>0){steps.push(f);return}
@@ -4045,6 +4110,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #bankOv .bk-op i{font-style:normal;flex:none;width:1.8em;height:1.8em;border-radius:50%;background:#e7f5ff;color:#1864ab;display:flex;align-items:center;justify-content:center;font-weight:800}
 #bankOv .bk-op.ok{border-color:#2f9e44;background:#ebfbee}#bankOv .bk-op.ok i{background:#2f9e44;color:#fff}
 #bankOv .bk-op.bad{border-color:#e03131;background:#fff5f5}#bankOv .bk-op.bad i{background:#e03131;color:#fff}
+#bankOv .bk-fig{margin-top:.5em;overflow-x:auto}
 #bankOv .bk-ex{display:none;margin-top:.7em;background:#fff9db;border:2px dashed #fab005;border-radius:12px;padding:.6em .8em;line-height:1.65}
 #bankOv .bk-ex.on{display:block}#bankOv .bk-ex b{color:#e67700}
 #bankOv .bk-bot{display:flex;flex-wrap:wrap;gap:.4em;padding:.5em .6em;background:#fff;box-shadow:0 -2px 6px #0001;justify-content:center}
@@ -4066,15 +4132,16 @@ ov.innerHTML=`<div class="bk-top"><button class="btn" data-k="close">← 回名�
 const host=document.getElementById('class')||document.body;host.appendChild(ov);
 const $o=s=>ov.querySelector(s);
 let done=false;const SAY=a=>speakSeq(a.map(bankSay));
+const figSay=q=>q.f&&window.bankFigSay?bankFigSay(q.f):'';
 function optSay(q){return '選項A，'+q.o[0]+'；B，'+q.o[1]+'；C，'+q.o[2]+'；D，'+q.o[3]+'。'}
 function score(){const v=Object.values(st.res),ok=v.filter(x=>x==='ok').length;$o('.bk-score').textContent=`一共${BANK.length}題　已作答${v.length}題　答對${ok}題`}
 function show(i,quiet){st.i=(i+BANK.length)%BANK.length;save();done=false;const q=BANK[st.i];
   $o('.bk-no').textContent=`第 ${st.i+1} 題 ／ 共 ${BANK.length} 題`;
-  $o('.bk-q').innerHTML=H(q.q);
+  $o('.bk-q').innerHTML=H(q.q)+(q.f&&window.bankFig?'<div class="bk-fig">'+bankFig(q.f)+'</div>':'');
   $o('.bk-opts').innerHTML=q.o.map((t,k)=>`<button class="bk-op" data-o="${k}"><i>${LT[k]}</i><span>${H(t)}</span></button>`).join('');
   $o('.bk-ex').classList.remove('on');$o('.bk-ex').innerHTML=`<b>答案是 ${q.a}</b><br>${H(q.e)}`;
   $o('.bk-body').scrollTop=0;score();
-  if(!quiet)SAY(['第'+(st.i+1)+'題。',q.q,optSay(q)])}
+  if(!quiet)SAY(['第'+(st.i+1)+'題。',q.q,figSay(q),optSay(q)].filter(Boolean))}
 function reveal(k){if(done)return;done=true;const q=BANK[st.i],ans=LT.indexOf(q.a);
   ov.querySelectorAll('.bk-op').forEach((b,j)=>{if(j===ans)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
   $o('.bk-ex').classList.add('on');
@@ -4091,7 +4158,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(k==='grid'){grid();return}
   if(k==='prev')show(st.i-1);else if(k==='next')show(st.i+1);
   else if(k==='show')reveal(null);
-  else if(k==='say'){const q=BANK[st.i];SAY(done?['第'+(st.i+1)+'題。',q.q,optSay(q),'答案是'+q.a+'。',q.e]:['第'+(st.i+1)+'題。',q.q,optSay(q)])}});
+  else if(k==='say'){const q=BANK[st.i];SAY((done?['第'+(st.i+1)+'題。',q.q,figSay(q),optSay(q),'答案是'+q.a+'。',q.e]:['第'+(st.i+1)+'題。',q.q,figSay(q),optSay(q)]).filter(Boolean))}});
 function openBank(){try{lessonStop()}catch(e){}try{TTS.stop()}catch(e){}ov.classList.add('on');show(st.i)}
 function closeBank(){try{TTS.stop()}catch(e){}ov.classList.remove('on');$o('.bk-grid').classList.remove('on')}
 window.openBank=openBank;window.closeBank=closeBank;
