@@ -3382,7 +3382,7 @@ function dcHL(r,a,b,col){const sv=sp8(r,'dc71');if(!sv)return;for(let i=a;i<b;i+
 function nlSub(r,a,b,n,k,col){const sv=nlSv(r);if(!sv)return;const y=+sv.dataset.y,g=sv.querySelector('.nlb');let s='';for(let j=1;j<n;j++){const x=nlX(sv,a+(b-a)*j/n);s+=`<line x1="${f1(x)}" y1="${y-5}" x2="${f1(x)}" y2="${y+5}" stroke="${K9.p}" stroke-width="1.6"/>`}
   if(k)s+=`<line x1="${f1(nlX(sv,a))}" y1="${y}" x2="${f1(nlX(sv,a+(b-a)*k/n))}" y2="${y}" stroke="${col||'#ffc078'}" stroke-width="8" stroke-linecap="round" opacity=".8"/>`;g.insertAdjacentHTML('beforeend',s);tap8()}
 const LL=(t,e,f,g)=>({t,gap:g==null?1000:g,on:(r,eq)=>{f&&f(r);e&&eq(tokH(e))}});
-const LS=(id,name,prob,fig,lines)=>{STEPNAME[id]=name;LSTEP[id]={f:S=>{S.stage(fig());S.prob(prob);lsRun(S,lines.map(x=>Array.isArray(x)?LL(...x):x),()=>S.ready())}}};
+const LS=(id,name,prob,fig,lines)=>{STEPNAME[id]=name;LSTEP[id]={f:S=>{S.stage(fig());S.prob(prob);lsRun(S,gaLines(lines.map(x=>Array.isArray(x)?Object.assign(LL(...x),{mv:!!x[2]}):x)),()=>S.ready())},fig}};
 const THINK=(q,a,e,f)=>[[q,null,null,600],['想一想……',null,null,2600],[a,e,f,1400]];
 for(const k of Object.keys(LES_SET))delete LES_SET[k];CLS_CH.length=0;
 /* ===== 7-1 第二版：捲尺、走路小人、存錢袋欠錢袋、對照課本 ===== */
@@ -3702,6 +3702,13 @@ document.head.insertAdjacentHTML('beforeend',`<style id="css81">
 @media (max-width:620px){.pd81{font-size:calc(var(--u)*1.2)}}
 </style>`);
 
+const FSH=()=>geoSVG({P:{A:[70,5],B:[6,80],C:[78.1,53.6],D:[60.9,15.7],E:[74.6,32.8]},seg:['AB','AC','BC','DE'],len:[['A','D','2',{side:1}],['A','E','4',{side:-1}],['E','C','3',{side:-1}]],lab:{D:'nw',E:'e',C:'e',A:'n'}});
+const pent93=(cx,cy,R,N,n,o)=>Object.fromEntries([...N].map((k,i)=>{const t=(o||0)+i*2*Math.PI/n;return [k,[+(cx+R*Math.sin(t)).toFixed(2),+(cy-R*Math.cos(t)).toFixed(2)]]}));
+const PENT=()=>geoSVG({P:Object.assign(pent93(10,40,12,'ABCDE',5),pent93(62,30,30,'FGHIJ',5)),seg:['AB','BC','CD','DE','EA',...['FG','GH','HI','IJ','JF'].map(q=>[q[0],q[1],{hide:1}])],nolab:[...'ABCDEFGHIJ'],len:[['D','C','1 公分',{side:-1}],['I','H','2.5 公分',{side:-1,k:'l2',hide:1}]]});
+const HEXR=()=>geoSVG({P:Object.assign(pent93(16,24,12,'ABCDEF',6),pent93(66,24,24,'GHIJKL',6),{M:[0,60],N:[0,72],O:[36,72],P:[36,60],Q:[52,56],R:[52,80],S:[88,80],T:[88,56]}),seg:['AB','BC','CD','DE','EF','FA','GH','HI','IJ','JK','KL','LG','MN','NO','OP','PM','QR','RS','ST','TQ'],nolab:[...'ABCDEFGHIJKLMNOPQRST']});
+const SSSF=()=>{const t=(x,y,a,b,c)=>{const p=(b*b+a*a-c*c)/2/a;return [[x,y],[x+a,y],[x+p,y-Math.sqrt(b*b-p*p)]]},P={},s=(n,q)=>[...n].forEach((k,i)=>P[k]=q[i]);s('ABC',t(0,3.3,4,2,3));s('DEF',t(8,3.3,6,4,5));s('GHI',t(0,8.6,8,4,6));s('JKL',t(9.5,8.6,12,6,9));
+  const L=(n,v)=>[[n[0],n[1],String(v[0]),{side:-1}],[n[0],n[2],String(v[1]),{side:1}],[n[1],n[2],String(v[2]),{side:-1}]];return geoSVG({P,H:250,seg:['AB','BC','CA','DE','EF','FD','GH','HI','IG','JK','KL','LJ'],nolab:[...'ABCDEFGHIJKL'],len:[...L('ABC',[4,2,3]),...L('DEF',[6,4,5]),...L('GHI',[8,4,6]),...L('JKL',[12,6,9])],txt:[[15.6,2.4,'(A)'],[9,6.6,'(B)'],[20.5,5.6,'(C)'],[18,2.4,'✘',{hide:1,k:'xa',fs:26,col:'#e03131'}],[9,8,'✔ 2倍',{hide:1,k:'xb',fs:18,col:'#2f9e44'}],[20.5,7,'✔ 3倍',{hide:1,k:'xc',fs:18,col:'#2f9e44'}]]})};
+const SSAF=()=>geoSVG({P:{A:[2,75],B:[45,20],C:[73.6,75],'C′':[16.4,75]},seg:['AB','BC',['A','C',{}]],hideP:['C′'],lab:{A:'s',C:'s','C′':'s',B:'n'}});
 /* ========== 第1節 分配律：長方形切開來算 ========== */
 /* ===== 8-3 因式分解：統一原則＝把面積拼回長方形，找出長和寬 ===== */
 var K6=K9;
@@ -3898,7 +3905,7 @@ function geoSVG(f){const P=f.P,W=400,H=f.H||300,pad=34,xs=Object.values(P).map(p
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sc=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1));
   const ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2,X=p=>ox+(p[0]-x0)*sc,Y=p=>oy+(p[1]-y0)*sc;
   const pt=n=>Array.isArray(n)?n:P[n],key=(a,b)=>'s'+[a,b].sort().join('');
-  let s=`<svg class="gm92" viewBox="0 0 ${W} ${H}" data-g="${[ox,oy,sc,x0,y0].join(',')}">`;
+  let s=`<svg class="gm92" viewBox="0 0 ${W} ${H}" data-g="${[ox,oy,sc,x0,y0].join(',')}" data-p="${encodeURIComponent(JSON.stringify(P))}">`;
   (f.poly||[]).forEach((q,i)=>{s+=`<polygon class="${q.show?'':'pf'}" data-k="${q.k||'f'+i}" points="${q.p.map(n=>X(pt(n))+','+Y(pt(n))).join(' ')}" fill="${q.fill||'#ffe066'}" ${q.show?'opacity=".45"':''}/>`});
   (f.ext||[]).forEach(([a,b,lab],i)=>{const A=pt(a),B=pt(b),dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),e=(x1-x0+y1-y0)*.12;const p1=[A[0]-dx/l*e,A[1]-dy/l*e],p2=[B[0]+dx/l*e,B[1]+dy/l*e];
     s+=`<line x1="${X(p1)}" y1="${Y(p1)}" x2="${X(p2)}" y2="${Y(p2)}" stroke="#868e96" stroke-width="2"/>`;if(lab)s+=`<text x="${X(p2)+4}" y="${Y(p2)+5}" font-size="15" fill="#495057">${lab}</text>`});
@@ -3908,12 +3915,13 @@ function geoSVG(f){const P=f.P,W=400,H=f.H||300,pad=34,xs=Object.values(P).map(p
     s+=`<path d="M-6 -5 L2 0 L-6 5" transform="translate(${mx} ${my}) rotate(${ang})" fill="none" stroke="#e8590c" stroke-width="2.5"/>`});
   (f.rt||[]).forEach(([a,b,c])=>{const B=pt(b),A=pt(a),C=pt(c),u=(p,q)=>{const d=Math.hypot(X(q)-X(p),Y(q)-Y(p));return [(X(q)-X(p))/d*12,(Y(q)-Y(p))/d*12]};const [ux,uy]=u(B,A),[vx,vy]=u(B,C);
     s+=`<path d="M${X(B)+ux} ${Y(B)+uy} L${X(B)+ux+vx} ${Y(B)+uy+vy} L${X(B)+vx} ${Y(B)+vy}" fill="none" stroke="#495057" stroke-width="1.8"/>`});
+  s+='<g class="ga"></g>';
   (f.len||[]).forEach(([a,b,t,o2])=>{const o=o2||{};const A=pt(a),B=pt(b),mx=(X(A)+X(B))/2,my=(Y(A)+Y(B))/2,dx=Y(B)-Y(A),dy=-(X(B)-X(A)),d=Math.hypot(dx,dy)||1,sd=o.side||1;
     s+=`<text class="${o.hide?'h0':''}" data-k="${o.k||'L'+[a,b].sort().join('')}" x="${mx+dx/d*15*sd}" y="${my+dy/d*15*sd+5}" text-anchor="middle" font-size="${o.fs||16}" fill="${o.col||'#c92a2a'}">${t}</text>`});
   const cx=xs.reduce((a,b)=>a+b,0)/xs.length,cy=ys.reduce((a,b)=>a+b,0)/ys.length;
   Object.keys(P).forEach(n=>{if(f.nolab&&f.nolab.includes(n))return;const p=P[n],lp=f.lab&&f.lab[n];let dx=p[0]-cx,dy=p[1]-cy;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
     const off={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0],ne:[.7,-.7],nw:[-.7,-.7],se:[.7,.7],sw:[-.7,.7]}[lp]||[dx,dy];
-    s+=`<circle cx="${X(p)}" cy="${Y(p)}" r="3" fill="#343a40"/><text class="${f.hideP&&f.hideP.includes(n)?'h0':''}" data-k="P${n}" x="${X(p)+off[0]*16}" y="${Y(p)+off[1]*16+6}" text-anchor="middle" font-size="18" font-style="italic" fill="#1d2b3a">${n}</text>`});
+    s+=`<circle cx="${X(p)}" cy="${Y(p)}" r="3" fill="#343a40" class="${f.hideP&&f.hideP.includes(n)?'h0':''}" data-k="P${n}"/><text class="${f.hideP&&f.hideP.includes(n)?'h0':''}" data-k="P${n}" x="${X(p)+off[0]*16}" y="${Y(p)+off[1]*16+6}" text-anchor="middle" font-size="18" font-style="italic" fill="#1d2b3a">${n}</text>`});
   (f.txt||[]).forEach(([x,y,t,o2])=>{const o=o2||{};s+=`<text class="${o.hide?'h0':''}" data-k="${o.k||''}" x="${X([x,y])}" y="${Y([x,y])}" text-anchor="middle" font-size="${o.fs||16}" fill="${o.col||'#1864ab'}">${t}</text>`});
   return s+'</svg>'}
 window.geoSVG=geoSVG;
@@ -3923,6 +3931,73 @@ function gHi(r,segs,cls){const sv=gRoot(r);if(!sv)return;(Array.isArray(segs)?se
 function gOff(r){const sv=gRoot(r);if(!sv)return;sv.querySelectorAll('.hl,.hl2,.hl3').forEach(e=>e.classList.remove('hl','hl2','hl3'));sv.querySelectorAll('polygon.pf.on').forEach(e=>e.classList.remove('on'))}
 function gFill(r,k,on){const sv=gRoot(r);if(!sv)return;sv.querySelectorAll(`polygon[data-k="${k}"]`).forEach(e=>e.classList.toggle('on',on!==false));tap8();animHold(800)}
 function gSet(r,k,t){const sv=gRoot(r);if(!sv)return;sv.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.textContent=t;e.classList.add('on');if(e.animate)e.animate([{opacity:.1},{opacity:1}],{duration:700})});tap8();animHold(800)}
+/* ========== 幾何圖動畫：畫線、搬圖形、轉角、量長度（名師教室和考卷題庫共用） ========== */
+document.head.insertAdjacentHTML('beforeend',`<style>.gm92 .ga text{stroke-width:4px}.gm92 line.sg{transition:none}</style>`);
+const GAC=['#e03131','#1c7ed6','#2f9e44','#9c36b5','#e8590c'],gaNm=s=>Array.isArray(s)?s:String(s).match(/[A-Z甲乙丙][′]?/g)||[];
+function gaXY(sv,n){const [ox,oy,sc,x0,y0]=sv.dataset.g.split(',').map(Number);if(!sv._P)sv._P=JSON.parse(decodeURIComponent(sv.dataset.p));const p=Array.isArray(n)?n:sv._P[n];return p?[ox+(p[0]-x0)*sc,oy+(p[1]-y0)*sc]:null}
+/* 動畫一個接一個排隊；按暫停會停在原來的地方 */
+function gaRun(r,ms,f,init){const sv=gRoot(r);if(!sv)return;const n=performance.now();(sv._q=sv._q||[]).push([ms,f,init]);sv._end=Math.max(n,sv._end||0)+ms;animHold(sv._end-n+150);if(!sv._on)gaNext(sv)}
+function gaNext(sv){const it=sv._q.shift();if(!it||!sv.isConnected){sv._on=false;return}sv._on=true;const [ms,f,init]=it;init&&init();let el=0,last=performance.now();
+  const st=()=>{if(!sv.isConnected){sv._on=false;sv._q=[];return}const n=performance.now();el+=Math.min(100,n-last);last=n;const p=Math.min(1,el/ms);f(p>=1?1:ease(p),p);if(p<1)later(st,33);else gaNext(sv)};f(0,0);later(st,33)}
+const gaG=sv=>sv.querySelector('.ga'),gaEl=(sv,h)=>{gaG(sv).insertAdjacentHTML('beforeend',h);return gaG(sv).lastElementChild},gF=p=>p.map(x=>x.toFixed(1)).join(','),gaSnd=()=>tone(320,0,.4,'sine',.07,600),gaHit=()=>tone(880,0,.14,'triangle',.12);
+/* 換下一句：清掉上一句搬動用的圖 */
+function gClr(r){const sv=gRoot(r);if(sv)sv.querySelectorAll('.ga .tmp').forEach(e=>e.remove())}
+/* 一開始：把圖一條線一條線畫出來 */
+function gDraw(r){const sv=gRoot(r);if(!sv)return;const L=[...sv.querySelectorAll('line')].filter(l=>!l.classList.contains('h0')),O=[...sv.querySelectorAll('text,path,circle,polygon')].filter(e=>!e.classList.contains('h0')&&!e.classList.contains('pf')&&!e.closest('.ga')),A=L.map(l=>['x1','y1','x2','y2'].map(k=>+l.getAttribute(k))),n=L.length||1,ms=Math.min(3600,n*650)+500,w=(ms-500)/ms;let c=-1;
+  gaRun(r,ms,(e,p)=>{const q=p/w*n;L.forEach((l,i)=>{const t=Math.max(0,Math.min(1,q-i)),a=A[i];l.setAttribute('x2',a[0]+(a[2]-a[0])*t);l.setAttribute('y2',a[1]+(a[3]-a[1])*t);l.style.opacity=t>0?'':0});if(p<w&&Math.floor(q)!==c){c=Math.floor(q);tap8()}
+    const o=p>=1?'':Math.max(0,(p-w)/(1-w));O.forEach(x=>x.style.opacity=o)})}
+/* 出現：線慢慢畫出來，字跳出來 */
+gOn=function(r,keys,gap){const sv=gRoot(r);if(!sv)return;(Array.isArray(keys)?keys:[keys]).forEach(k=>{const E=[...sv.querySelectorAll(`[data-k="${k}"]`)].filter(e=>!e.closest('.ga'));if(!E.length)return;const ln=E[0].tagName==='line';const a=ln&&['x1','y1','x2','y2'].map(q=>+E[0].getAttribute(q));
+  gaRun(r,ln?1100:500,t=>{if(ln){E[0].setAttribute('x2',a[0]+(a[2]-a[0])*t);E[0].setAttribute('y2',a[1]+(a[3]-a[1])*t)}},()=>{E.forEach(e=>{e.style.transition='none';e.classList.add('on');if(!ln)POP(e)});tap8()})})};
+/* 描邊：顏色沿著這條邊慢慢走過去 */
+const GAHL={hl:'#e03131',hl2:'#1c7ed6',hl3:'#2f9e44'};
+gHi=function(r,segs,cls,o){const sv=gRoot(r);if(!sv)return;(Array.isArray(segs)?segs:[segs]).forEach(s=>{const [a,b]=gaNm(s).map(n=>gaXY(sv,n));if(!a||!b)return;let e;
+  gaRun(r,900,t=>{e.setAttribute('x2',a[0]+(b[0]-a[0])*t);e.setAttribute('y2',a[1]+(b[1]-a[1])*t)},()=>{e=gaEl(sv,`<line class="tmp" x1="${a[0]}" y1="${a[1]}" x2="${a[0]}" y2="${a[1]}" stroke="${GAHL[cls||'hl']||cls}" stroke-width="7" stroke-linecap="round"/>`);tap8()})})};
+gOff=function(r){const sv=gRoot(r);if(!sv)return;gaRun(r,350,(t,p)=>{const g=gaG(sv);if(p>=1){g.innerHTML='';g.style.opacity='';sv.querySelectorAll('polygon.pf.on').forEach(e=>e.classList.remove('on'))}else g.style.opacity=1-t})};
+/* 塗色：從一個角慢慢塗滿 */
+gFill=function(r,k,on){const sv=gRoot(r);if(!sv)return;const E=[...sv.querySelectorAll(`polygon[data-k="${k}"]`)];if(on===false){gaRun(r,200,()=>{},()=>E.forEach(e=>e.classList.remove('on')));return}
+  E.forEach(e=>{const P=(e.dataset.o||(e.dataset.o=e.getAttribute('points'))).trim().split(/\s+/).map(q=>q.split(',').map(Number));gaRun(r,1200,t=>e.setAttribute('points',P.map(q=>gF([P[0][0]+(q[0]-P[0][0])*t,P[0][1]+(q[1]-P[0][1])*t])).join(' ')),()=>{e.classList.add('on');tap8()})})};
+/* 數字：慢慢數上去 */
+gSet=function(r,k,v){const sv=gRoot(r);if(!sv)return;const E=[...sv.querySelectorAll(`[data-k="${k}"]`)];const num=/^\d+(\.\d+)?$/.test(v);gaRun(r,num?1100:600,t=>{const x=num?(t>=1?v:String(v).includes('.')?(v*t).toFixed(1):Math.round(v*t)):v;E.forEach(e=>e.textContent=x)},()=>{E.forEach(e=>{e.classList.add('on');e.setAttribute('font-size','22')});gaHit()})};
+/* 字放大一下 */
+function gPop(r,keys){const sv=gRoot(r);if(!sv)return;gaNmK(keys).forEach(k=>{const E=[...sv.querySelectorAll(`[data-k="${k}"]`)];if(!E.length)return;const f=E.map(e=>+e.getAttribute('font-size')||16);gaRun(r,750,(t,p)=>E.forEach((e,i)=>e.setAttribute('font-size',(f[i]*(1+.9*Math.sin(Math.PI*p))).toFixed(1))),tap8)})}
+const gaNmK=k=>Array.isArray(k)?k:[k],gaOri=p=>p.length<3?1:Math.sign((p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[1][1]-p[0][1])*(p[2][0]-p[0][0]));
+/* 兩個圖形之間慢慢變：會搬、會轉、會放大縮小 */
+function gaTw(a,b,lin){const n=a.length,c=p=>[p.reduce((s,q)=>s+q[0],0)/n,p.reduce((s,q)=>s+q[1],0)/n],ca=c(a),cb=c(b);if(lin||gaOri(a)!==gaOri(b))return t=>a.map((q,i)=>[q[0]+(b[i][0]-q[0])*t,q[1]+(b[i][1]-q[1])*t]);
+  let re=0,im=0,m=0;a.forEach((q,i)=>{const x=q[0]-ca[0],y=q[1]-ca[1],u=b[i][0]-cb[0],v=b[i][1]-cb[1];re+=x*u+y*v;im+=x*v-y*u;m+=x*x+y*y});const th=Math.atan2(im,re),k=Math.hypot(re,im)/m;
+  const g=t=>{const s=Math.exp(Math.log(k)*t),C=Math.cos(th*t)*s,D=Math.sin(th*t)*s;return a.map(q=>{const x=q[0]-ca[0],y=q[1]-ca[1];return [ca[0]+(cb[0]-ca[0])*t+x*C-y*D,ca[1]+(cb[1]-ca[1])*t+x*D+y*C]})},e=g(1);
+  return t=>g(t).map((q,i)=>[q[0]+(b[i][0]-e[i][0])*t,q[1]+(b[i][1]-e[i][1])*t])}
+function gFly(r,from,to,o){o=o||{};const sv=gRoot(r);if(!sv)return;const a=gaNm(from).map(n=>gaXY(sv,n)),b=gaNm(to).map(n=>gaXY(sv,n)),f=gaTw(a,b,o.lin),c=o.col||'#fab005';let e;
+  gaRun(r,o.ms||3400,t=>e.setAttribute('points',f(t).map(gF).join(' ')),()=>{e=gaEl(sv,`<polygon class="${o.keep?'':'tmp'}" fill="${c}" fill-opacity="${o.op||.55}" stroke="${o.st||'#e67700'}" stroke-width="3.5" stroke-linejoin="round" points=""/>`);gaSnd()});gaRun(r,350,()=>{},gaHit)}
+/* 把一條邊搬過去量：一共排 n 次 */
+function gSeg(r,from,to,n,o){o=o||{};n=n||1;const sv=gRoot(r);if(!sv)return;const a=gaNm(from).map(x=>gaXY(sv,x)),b=gaNm(to).map(x=>gaXY(sv,x)),at=t=>[b[0][0]+(b[1][0]-b[0][0])*t,b[0][1]+(b[1][1]-b[0][1])*t];
+  for(let i=0;i<n;i++){const f=gaTw(a,[at(i/n),at((i+1)/n)]);let e;gaRun(r,o.ms||1900,t=>{const q=f(t);['x1','y1','x2','y2'].forEach((k,j)=>e.setAttribute(k,q[j>>1][j&1].toFixed(1)))},()=>{e=gaEl(sv,`<line class="${o.keep?'':'tmp'}" stroke="${(o.cols||['#f76707','#1c7ed6'])[i%2]}" stroke-width="8" stroke-linecap="butt"/>`);gaSnd()});gaRun(r,250,()=>{},gaHit)}}
+/* 角：慢慢張開；搬到另一個角上比一比 */
+function gaW(sv,A){const [p,v,q]=gaNm(A).map(n=>gaXY(sv,n)),a=Math.atan2(p[1]-v[1],p[0]-v[0]);let d=Math.atan2(q[1]-v[1],q[0]-v[0])-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return {v,a,d}}
+const gaWd=(v,a,d,R)=>{let s=`M${gF(v)}`;for(let i=0;i<=16;i++){const t=a+d*i/16;s+=` L${gF([v[0]+R*Math.cos(t),v[1]+R*Math.sin(t)])}`}return s+'Z'};
+const gaWt=(w,t,c,R)=>`<text x="${(w.v[0]+(R+17)*Math.cos(w.a+w.d/2)).toFixed(1)}" y="${(w.v[1]+(R+17)*Math.sin(w.a+w.d/2)+6).toFixed(1)}" text-anchor="middle" font-size="16" fill="${c}">${t}</text>`;
+function gAng(r,A,o){o=o||{};const sv=gRoot(r);if(!sv)return;const w=gaW(sv,A),c=o.col||GAC[0],R=o.R||25;let g;gaRun(r,800,t=>{g.firstChild.setAttribute('d',gaWd(w.v,w.a,w.d*t,R));if(t>=1&&o.t)g.insertAdjacentHTML('beforeend',gaWt(w,o.t,c,R))},()=>{g=gaEl(sv,`<g class="${o.tmp?'tmp':''}"><path fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="2"/></g>`);tap8()})}
+function gAngGo(r,A,B,o){o=o||{};const sv=gRoot(r);if(!sv)return;const w=gaW(sv,A);let z=gaW(sv,B);if(w.d*z.d<0)z={v:z.v,a:z.a+z.d,d:-z.d};let da=z.a-w.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;const c=o.col||GAC[0],R=o.R||25;let g;
+  gaRun(r,o.ms||2600,t=>{g.firstChild.setAttribute('d',gaWd([w.v[0]+(z.v[0]-w.v[0])*t,w.v[1]+(z.v[1]-w.v[1])*t],w.a+da*t,w.d+(z.d-w.d)*t,R));if(t>=1&&o.t)g.insertAdjacentHTML('beforeend',gaWt(z,o.t,c,R))},()=>{gaEl(sv,`<path d="${gaWd(w.v,w.a,w.d,R)}" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="2"/>`);if(o.t)gaEl(sv,gaWt(w,o.t,c,R));g=gaEl(sv,`<g><path fill="${c}" fill-opacity=".6" stroke="${c}" stroke-width="3"/></g>`);gaSnd()});gaRun(r,250,()=>{},gaHit)}
+/* 塗一下某個圖形 */
+function gFlash(r,N,o){o=o||{};const sv=gRoot(r);if(!sv)return;const p=gaNm(N).map(n=>gaXY(sv,n));let e;gaRun(r,1100,t=>e.setAttribute('points',p.map(q=>gF([p[0][0]+(q[0]-p[0][0])*t,p[0][1]+(q[1]-p[0][1])*t])).join(' ')),()=>{e=gaEl(sv,`<polygon class="${o.keep?'':'tmp'}" fill="${o.col||'#ffd43b'}" fill-opacity=".5" points=""/>`);tap8()})}
+/* 一條線分成幾段 */
+function gTick(r,s,n,o){o=o||{};const sv=gRoot(r);if(!sv)return;const [a,b]=gaNm(s).map(x=>gaXY(sv,x)),l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[-(b[1]-a[1])/l*8,(b[0]-a[0])/l*8];let c=-1;gaRun(r,Math.max(900,n*260),(t,p)=>{const k=Math.floor(p*n+1e-6);while(c<k){c++;const q=[a[0]+(b[0]-a[0])*c/n,a[1]+(b[1]-a[1])*c/n];gaEl(sv,`<line x1="${q[0]-u[0]}" y1="${q[1]-u[1]}" x2="${q[0]+u[0]}" y2="${q[1]+u[1]}" stroke="${o.col||'#e03131'}" stroke-width="3"/>`);tap8()}})}
+/* 在一條邊上長出正方形 */
+function gSq(r,s,out,t,col){const sv=gRoot(r);if(!sv)return;const [a,b]=gaNm(s).map(x=>gaXY(sv,x)),c=gaXY(sv,out);let u=[-(b[1]-a[1]),b[0]-a[0]];if((c[0]-a[0])*u[0]+(c[1]-a[1])*u[1]>0)u=[-u[0],-u[1]];let e;
+  gaRun(r,1900,k=>{e.setAttribute('points',[a,b,[b[0]+u[0]*k,b[1]+u[1]*k],[a[0]+u[0]*k,a[1]+u[1]*k]].map(gF).join(' '));if(k>=1&&t)gaEl(sv,`<text x="${(a[0]+b[0]+u[0])/2}" y="${(a[1]+b[1]+u[1])/2+7}" text-anchor="middle" font-size="22" fill="#c92a2a">${t}</text>`)},()=>{e=gaEl(sv,`<polygon fill="${col||'#a5d8ff'}" fill-opacity=".7" stroke="#495057" stroke-width="2" points=""/>`);gaSnd()})}
+/* 一條邊繞著圓心慢慢轉，畫出弧線 */
+function gArc(r,O,A,B,o){o=o||{};const sv=gRoot(r);if(!sv)return;const w=gaW(sv,[A,O,B]),q=gaXY(sv,A),R=Math.hypot(q[0]-w.v[0],q[1]-w.v[1]),at=t=>[w.v[0]+R*Math.cos(w.a+w.d*t),w.v[1]+R*Math.sin(w.a+w.d*t)];let e,p;
+  gaRun(r,o.ms||3600,t=>{const z=at(t);e.setAttribute('x2',z[0]);e.setAttribute('y2',z[1]);let s='M'+gF(at(0));for(let i=1;i<=24;i++)s+=' L'+gF(at(t*i/24));p.setAttribute('d',s)},()=>{p=gaEl(sv,'<path fill="none" stroke="#fab005" stroke-width="3" stroke-dasharray="6 5"/>');e=gaEl(sv,`<line x1="${w.v[0]}" y1="${w.v[1]}" stroke="${o.col||'#c92a2a'}" stroke-width="5" stroke-linecap="round"/>`);gaSnd()});gaRun(r,250,()=>{},gaHit)}
+/* 一個小圖沿著線走 */
+function gDot(r,s,em,lab){const sv=gRoot(r);if(!sv)return;const [a,b]=gaNm(s).map(x=>gaXY(sv,x));let g;gaRun(r,2800,t=>g.setAttribute('transform',`translate(${(a[0]+(b[0]-a[0])*t).toFixed(1)} ${(a[1]+(b[1]-a[1])*t).toFixed(1)})`),()=>{g=gaEl(sv,`<g class="tmp"><text y="-6" text-anchor="middle" font-size="26">${em}</text>${lab?`<text y="-34" text-anchor="middle" font-size="13" fill="#495057">${lab}</text>`:''}</g>`);gaSnd()})}
+/* 拼方塊：4×3 的長方形，每邊放大 k 倍 */
+function gBlk(r,k0,k1){const sv=gRoot(r);if(!sv)return;const L=[];for(let k=k0;k<=k1;k++)for(let i=0;i<k;i++)for(let j=0;j<k;j++)if(Math.max(i,j)===k-1)L.push([i,j]);let c=0;gaRun(r,Math.max(900,L.length*420),(t,p)=>{while(c<L.length&&c<=p*L.length){const [i,j]=L[c++],a=gaXY(sv,[i*4,12-j*3-3]),b=gaXY(sv,[i*4+4,12-j*3]),w=(b[0]-a[0])/4;let h=`<g fill="${(i+j)%2?'#a5d8ff':'#ffe066'}" stroke="#495057">`;for(let x=0;x<4;x++)for(let y=0;y<3;y++)h+=`<rect x="${a[0]+x*w}" y="${a[1]+y*w}" width="${w}" height="${w}" stroke-width="1"/>`;gaEl(sv,h+`<rect x="${a[0]}" y="${a[1]}" width="${4*w}" height="${3*w}" fill="none" stroke-width="3"/></g>`);tap8()}})}
+/* 題庫：看詳解的時候，把詳解說到的邊和三角形一個一個標出來 */
+function gAuto(r,t){const sv=gRoot(r);if(!sv)return;gClr(r);const seen={};let n=0;(String(t).match(/△[A-Z]′?[A-Z]′?[A-Z]′?|‾[A-Z]′?[A-Z]′?/g)||[]).forEach(m=>{const N=gaNm(m);if(n>=8||seen[m]||!N.every(x=>gaXY(sv,x)))return;seen[m]=1;if(m[0]==='△')gFlash(r,N,{col:['#ffd43b','#74c0fc','#8ce99a','#ffa8a8'][n%4]});else gHi(r,[N],GAC[n%5]);n++})}
+/* 名師教室：第一句先把圖畫出來；每一句開始先清掉上一句的搬動 */
+function gaLines(L){return L.map((l,i)=>{const on=l.on;return Object.assign({},l,{on:(r,eq)=>{if(gRoot(r)){if(i===0)gDraw(r);else if(l.mv)gClr(r)}on&&on(r,eq)}})})}
+
 
 /* ===== 9-1 連比例：統一原則＝把每一個量看成「幾份」，一份一樣大 ===== */
 /* 長條圖（線段圖）：每一列是一個量，一格是一份 */
@@ -3953,24 +4028,24 @@ function scFig(r,o){o=o||{};const O=[5,55],A=[30,38],B=[26,62],C=[42,56],P={O,A,
 /* ========== 第1節 縮放圖形 ========== */
 LS('a1a','國小的放大、縮小','國小用影印機放大圖形。以 O 為中心，把 ‾OA 變成 3 倍長，A′ 在哪裡？',()=>geoSVG({P:{O:[0,60],A:[30,45],'A′':[90,15]},seg:[['O','A′',{dash:1,col:'#adb5bd'}],['O','A',{w:5,col:'#1c7ed6'}],['A','A′',{w:5,col:'#e8590c',hide:1}]],hideP:['A′'],len:[['O','A','1 份',{side:-1,col:'#1c7ed6'}],['O','A′','3 份',{side:1,hide:1,k:'L3'}]]}),[
  ['國小學過：圖形放大以後，大小不一樣，形狀一樣。','',null,1500],
- ['現在固定一點O，從O往A畫一條射線。','',null,1300],
- ['在射線上找一點A′，讓OA′是OA的3倍。','OA′＝3OA',r=>gOn(r,['sAA′','PA′','L3'],700),1900],
- ['我們說A′是以O為中心，把A縮放3倍的對應點，3叫做縮放倍率。','縮放倍率＝3',null,1800]]);
+ ['現在固定一點O，從O往A畫一條射線。','',r=>{gHi(r,'OA','hl2');gHi(r,[['A','A′']],'#ced4da')},1300],
+ ['在射線上找一點A′，讓OA′是OA的3倍。','OA′＝3OA',r=>{gSeg(r,'OA',['A','A′'],2,{ms:2200});gOn(r,['sAA′','PA′','L3'])},1900],
+ ['我們說A′是以O為中心，把A縮放3倍的對應點，3叫做縮放倍率。','縮放倍率＝3',r=>{gHi(r,'OA','hl2');gHi(r,[['O','A′']])},1800]]);
 LS('a2a','三角形的縮放','以 O 為中心，把 △ABC 縮放 2 倍，會得到什麼？',()=>scFig(2,{hide:1}),[
- ['把O到A、O到B、O到C的距離，都變成2倍，得到A′、B′、C′。','OA′＝2OA，OB′＝2OB，OC′＝2OC',r=>gOn(r,['PA′','PB′','PC′'],600),2100],
- ['把A′、B′、C′連起來，就是三角形ABC縮放2倍的圖形。','',r=>{gOn(r,['sA′B′','sB′C′','sA′C′'],500);later(()=>gFill(r,'big'),1600)},2000],
- ['每一條邊都變成2倍，而且和原來的邊平行。','A′B′＝2AB，A′B′//AB',r=>{gHi(r,'AB','hl2')},1800],
- ['三個角的度數都沒有變。','∠A′＝∠A，∠B′＝∠B，∠C′＝∠C',r=>gOff(r),1600]]);
-LS('a3a','角的縮放：角度不變','以 O 為中心，把 ∠ACB 縮放 3 倍，∠A′C′B′ 和 ∠ACB 一樣大嗎？',()=>cd83(['縮放後：CA//C′A′，CB//C′B′','平行線的同位角相等','∠A′C′B′＝∠ACB','角經過縮放，度數不變'],{big:1}),[
- ['射線經過縮放，和原來的射線平行：CA平行C′A′，CB平行C′B′。','',ON(0),1900],
- ['平行線的同位角相等。','',ON(1),1300],
- ['所以∠A′C′B′等於∠ACB。','',ON(2),1300],
- ['不管縮放幾倍，角的度數都不會變。','',ON(3),1400]]);
-LS('a4a','正多邊形的縮放','邊長 1 公分的正五邊形縮放 2.5 倍，邊長和一個內角是多少？',()=>cd83(['邊長：1×2.5＝2.5（公分）','內角：180°×(5－2)÷5＝108°','縮放後內角不變：108°','正 n 邊形縮放後還是正 n 邊形'],{big:1}),[
- ['縮放2.5倍，每一邊都變成2.5倍，2.5公分。','',ON(0),1600],
- ['正五邊形的內角是180°乘以括號5減2，除以5，等於108°。','',ON(1),2000],
- ['角度不變，還是108°。','',ON(2),1200],
- ['所以正五邊形縮放以後，還是正五邊形。','',ON(3),1400]]);
+ ['把O到A、O到B、O到C的距離，都變成2倍，得到A′、B′、C′。','OA′＝2OA，OB′＝2OB，OC′＝2OC',r=>{gSeg(r,'OA',['A','A′'],1);gOn(r,['PA′']);gSeg(r,'OB',['B','B′'],1);gOn(r,['PB′']);gSeg(r,'OC',['C','C′'],1);gOn(r,['PC′'])},2100],
+ ['把A′、B′、C′連起來，就是三角形ABC縮放2倍的圖形。','',r=>{gFly(r,'ABC','A′B′C′',{ms:4500,col:'#ffa8a8',st:'#e03131'});gOn(r,['sA′B′','sB′C′','sA′C′']);gFill(r,'big')},2000],
+ ['每一條邊都變成2倍，而且和原來的邊平行。','A′B′＝2AB，A′B′//AB',r=>{gSeg(r,'AB','A′B′',2);gSeg(r,'BC','B′C′',2);gSeg(r,'CA','C′A′',2)},1800],
+ ['三個角的度數都沒有變。','∠A′＝∠A，∠B′＝∠B，∠C′＝∠C',r=>{gAngGo(r,'BAC','B′A′C′');gAngGo(r,'ABC','A′B′C′',{col:GAC[2]});gAngGo(r,'ACB','A′C′B′',{col:GAC[3]})},1600]]);
+LS('a3a','角的縮放：角度不變','以 O 為中心，把 ∠ACB 縮放 3 倍，∠A′C′B′ 和 ∠ACB 一樣大嗎？',()=>geoSVG({P:{O:[0,50],C:[14,48],A:[24,36],B:[29,56],'C′':[42,44],'A′':[72,8],'B′':[87,68]},seg:[['O','A′',{dash:1,col:'#ced4da',w:1.5}],['O','B′',{dash:1,col:'#ced4da',w:1.5}],['O','C′',{dash:1,col:'#ced4da',w:1.5}],'CA','CB',['C′','A′',{hide:1,col:'#e03131'}],['C′','B′',{hide:1,col:'#e03131'}]],hideP:['A′','B′','C′'],lab:{C:'nw',A:'nw',B:'s','C′':'nw'}}),[
+ ['射線經過縮放，和原來的射線平行：CA平行C′A′，CB平行C′B′。','縮放後：CA//C′A′，CB//C′B′',r=>{gSeg(r,'CA','C′A′',1,{ms:3400});gSeg(r,'CB','C′B′',1,{ms:3400});gOn(r,['sA′C′','sB′C′','PA′','PB′','PC′'])},1900],
+ ['平行線的同位角相等。','平行線的同位角相等',r=>{gHi(r,[['O','C′']],'hl3');gHi(r,'CA','hl2');gHi(r,'C′A′','hl2')},1300],
+ ['所以∠A′C′B′等於∠ACB。','∠A′C′B′＝∠ACB',r=>{gAngGo(r,'ACB','A′C′B′',{ms:3600})},1300],
+ ['不管縮放幾倍，角的度數都不會變。','角經過縮放，度數不變',r=>{gAng(r,'ACB');gAng(r,'A′C′B′')},1400]]);
+LS('a4a','正多邊形的縮放','邊長 1 公分的正五邊形縮放 2.5 倍，邊長和一個內角是多少？',()=>PENT(),[
+ ['縮放2.5倍，每一邊都變成2.5倍，2.5公分。','邊長：1×2.5＝2.5（公分）',r=>{gFly(r,'ABCDE','FGHIJ',{ms:4500});gOn(r,['sFG','sGH','sHI','sIJ','sFJ','l2'])},1600],
+ ['正五邊形的內角是180°乘以括號5減2，除以5，等於108°。','內角：180°×(5－2)÷5＝108°',r=>{gHi(r,['FH','FI'],'hl2');gAng(r,'JFG',{t:'108°',R:20})},2000],
+ ['角度不變，還是108°。','縮放後內角不變：108°',r=>{gAngGo(r,'EAB','JFG',{ms:3200,R:16})},1200],
+ ['所以正五邊形縮放以後，還是正五邊形。','正 n 邊形縮放後還是正 n 邊形',r=>{gFlash(r,'ABCDE',{col:'#74c0fc'});gFlash(r,'FGHIJ')},1400]]);
 LS('a12a','重要的話','',()=>cd83(['縮放 r 倍：每一條邊都乘以 r','縮放後的邊和原來的邊平行','角經過縮放，度數不變','n 邊形縮放後還是 n 邊形'],{big:1}),[
  ['縮放r倍，每一條邊都變成r倍。','',ON(0),1300],['縮放後的邊和原來的邊平行。','',ON(1),1300],['角經過縮放，度數不變。','',ON(2),1200],['n邊形縮放後還是n邊形，對應邊成比例、對應角相等。','',ON(3),1700]]);
 
@@ -3979,12 +4054,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .zm93{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 .zm93 svg{width:100%;height:100%;max-height:100%;display:block}
 .zm93 text{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
-.zm93 .zsfx{position:absolute;right:0;top:0;font-size:calc(var(--u)*.85);padding:.3em .6em;min-height:0;white-space:nowrap;background:#e7f5ff;color:#1864ab}
-.zm93 .zsfx.off{background:#f1f3f5;color:#868e96}
 </style>`);
-const zSfxT=()=>S.sfx?'🔊 音效：開':'🔇 音效：關';
-window.zSfx=b=>{S.sfx=!S.sfx;document.querySelectorAll('.zsfx').forEach(x=>{x.textContent=zSfxT();x.classList.toggle('off',!S.sfx)});tap8()};
-const zBox=(k,h)=>`<div class="zm93"><svg data-z="${k}" data-r="1" viewBox="0 0 400 300">${h}</svg><button class="btn zsfx${S.sfx?'':' off'}" onclick="zSfx(this)">${zSfxT()}</button></div>`;
+const zBox=(k,h)=>`<div class="zm93"><svg data-z="${k}" data-r="1" viewBox="0 0 400 300">${h}</svg></div>`;
 const zSv=r=>r&&r.querySelector('.zm93 svg');
 const zN=v=>{const x=Math.round(v*10)/10;return Number.isInteger(x)?String(x):x.toFixed(1)};
 const zT=(x,y,t,o)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs||17}" fill="${o.c||'#212529'}" text-anchor="${o.a||'middle'}">${t}</text>`;
@@ -4040,106 +4111,106 @@ LS('a5c','把小三角形疊上去','大三角形的角，真的和小三角形�
  ['記住：圖形放大或縮小，每一條邊都乘以同一個倍數，角度不變。','邊長乘倍數，角度不變',null,1800]]);
 
 /* ========== 第2節 相似多邊形 ========== */
-LS('b1a','相似：對應邊成比例，對應角相等','五邊形甲和乙，角都對應相等，邊是 10、6、8、5、4 和 5、3、4、2.5、2，相似嗎？',()=>stTab({h:['甲的邊','乙的邊','甲÷乙'],r:[['10','5',''],['6','3',''],['8','4',''],['5','2.5',''],['4','2','']]}),[
- ['兩個邊數一樣的多邊形，對應邊成比例，而且對應角相等，就叫做相似。','邊成比例＋角相等＝相似',null,1900],
- ['一組一組算：10除以5等於2，6除以3等於2，8除以4等於2。','',r=>tbFill(r,[['0,2','2'],['1,2','2'],['2,2','2']],800),1700],
- ['5除以2.5等於2，4除以2等於2，每一組都是2，對應邊成比例。','',r=>tbFill(r,[['3,2','2'],['4,2','2']],800),1800],
- ['題目又說對應角都相等，所以甲和乙相似，寫成甲～乙。','甲～乙',null,1500]]);
+LS('b1a','相似：對應邊成比例，對應角相等','五邊形甲和乙，角都對應相等，邊是 10、6、8、5、4 和 5、3、4、2.5、2，相似嗎？',()=>geoSVG({P:{A:[0,0],B:[10,0],C:[11.5,-5.81],D:[3.5,-6.05],E:[-1,-3.87],F:[16,0],G:[21,0],H:[21.75,-2.9],I:[17.75,-3.02],J:[15.5,-1.94]},seg:['AB','BC','CD','DE','EA','FG','GH','HI','IJ','JF'],nolab:['A','B','C','D','E','F','G','H','I','J'],len:[['A','B','10',{side:-1}],['B','C','6',{side:-1}],['C','D','8',{side:-1}],['D','E','5',{side:-1}],['E','A','4',{side:-1}],['F','G','5',{side:-1}],['G','H','3',{side:-1}],['H','I','4',{side:-1}],['I','J','2.5',{side:-1}],['J','F','2',{side:-1}]],txt:[[5,-2.6,'甲',{fs:24}],[18.6,-1.1,'乙',{fs:20}]]}),[
+ ['兩個邊數一樣的多邊形，對應邊成比例，而且對應角相等，就叫做相似。','邊成比例＋角相等＝相似',r=>{gFly(r,'FGHIJ','ABCDE',{ms:4500})},1900],
+ ['一組一組算：10除以5等於2，6除以3等於2，8除以4等於2。','',r=>{gHi(r,['AB','FG'],'hl2');gHi(r,['BC','GH'],'hl3');gHi(r,['CD','HI'])},1700],
+ ['5除以2.5等於2，4除以2等於2，每一組都是2，對應邊成比例。','',r=>{gHi(r,['DE','IJ'],'hl2');gHi(r,['EA','JF'],'hl3')},1800],
+ ['題目又說對應角都相等，所以甲和乙相似，寫成甲～乙。','甲～乙',r=>{gFlash(r,'ABCDE',{col:'#74c0fc'});gFlash(r,'FGHIJ')},1500]]);
 LS('b2a','只有一個條件不夠','長方形和正方形角都一樣；菱形和正方形邊都成比例，它們相似嗎？',()=>geoSVG({P:{A:[0,10],B:[0,40],C:[45,40],D:[45,10],E:[60,10],F:[60,40],G:[90,40],H:[90,10],P:[35,50],Q:[20,75],R:[35,100],S:[50,75],K:[65,55],L:[65,95],M:[105,95],N:[105,55]},seg:['AB','BC','CD','DA','EF','FG','GH','HE','PQ','QR','RS','SP','KL','LM','MN','NK'],nolab:['A','B','C','D','E','F','G','H','P','Q','R','S','K','L','M','N'],txt:[[22,27,'3×2'],[75,27,'2×2'],[35,77,'菱形'],[85,77,'正方形']]}),[
- ['長方形和正方形，四個角都是90°，對應角相等。','',null,1500],
- ['可是長方形長3寬2，正方形長2寬2，3比2和2比2不一樣，邊不成比例，所以不相似。','邊不成比例 → 不相似',null,2200],
- ['菱形和正方形，四邊都相等，邊成比例；可是菱形的角不是90°，所以也不相似。','角不相等 → 不相似',null,2100],
- ['多邊形要兩個條件都有，才相似。只有三角形比較特別，下一節會學。','',null,1700]]);
-LS('b3a','任何兩個正 n 邊形都相似','兩個正六邊形一定相似嗎？兩個長方形呢？',()=>cd83(['正 n 邊形：每一邊一樣長、每一角一樣大','兩個正六邊形：邊成比例，角都是 120° → 相似','兩個長方形：角都是 90°，邊不一定成比例 → 不一定'],{big:1}),[
- ['正n邊形每一邊一樣長，每一個角一樣大。','',ON(0),1500],
- ['兩個正六邊形，邊一定成比例，角都是120°，所以一定相似。','',ON(1),1800],
- ['兩個長方形，角都是90°，可是邊不一定成比例，不一定相似。','',ON(2),1800]]);
+ ['長方形和正方形，四個角都是90°，對應角相等。','',r=>{gAng(r,'DAB',{R:14});gAng(r,'ABC',{R:14});gAng(r,'BCD',{R:14});gAng(r,'CDA',{R:14});gAng(r,'HEF',{R:14});gAng(r,'EFG',{R:14});gAng(r,'FGH',{R:14});gAng(r,'GHE',{R:14})},1500],
+ ['可是長方形長3寬2，正方形長2寬2，3比2和2比2不一樣，邊不成比例，所以不相似。','邊不成比例 → 不相似',r=>{gHi(r,'BC');gHi(r,'AB','hl2');gHi(r,'FG');gHi(r,'EF','hl2');gFly(r,'EFGH','ABCD',{lin:1,ms:3600})},2200],
+ ['菱形和正方形，四邊都相等，邊成比例；可是菱形的角不是90°，所以也不相似。','角不相等 → 不相似',r=>{gHi(r,['PQ','QR','RS','SP'],'hl3');gHi(r,['KL','LM','MN','NK'],'hl3');gAng(r,'QPS',{R:16});gAng(r,'LKN',{R:16,col:GAC[1]})},2100],
+ ['多邊形要兩個條件都有，才相似。只有三角形比較特別，下一節會學。','',r=>{gOff(r)},1700]]);
+LS('b3a','任何兩個正 n 邊形都相似','兩個正六邊形一定相似嗎？兩個長方形呢？',()=>HEXR(),[
+ ['正n邊形每一邊一樣長，每一個角一樣大。','正 n 邊形：每一邊一樣長、每一角一樣大',r=>{gHi(r,['GH','HI','IJ','JK','KL','LG'],'hl3')},1500],
+ ['兩個正六邊形，邊一定成比例，角都是120°，所以一定相似。','兩個正六邊形：邊成比例，角都是 120° → 相似',r=>{gFly(r,'ABCDEF','GHIJKL',{ms:4500});gAngGo(r,'FAB','LGH',{t:'120°',R:14})},1800],
+ ['兩個長方形，角都是90°，可是邊不一定成比例，不一定相似。','兩個長方形：角都是 90°，邊不一定成比例 → 不一定',r=>{gHi(r,['NO','RS']);gHi(r,['MN','QR'],'hl2')},1800]]);
 LS('b12a','重要的話','',()=>cd83(['相似：對應邊成比例，而且對應角相等','只有其中一個條件 → 不一定相似','任何兩個正 n 邊形都相似','ABCD～EFGH：照對應的順序寫'],{big:1}),[
  ['相似要對應邊成比例，而且對應角相等。','',ON(0),1500],['只有一個條件，不一定相似。','',ON(1),1200],['任何兩個正n邊形都相似。','',ON(2),1300],['寫相似的時候，照對應的順序寫。','',ON(3),1300]]);
 
 /* ========== 第3節 用相似求邊和角 ========== */
-LS('c1a','相似形求角','四邊形 ABCD～四邊形 EFGH，∠A＝90°、∠B＝65°、∠C＝50°，∠F 和 ∠H 是多少？',()=>cd83(['∠F 對應 ∠B → ∠F＝65°','∠H 對應 ∠D','∠D＝360°－90°－65°－50°＝155°','∠H＝155°'],{big:1}),[
- ['照順序對應：A對E，B對F，C對G，D對H。','',null,1500],
- ['∠F對應∠B，對應角相等，∠F等於65°。','',ON(0),1500],
- ['∠H對應∠D。四邊形內角和360°，∠D等於360°減90°減65°減50°，等於155°。','',ON(1,2),2300],
- ['所以∠H等於155°。','',ON(3),1200]]);
+LS('c1a','相似形求角','四邊形 ABCD～四邊形 EFGH，∠A＝90°、∠B＝65°、∠C＝50°，∠F 和 ∠H 是多少？',()=>geoSVG({P:{A:[0,0],B:[0,8],C:[10.98,2.88],D:[4.8,0],E:[13,1.5],F:[13,6.5],G:[19.86,3.3],H:[16,1.5]},seg:['AB','BC','CD','DA','EF','FG','GH','HE']}),[
+ ['照順序對應：A對E，B對F，C對G，D對H。','',r=>{gFly(r,'ABCD','EFGH',{ms:4500});gPop(r,['PA','PE']);gPop(r,['PB','PF']);gPop(r,['PC','PG']);gPop(r,['PD','PH'])},1500],
+ ['∠F對應∠B，對應角相等，∠F等於65°。','∠F 對應 ∠B → ∠F＝65°',r=>{gAngGo(r,'ABC','EFG',{t:'65°',ms:3200,R:22})},1500],
+ ['∠H對應∠D。四邊形內角和360°，∠D等於360°減90°減65°減50°，等於155°。','∠H 對應 ∠D　∠D＝360°－90°－65°－50°＝155°',r=>{gAng(r,'DAB',{t:'90°',R:13,col:GAC[1]});gAng(r,'BCD',{t:'50°',R:34,col:GAC[2]});gAng(r,'CDA',{t:'155°',R:13,col:GAC[3]})},2300],
+ ['所以∠H等於155°。','∠H＝155°',r=>{gAngGo(r,'CDA','GHE',{t:'155°',ms:3200,R:15,col:GAC[3]})},1200]]);
 LS('c2a','相似形求邊','四邊形 ABCD～四邊形 EFGH，‾AB＝6、‾EF＝4、‾BC＝10，‾FG＝？',()=>geoSVG({P:{A:[0,10],B:[5,60],C:[60,60],D:[50,30],E:[75,25],F:[78,58],G:[115,58],H:[108,38]},seg:['AB','BC','CD','DA','EF','FG','GH','HE'],len:[['A','B','6',{side:-1}],['B','C','10',{side:-1}],['E','F','4',{side:-1}],['F','G','?',{side:-1,k:'lfg'}]]}),[
- ['相似，對應邊成比例：AB比EF，等於BC比FG。','AB：EF＝BC：FG',r=>{gHi(r,['AB','EF'],'hl2');gHi(r,['BC','FG'])},1800],
- ['6比4，等於10比FG。','6：4＝10：FG',null,1300],
- ['6乘FG等於40，FG等於3分之20。','FG＝[20/3]',r=>gSet(r,'lfg','20/3'),1700]]);
+ ['相似，對應邊成比例：AB比EF，等於BC比FG。','AB：EF＝BC：FG',r=>{gFly(r,'EFGH','ABCD',{ms:4000});gHi(r,['AB','EF'],'hl2');gHi(r,['BC','FG'])},1800],
+ ['6比4，等於10比FG。','6：4＝10：FG',r=>{gPop(r,['LAB','LEF','LBC','lfg'])},1300],
+ ['6乘FG等於40，FG等於3分之20。','FG＝[20/3]',r=>{gHi(r,'FG');gSet(r,'lfg','20/3')},1700]]);
 LS('c3a','相似的長方形：列方程式','長方形長 8、寬 6，寬增加 4，長要增加多少才會相似？',()=>geoSVG({P:{A:[0,30],B:[0,60],C:[40,60],D:[40,30],E:[50,10],F:[50,60],G:[115,60],H:[115,10]},seg:['AB','BC','CD','DA','EF','FG','GH','HE'],nolab:['A','B','C','D','E','F','G','H'],txt:[[20,68,'8'],[-5,47,'6'],[82,68,'8＋x'],[42,37,'10']]}),[
- ['長方形的角都是90°，只要長和寬成比例就相似。','',null,1500],
- ['長比寬要一樣：8比6，等於括號8加x，比10。','8：6＝(8＋x)：10',null,1800],
- ['外項乘外項等於內項乘內項：6乘括號8加x，等於8乘10，是80。乘開：48加6x，等於80。','48＋6x＝80',null,2100],
- ['48其實是加48。加48走上等號橋，在等號上面，加號翻過來變成減號，走到右邊，變成減48。','＋48 過橋 → −48',r=>brPop(r,['48','＋6x'],['80'],[['L',0,'−48']],{title:'48＋6x ＝ 80'}),2000],
- ['80減48是32：6x等於32。','6x＝32',r=>brComb(r,['6x'],['80','−48'],['6x'],['32'],{title:'80−48 ＝ 32'}),2000],
- ['6x就是x乘以6。乘以6走上等號橋，在等號上面變成除以6：x等於32除以6，等於3分之16。','x＝[16/3]',r=>brPop(r,['x','×6'],['32'],[['L',1,'÷6']],{title:'6x ＝ 32',res:[['x'],['[16/3]']]}),2100]]);
+ ['長方形的角都是90°，只要長和寬成比例就相似。','',r=>{gAng(r,'DAB',{R:14});gAng(r,'ABC',{R:14});gAng(r,'HEF',{R:14});gAng(r,'EFG',{R:14})},1500],
+ ['長比寬要一樣：8比6，等於括號8加x，比10。','8：6＝(8＋x)：10',r=>{gFly(r,'ABCD','EFGH',{ms:4000});gHi(r,['BC','FG']);gHi(r,['AB','EF'],'hl2')},1800],
+ ['外項乘外項等於內項乘內項：6乘括號8加x，等於8乘10，是80。乘開：48加6x，等於80。','48＋6x＝80',r=>{gHi(r,'FG')},2100],
+ ['48其實是加48。加48走上等號橋，在等號上面，加號翻過來變成減號，走到右邊，變成減48。','＋48 過橋 → −48',r=>{brPop(r,['48','＋6x'],['80'],[['L',0,'−48']],{title:'48＋6x ＝ 80'});},2000],
+ ['80減48是32：6x等於32。','6x＝32',r=>{brComb(r,['6x'],['80','−48'],['6x'],['32'],{title:'80−48 ＝ 32'});},2000],
+ ['6x就是x乘以6。乘以6走上等號橋，在等號上面變成除以6：x等於32除以6，等於3分之16。','x＝[16/3]',r=>{brPop(r,['x','×6'],['32'],[['L',1,'÷6']],{title:'6x ＝ 32',res:[['x'],['[16/3]']]});},2100]]);
 LS('c12a','重要的話','',()=>cd83(['相似 → 對應角相等','相似 → 對應邊成比例','周長比＝邊長比'],{big:1}),[
  ['相似的圖形，對應角相等，','',ON(0),1200],['對應邊成比例，','',ON(1),1200],['周長的比也等於邊長的比。','',ON(2),1300]]);
 
 /* ========== 第4節 AA 相似 ========== */
-LS('d1a','三角形：兩個角相等就相似','△ABC 和 △PQR 中，∠A＝∠P，∠B＝∠Q，它們相似嗎？',()=>geoSVG({P:{A:[25,25],B:[8,55],C:[38,55],P:[75,5],Q:[48,60],R:[96,60],D:[63,29],E:[85,29]},seg:['AB','BC','CA','PQ','QR','RP',['D','E',{hide:1,col:'#c92a2a'}]],nolab:['D','E']}),[
- ['三角形內角和是180°，兩個角相等，第三個角也一定相等。','∠C＝∠R',null,1700],
- ['把∠A疊到∠P上，B、C會落在PQ、PR上。','',r=>gOn(r,['sDE']),1700],
- ['因為∠B＝∠Q，同位角相等，所以BC平行QR，平行線截比例線段，三邊會成比例。','BC//QR → 邊成比例',null,2300],
- ['所以三角形只要兩組角相等，就相似，叫做AA相似性質。','AA 相似',null,1700]]);
+LS('d1a','三角形：兩個角相等就相似','△ABC 和 △PQR 中，∠A＝∠P，∠B＝∠Q，它們相似嗎？',()=>geoSVG({P:{A:[25,25],B:[13.2,49],C:[34.2,49],P:[75,5],Q:[48,60],R:[96,60],D:[63.2,29],E:[84.2,29]},seg:['AB','BC','CA','PQ','QR','RP',['D','E',{hide:1,col:'#c92a2a'}]],nolab:['D','E']}),[
+ ['三角形內角和是180°，兩個角相等，第三個角也一定相等。','∠C＝∠R',r=>{gAng(r,'BAC',{R:16});gAng(r,'QPR',{R:16});gAng(r,'ABC',{R:16,col:GAC[1]});gAng(r,'PQR',{R:16,col:GAC[1]});gAng(r,'ACB',{R:16,col:GAC[2]});gAng(r,'PRQ',{R:16,col:GAC[2]})},1700],
+ ['把∠A疊到∠P上，B、C會落在PQ、PR上。','',r=>{gFly(r,'ABC','PDE',{ms:4500,keep:1});gOn(r,['sDE'])},1700],
+ ['因為∠B＝∠Q，同位角相等，所以BC平行QR，平行線截比例線段，三邊會成比例。','BC//QR → 邊成比例',r=>{gHi(r,['DE','QR'],'hl3')},2300],
+ ['所以三角形只要兩組角相等，就相似，叫做AA相似性質。','AA 相似',r=>{gFly(r,'PDE','PQR',{ms:3800})},1700]]);
 LS('d2a','DE//BC 會出現相似三角形','‾DE//‾BC，‾AD＝‾DE＝6、‾AE＝4、‾EC＝2，‾BC＝？',()=>geoSVG({P:{A:[52,4],B:[4,80],C:[96,80],D:on92([52,4],[4,80],2/3),E:on92([52,4],[96,80],2/3)},seg:['AB','AC','BC','DE'],par:[['D','E'],['B','C']],len:[['A','D','6',{side:-1}],['D','E','6'],['A','E','4'],['E','C','2'],['B','C','?',{side:-1,k:'lbc'}]]}),[
- ['DE平行BC，同位角相等：∠ADE＝∠B，∠AED＝∠C。','',null,1700],
- ['所以三角形ADE相似於三角形ABC，AA相似。','△ADE～△ABC',null,1500],
+ ['DE平行BC，同位角相等：∠ADE＝∠B，∠AED＝∠C。','',r=>{gAngGo(r,'ADE','ABC',{col:GAC[1]});gAngGo(r,'AED','ACB',{col:GAC[2]})},1700],
+ ['所以三角形ADE相似於三角形ABC，AA相似。','△ADE～△ABC',r=>{gFly(r,'ADE','ABC',{ms:4200})},1500],
  ['對應邊成比例：DE比BC，等於AE比AC，6比BC，等於4比6。','6：BC＝4：6',r=>{gHi(r,['DE','AE'],'hl2');gHi(r,['BC','AC'],'hl3')},2100],
- ['4乘BC等於36，BC等於9。','BC＝9',r=>gSet(r,'lbc','9'),1400]]);
-LS('d3a','共用一個角','∠B＝∠AED，‾AD＝2、‾AE＝4、‾EC＝3，‾BD＝？',()=>geoSVG({P:{A:[90,5],B:[5,80],C:[95,80],D:[80,13.8],E:[91.4,29]},seg:['AB','AC','BC','DE'],len:[['A','D','2',{side:-1}],['A','E','4'],['E','C','3']]}),[
- ['三角形ABC和三角形AED，共用∠A；又知道∠B＝∠AED，所以相似，AA相似。','△ABC～△AED',null,2000],
- ['對應：A對A，B對E，C對D。AB對AE，AC對AD。','',r=>{gHi(r,['AB','AE'],'hl2');gHi(r,['AC','AD'],'hl3')},1900],
- ['AB比AE，等於AC比AD：AB比4，等於7比2。','AB：4＝7：2',null,1800],
+ ['4乘BC等於36，BC等於9。','BC＝9',r=>{gHi(r,'BC');gSet(r,'lbc','9')},1400]]);
+LS('d3a','共用一個角','∠B＝∠AED，‾AD＝2、‾AE＝4、‾EC＝3，‾BD＝？',()=>FSH(),[
+ ['三角形ABC和三角形AED，共用∠A；又知道∠B＝∠AED，所以相似，AA相似。','△ABC～△AED',r=>{gAng(r,'BAC');gAng(r,'ABC',{col:GAC[1],R:34});gAng(r,'AED',{col:GAC[1],R:18})},2000],
+ ['對應：A對A，B對E，C對D。AB對AE，AC對AD。','',r=>{gFly(r,'AED','ABC',{ms:4800});gHi(r,['AB','AE'],'hl2');gHi(r,['AC','AD'],'hl3')},1900],
+ ['AB比AE，等於AC比AD：AB比4，等於7比2。','AB：4＝7：2',r=>{gHi(r,['AE','AD'],'hl2');gHi(r,['AC'],'hl3');gHi(r,'AB')},1800],
  ['外項乘外項等於內項乘內項：AB乘以2，等於4乘以7，等於28。','AB×2＝28',null,1900],
- ['乘以2走上等號橋，在等號上面變成除以2：AB等於28除以2，等於14。','AB＝28÷2＝14',r=>brPop(r,['AB','×2'],['28'],[['L',1,'÷2']],{title:'AB×2 ＝ 28',res:[['AB'],['14']]}),1900],
- ['BD等於14減2，等於12。','BD＝12',r=>gOff(r),1400]]);
+ ['乘以2走上等號橋，在等號上面變成除以2：AB等於28除以2，等於14。','AB＝28÷2＝14',r=>{brPop(r,['AB','×2'],['28'],[['L',1,'÷2']],{title:'AB×2 ＝ 28',res:[['AB'],['14']]});},1900],
+ ['BD等於14減2，等於12。','BD＝12',r=>{gHi(r,'AB','hl3');gHi(r,'AD','hl2');gHi(r,'DB')},1400]]);
 LS('d12a','重要的話','',()=>cd83(['兩組對應角相等 → 相似（AA）','DE//BC → △ADE～△ABC','共用角＋一組角相等 → AA','先找對應，再寫比例'],{big:1}),[
  ['兩組對應角相等，就相似，AA相似。','',ON(0),1300],['DE平行BC，小三角形和大三角形相似。','',ON(1),1500],['共用一個角，再加一組角相等，也是AA相似。','',ON(2),1600],['先找出誰對誰，再寫比例。','',ON(3),1300]]);
 
 /* ========== 第5節 SAS、SSS 相似 ========== */
-LS('e1a','SAS：兩邊成比例，夾角相等','剪刀：‾AB＝‾BE＝10，‾CB＝‾BD＝5，‾CD＝3，‾AE＝？',()=>geoSVG({P:{A:[5,5],E:[5,75],B:[65,40],C:[85,52],D:[85,28]},seg:['AC','ED','AE','CD'],len:[['C','D','3'],['A','E','?',{k:'lae',side:-1}]]}),[
- ['AB比CB是10比5，等於2比1；BE比BD也是10比5，等於2比1。','AB：CB＝BE：BD＝2：1',null,1900],
- ['∠ABE和∠CBD是對頂角，相等，就是兩邊的夾角。','夾角相等',null,1600],
- ['兩邊成比例、夾角相等，三角形ABE相似於三角形CBD，SAS相似。','△ABE～△CBD（SAS）',null,1900],
- ['AE比CD，等於2比1，AE等於6。','AE＝6',r=>gSet(r,'lae','6'),1500]]);
-LS('e2a','SSS：三邊都成比例','△ABC 三邊 2、3、4；哪一個和它相似：4、5、6？4、6、8？6、9、12？',()=>stTab({h:['三角形','三邊','和 2：3：4 比'],r:[['(A)','4、5、6',''],['(B)','4、6、8',''],['(C)','6、9、12','']]}),[
- ['三組邊都成比例，就相似，叫做SSS相似。','SSS 相似',null,1500],
- ['4、5、6：4除以2是2，5除以3不是2，不相似。','',r=>tbSet(r,'0,2','✘'),1700],
- ['4、6、8：每一個都是2倍，相似。','',r=>tbSet(r,'1,2','✔ ×2'),1500],
- ['6、9、12：每一個都是3倍，也相似。','',r=>tbSet(r,'2,2','✔ ×3'),1500]]);
-LS('e3a','小心：角不是夾角','∠A＝∠D，‾AB：‾DE＝‾BC：‾EF，△ABC 和 △DEF 一定相似嗎？',()=>cd83(['∠A 不是 AB 和 BC 的夾角','夾角是 ∠B','兩邊和一個「不是夾角」的角 → 不一定相似','SAS 的角，一定要夾在兩邊中間'],{big:1}),[
- ['AB和BC的夾角是∠B，不是∠A。','',ON(0,1),1600],
- ['兩邊成比例，加上一個不是夾角的角，不一定相似。','',ON(2),1700],
- ['用SAS的時候，相等的角一定要夾在那兩邊中間。','',ON(3),1600]]);
+LS('e1a','SAS：兩邊成比例，夾角相等','剪刀：‾AB＝‾BE＝10，‾CB＝‾BD＝5，‾CD＝3，‾AE＝？',()=>geoSVG({P:{A:[5,5],E:[5,75],B:[65,40],C:[95,57.5],D:[95,22.5]},seg:['AC','ED','AE','CD'],len:[['C','D','3'],['A','E','?',{k:'lae',side:1}],['A','B','10'],['B','C','5',{side:-1}],['E','B','10',{side:-1}],['B','D','5'] ],lab:{B:'s',A:'n',E:'s'}}),[
+ ['AB比CB是10比5，等於2比1；BE比BD也是10比5，等於2比1。','AB：CB＝BE：BD＝2：1',r=>{gSeg(r,'CB','BA',2);gSeg(r,'DB','BE',2)},1900],
+ ['∠ABE和∠CBD是對頂角，相等，就是兩邊的夾角。','夾角相等',r=>{gAngGo(r,'CBD','ABE',{ms:3200,R:20})},1600],
+ ['兩邊成比例、夾角相等，三角形ABE相似於三角形CBD，SAS相似。','△ABE～△CBD（SAS）',r=>{gFly(r,'CBD','ABE',{ms:4500})},1900],
+ ['AE比CD，等於2比1，AE等於6。','AE＝6',r=>{gSeg(r,'CD','AE',2);gSet(r,'lae','6')},1500]]);
+LS('e2a','SSS：三邊都成比例','△ABC 三邊 2、3、4；哪一個和它相似：4、5、6？4、6、8？6、9、12？',()=>SSSF(),[
+ ['三組邊都成比例，就相似，叫做SSS相似。','SSS 相似',r=>{gFlash(r,'ABC',{col:'#74c0fc'});gHi(r,['AB','BC','CA'])},1500],
+ ['4、5、6：4除以2是2，5除以3不是2，不相似。','',r=>{gFly(r,'ABC',[[8,3.3],[16,3.3],[10.75,.4]],{ms:3800});gOn(r,['xa'])},1700],
+ ['4、6、8：每一個都是2倍，相似。','',r=>{gFly(r,'ABC','GHI',{ms:3800});gOn(r,['xb'])},1500],
+ ['6、9、12：每一個都是3倍，也相似。','',r=>{gFly(r,'ABC','JKL',{ms:4200});gOn(r,['xc'])},1500]]);
+LS('e3a','小心：角不是夾角','∠A＝∠D，‾AB：‾DE＝‾BC：‾EF，△ABC 和 △DEF 一定相似嗎？',()=>SSAF(),[
+ ['AB和BC的夾角是∠B，不是∠A。','∠A 不是 AB 和 BC 的夾角　夾角是 ∠B',r=>{gAng(r,'BAC',{R:22});gHi(r,'AB','hl2');gHi(r,'BC','hl3');gAng(r,'ABC',{col:GAC[3],R:18})},1600],
+ ['兩邊成比例，加上一個不是夾角的角，不一定相似。','兩邊和一個「不是夾角」的角 → 不一定相似',r=>{gArc(r,'B','C','C′');gOn(r,['PC′']);gFlash(r,'ABC′',{col:'#74c0fc'})},1700],
+ ['用SAS的時候，相等的角一定要夾在那兩邊中間。','SAS 的角，一定要夾在兩邊中間',r=>{gAng(r,'ABC',{col:GAC[3],R:18});gHi(r,['AB','BC'],'hl2')},1600]]);
 LS('e12a','重要的話','',()=>cd83(['AA：兩組角相等','SAS：兩邊成比例＋夾角相等','SSS：三邊都成比例','只有一組角，或兩邊＋非夾角 → 不一定'],{big:1}),[
  ['判斷三角形相似，有三種：AA，兩組角相等；','',ON(0),1500],['SAS，兩邊成比例，加上夾角相等；','',ON(1),1500],['SSS，三邊都成比例。','',ON(2),1200],['只有一組角，或是兩邊加上不是夾角的角，不一定相似。','',ON(3),1800]]);
 
 /* ===== 9-3 題型練習（課本、習作、會考題型；數字已改寫） ===== */
 const TQ93=t=>[[t,null,null,600],['想一想……',null,null,2600]];
 const PB93=(id,name,prob,cards,lines)=>LS(id,name,prob,()=>cd83(cards),lines);
-PB93('a6a','題型1：縮放後的邊','以 O 為中心把 △ABC 縮放 3 倍，‾AB＝4、‾BC＝6、‾AC＝7，‾A′C′＝？',['縮放 3 倍：每一邊 ×3','‾A′C′＝7×3＝21','角度不變'],[
- ...TQ93('A′C′是多少？'),['縮放3倍，每一條邊都乘以3。','',ON(0),1300],['A′C′等於7乘3，等於21。','',ON(1),1300],['角度不會改變。','',ON(2),1100]]);
-PB93('b6a','題型2：周長比求邊','五邊形甲～乙，周長 60 和 45，甲最短邊 8，乙最短邊？',['周長比＝邊長比＝60：45＝4：3','乙最短邊＝8×[3/4]＝6'],[
- ...TQ93('乙的最短邊是多少？'),['相似的多邊形，周長比等於邊長比，60比45，等於4比3。','',ON(0),1800],['乙的最短邊，是8乘以4分之3，等於6。','',ON(1),1500]]);
-PB93('b7a','題型3：拼成相似的長方形','12 張正方形拼成 4×3 的長方形，用 200 張最多能拼多大的相似長方形？',['相似：長 4k、寬 3k','用了 4k×3k＝12k² 張','12k² ≦ 200 → k²≦16.6 → k＝4','用 192 張'],[
- ...TQ93('最多可以用幾張？'),['相似的長方形，長和寬都放大成k倍：長4k、寬3k。','',ON(0),1700],['一共要4k乘3k，等於12乘k的平方張。','',ON(1),1600],['12乘k的平方不能超過200，k的平方最多16，k最大是4。','',ON(2),1900],['用12乘16，等於192張。','',ON(3),1300]]);
-PB93('c6a','題型4：相似的長方形，往內縮','長方形長 a、寬 b，四邊各往內縮 x 後還相似，a 和 b 的關係？',['(a－2x)：(b－2x)＝a：b','b(a－2x)＝a(b－2x)','－2bx＝－2ax → a＝b','只有正方形可以'],[
- ...TQ93('a和b有什麼關係？'),['新的長是a減2x，寬是b減2x，比要和a比b一樣。','',ON(0),1800],['交叉相乘：b乘括號a減2x，等於a乘括號b減2x。','',ON(1),1800],['ab都消掉，剩下負2bx等於負2ax，a等於b。','',ON(2),1800],['四邊縮一樣多還相似，只有正方形。','',ON(3),1400]]);
-PB93('d6a','題型5：直角三角形裡的相似','∠BAC＝90°，‾AD⊥‾BC，‾DE⊥‾AB，和 △BDE 相似的三角形有幾個？',['△ABC：共用 ∠B','△ABD：共用 ∠B','△ADE：∠DAE＝90°－∠ADE……角都一樣','△ACD：∠C＝90°－∠B','共 4 個（AA）'],[
- ...TQ93('有幾個三角形和三角形BDE相似？'),['圖裡每一個都是直角三角形，只要再找一個銳角相等，就是AA相似。','',null,1900],['三角形ABC和三角形ABD，都有∠B。','',ON(0,1),1600],['三角形ADE和三角形ACD，銳角也和∠B或它的餘角一樣。','',ON(2,3),1900],['一共4個。','',ON(4),1100]]);
-PB93('d7a','題型6：長方形中的垂直','長方形 ABCD，‾AE⊥‾BD，‾AB＝6，‾AD＝8，‾BE＝？',['∠ABE＝∠DAB＝90°','∠BAE＝∠ADB（都是 ∠ABD 的餘角）','△ABE～△DAB（AA）','BE：AB＝AB：DA → BE：6＝6：8 → BE＝[9/2]'],[
- ...TQ93('BE是多少？'),['∠ABE和∠DAB都是直角。','',ON(0),1300],['∠BAE和∠ADB都等於90°減∠ABD，相等。','',ON(1),1700],['所以三角形ABE相似於三角形DAB，AA相似。','',ON(2),1500],['BE比AB等於AB比DA，BE比6等於6比8，BE等於2分之9。','',ON(3),2000]]);
-PB93('e6a','題型7：SAS，共用角','‾AD＝10、‾BD＝2、‾AC＝15、‾AE＝8、‾DE＝4，‾BC＝？',['‾AB＝12','AB：AE＝12：8＝3：2','AC：AD＝15：10＝3：2','∠A 共用 → △ABC～△AED（SAS）','BC：ED＝3：2 → BC＝6'],[
- ...TQ93('BC是多少？'),['AB是10加2，等於12。','',ON(0),1200],['AB比AE，12比8，等於3比2；AC比AD，15比10，也等於3比2。','',ON(1,2),2100],['夾角∠A共用，三角形ABC相似於三角形AED，SAS相似。','',ON(3),1700],['BC比ED等於3比2，BC等於6。','',ON(4),1400]]);
-PB93('e7a','題型8：會考摺紙題','等腰梯形，‾DE//‾AB，沿 ‾DE 摺，C 落在 ‾AB 上，‾CE＝3，‾DE＝6，BC′：AC′＝？',['‾AB＝‾DE＝‾DC＝6','∠DEC＝∠DCE＝∠B','△BEC′～△DEC（角都一樣）','BC′：EC＝EC′：DC＝3：6 → BC′＝1.5','AC′＝4.5 → BC′：AC′＝1：3'],[
- ...TQ93('BC′比AC′是多少？'),['ABED是平行四邊形，AB等於DE等於6，等腰梯形DC也等於6。','',ON(0),1900],['三角形DEC兩邊都是6，是等腰三角形，∠DEC等於∠DCE，也等於∠B。','',ON(1),2000],['摺過去以後，三角形BEC′的角和三角形DEC一樣，相似。','',ON(2),1800],['BC′比EC等於EC′比DC，3比6，BC′等於1.5。','',ON(3),1800],['AC′是6減1.5，等於4.5，比是1比3。','',ON(4),1600]]);
+LS('a6a','題型1：縮放後的邊','以 O 為中心把 △ABC 縮放 3 倍，‾AB＝4、‾BC＝6、‾AC＝7，‾A′C′＝？',()=>scFig(3,{len:[['A','B','4'],['B','C','6'],['C','A','7'],['C′','A′','?',{k:'lx'}]]}),[
+ ...TQ93('A′C′是多少？'),['縮放3倍，每一條邊都乘以3。','縮放 3 倍：每一邊 ×3',r=>{gFly(r,'ABC','A′B′C′',{ms:4500,col:'#ffa8a8',st:'#e03131'})},1300],['A′C′等於7乘3，等於21。','‾A′C′＝7×3＝21',r=>{gSeg(r,'AC','A′C′',3);gSet(r,'lx','21')},1300],['角度不會改變。','角度不變',r=>{gAngGo(r,'BAC','B′A′C′',{ms:3000})},1100]]);
+LS('b6a','題型2：周長比求邊','五邊形甲～乙，周長 60 和 45，甲最短邊 8，乙最短邊？',()=>geoSVG({P:{A:[0,0],B:[10,0],C:[11.5,-5.81],D:[3.5,-6.05],E:[-1,-3.87],F:[16,0],G:[23.5,0],H:[24.63,-4.36],I:[18.63,-4.54],J:[15.25,-2.9]},seg:['AB','BC','CD','DE','EA','FG','GH','HI','IJ','JF'],nolab:['A','B','C','D','E','F','G','H','I','J'],len:[['E','A','8',{side:-1}],['J','F','?',{side:-1,k:'lx'}]],txt:[[5,-2.9,'甲',{fs:22}],[5,-1.4,'周長 60',{fs:15}],[20.1,-2.2,'乙',{fs:20}],[20.1,-.9,'周長 45',{fs:14}]]}),[
+ ...TQ93('乙的最短邊是多少？'),['相似的多邊形，周長比等於邊長比，60比45，等於4比3。','周長比＝邊長比＝60：45＝4：3',r=>{gHi(r,['AB','BC','CD','DE','EA'],'hl2');gHi(r,['FG','GH','HI','IJ','JF'],'hl3')},1800],['乙的最短邊，是8乘以4分之3，等於6。','乙最短邊＝8×[3/4]＝6',r=>{gFly(r,'ABCDE','FGHIJ',{ms:4000});gHi(r,['EA','JF']);gSet(r,'lx','6')},1500]]);
+LS('b7a','題型3：拼成相似的長方形','12 張正方形拼成 4×3 的長方形，用 200 張最多能拼多大的相似長方形？',()=>geoSVG({P:{A:[0,0],B:[0,12],C:[16,12],D:[16,0]},seg:[['A','B',{hide:1}]],hideP:['A','B','C','D'],txt:[[8,13.4,'長 4×4＝16（張）',{hide:1,k:'x1'}],[8,-.6,'每一塊是 4×3＝12 張',{k:'x0'}]]}),[
+ ...TQ93('最多可以用幾張？'),['相似的長方形，長和寬都放大成k倍：長4k、寬3k。','相似：長 4k、寬 3k',r=>{gBlk(r,1,2)},1700],['一共要4k乘3k，等於12乘k的平方張。','用了 4k×3k＝12k² 張',r=>{gBlk(r,3,3)},1600],['12乘k的平方不能超過200，k的平方最多16，k最大是4。','12k² ≦ 200 → k²≦16.6 → k＝4',r=>{gBlk(r,4,4);gOn(r,['x1'])},1900],['用12乘16，等於192張。','用 192 張',r=>{gHi(r,'BC');gHi(r,'CD','hl2')},1300]]);
+LS('c6a','題型4：相似的長方形，往內縮','長方形長 a、寬 b，四邊各往內縮 x 後還相似，a 和 b 的關係？',()=>geoSVG({P:{A:[0,0],B:[0,50],C:[90,50],D:[90,0],E:[12,12],F:[12,38],G:[78,38],H:[78,12],I:[108,0],J:[108,50],K:[158,50],L:[158,0],M:[120,12],N:[120,38],O:[146,38],P:[146,12]},H:240,seg:['AB','BC','CD','DA','EF','FG','GH','HE',...['IJ','JK','KL','LI','MN','NO','OP','PM'].map(q=>[q[0],q[1],{hide:1}])],nolab:[...'ABCDEFGHIJKLMNOP'],len:[['B','C','a',{side:-1}],['A','B','b',{side:1}],['F','G','a－2x',{side:1}],['E','F','b－2x',{side:-1}]],hideP:[...'IJKLMNOP']}),[
+ ...TQ93('a和b有什麼關係？'),['新的長是a減2x，寬是b減2x，比要和a比b一樣。','(a－2x)：(b－2x)＝a：b',r=>{gFly(r,'ABCD','EFGH',{lin:1,ms:4000});gHi(r,['BC','FG']);gHi(r,['AB','EF'],'hl2')},1800],['交叉相乘：b乘括號a減2x，等於a乘括號b減2x。','b(a－2x)＝a(b－2x)',r=>{gHi(r,'AC');gHi(r,'EG','hl2')},1800],['ab都消掉，剩下負2bx等於負2ax，a等於b。','－2bx＝－2ax → a＝b',r=>{gFly(r,'ABCD','IJKL',{lin:1,ms:4500});gOn(r,['sIJ','sJK','sKL','sIL'])},1800],['四邊縮一樣多還相似，只有正方形。','只有正方形可以',r=>{gFly(r,'IJKL','MNOP',{ms:3800});gOn(r,['sMN','sNO','sOP','sMP'])},1400]]);
+LS('d6a','題型5：直角三角形裡的相似','∠BAC＝90°，‾AD⊥‾BC，‾DE⊥‾AB，和 △BDE 相似的三角形有幾個？',()=>geoSVG({P:{A:[32,33.76],B:[5,75],C:[95,75],D:[32,75],E:[13.1,62.63]},seg:['AB','BC','CA','AD','DE'],rt:[['B','A','C'],['A','D','C'],['D','E','B']],lab:{A:'n',B:'s',C:'s',D:'s',E:'nw'}}),[
+ ...TQ93('有幾個三角形和三角形BDE相似？'),['圖裡每一個都是直角三角形，只要再找一個銳角相等，就是AA相似。','',r=>{gAng(r,'DBE',{R:22});gFlash(r,'BDE',{col:'#74c0fc'})},1900],['三角形ABC和三角形ABD，都有∠B。','△ABC：共用 ∠B　△ABD：共用 ∠B',r=>{gFly(r,'BED','BAC',{ms:3600});gFly(r,'BED','BDA',{ms:4000,col:'#b2f2bb'})},1600],['三角形ADE和三角形ACD，銳角也和∠B或它的餘角一樣。','△ADE：∠DAE＝90°－∠ADE……角都一樣　△ACD：∠C＝90°－∠B',r=>{gFly(r,'BED','DEA',{ms:4200});gFly(r,'BED','ADC',{ms:4200,col:'#ffd8a8'})},1900],['一共4個。','共 4 個（AA）',r=>{gFlash(r,'ABC',{col:'#ffd43b'});gFlash(r,'ABD',{col:'#8ce99a'});gFlash(r,'ADE',{col:'#ff8787'});gFlash(r,'ACD',{col:'#74c0fc'})},1100]]);
+LS('d7a','題型6：長方形中的垂直','長方形 ABCD，‾AE⊥‾BD，‾AB＝6，‾AD＝8，‾BE＝？',()=>geoSVG({P:{A:[0,0],B:[0,6],C:[8,6],D:[8,0],E:[4.5,6]},seg:['AB','BC','CD','DA','AE','BD'],len:[['A','B','6'],['A','D','8'],['B','E','?',{side:-1,k:'lx'}]],lab:{E:'s'}}),[
+ ...TQ93('BE是多少？'),['∠ABE和∠DAB都是直角。','∠ABE＝∠DAB＝90°',r=>{gAng(r,'ABE',{t:'90°',R:18});gAng(r,'DAB',{t:'90°',R:18})},1300],['∠BAE和∠ADB都等於90°減∠ABD，相等。','∠BAE＝∠ADB（都是 ∠ABD 的餘角）',r=>{gAngGo(r,'BAE','ADB',{ms:3400,col:GAC[1],R:36})},1700],['所以三角形ABE相似於三角形DAB，AA相似。','△ABE～△DAB（AA）',r=>{gFly(r,'ABE','DAB',{ms:4500})},1500],['BE比AB等於AB比DA，BE比6等於6比8，BE等於2分之9。','BE：AB＝AB：DA → BE：6＝6：8 → BE＝[9/2]',r=>{gHi(r,'BE');gHi(r,'AB','hl2');gHi(r,'DA','hl3');gSet(r,'lx','4.5')},2000]]);
+LS('e6a','題型7：SAS，共用角','‾AD＝10、‾BD＝2、‾AC＝15、‾AE＝8、‾DE＝4，‾BC＝？',()=>geoSVG({P:{A:[0,0],E:[8,0],C:[15,0],D:[9.25,-3.8],B:[11.1,-4.56]},seg:['AB','AC','BC','DE'],len:[['A','D','10',{side:1}],['D','B','2',{side:1}],['A','E','8',{side:-1}],['D','E','4',{side:-1}],['B','C','?',{k:'lx',side:1}]],txt:[[7.5,2.2,'AC＝15']],lab:{E:'s',D:'nw',B:'n',A:'w',C:'e'}}),[
+ ...TQ93('BC是多少？'),['AB是10加2，等於12。','‾AB＝12',r=>{gHi(r,'AD','hl2');gHi(r,'DB')},1200],['AB比AE，12比8，等於3比2；AC比AD，15比10，也等於3比2。','AB：AE＝12：8＝3：2　AC：AD＝15：10＝3：2',r=>{gHi(r,['AB','AE'],'hl2');gHi(r,['AC','AD'],'hl3')},2100],['夾角∠A共用，三角形ABC相似於三角形AED，SAS相似。','∠A 共用 → △ABC～△AED（SAS）',r=>{gAng(r,'BAC',{R:34});gFly(r,'AED','ABC',{ms:4500})},1700],['BC比ED等於3比2，BC等於6。','BC：ED＝3：2 → BC＝6',r=>{gHi(r,['DE','BC']);gSet(r,'lx','6')},1400]]);
+LS('e7a','題型8：會考摺紙題','等腰梯形，‾DE//‾AB，沿 ‾DE 摺，C 落在 ‾AB 上，‾CE＝3，‾DE＝6，BC′：AC′＝？',()=>geoSVG({P:{A:[1.5,-5.81],D:[4.5,-5.81],B:[0,0],E:[3,0],C:[6,0],'C′':[.375,-1.45]},seg:['AB','BC','CD','DA','DE',['E','C′',{hide:1,col:'#c92a2a'}],['D','C′',{hide:1,col:'#c92a2a'}]],hideP:['C′'],lab:{'C′':'w',B:'s',E:'s',C:'s'},len:[['E','C','3',{side:-1}],['D','E','6',{side:1}],['B','C′','1.5',{side:1,hide:1,k:'lb'}],['C′','A','4.5',{side:1,hide:1,k:'la'}]]}),[
+ ...TQ93('BC′比AC′是多少？'),['ABED是平行四邊形，AB等於DE等於6，等腰梯形DC也等於6。','‾AB＝‾DE＝‾DC＝6',r=>{gFlash(r,'ABED',{col:'#a5d8ff'});gSeg(r,'AB','DE',1);gSeg(r,'AB','DC',1)},1900],['三角形DEC兩邊都是6，是等腰三角形，∠DEC等於∠DCE，也等於∠B。','∠DEC＝∠DCE＝∠B',r=>{gAng(r,'DEC',{R:20});gAng(r,'DCE',{R:20});gAng(r,'ABE',{R:20})},2000],['摺過去以後，三角形BEC′的角和三角形DEC一樣，相似。','△BEC′～△DEC（角都一樣）',r=>{gFly(r,'DEC',['D','E','C′'],{lin:1,ms:4500,keep:1});gOn(r,['sC′E','sC′D','PC′']);gFly(r,'DEC',['E','B','C′'],{ms:4200,col:'#ffa8a8'})},1800],['BC′比EC等於EC′比DC，3比6，BC′等於1.5。','BC′：EC＝EC′：DC＝3：6 → BC′＝1.5',r=>{gHi(r,[['B','C′'],['E','C']]);gHi(r,[['E','C′'],['D','C']],'hl2');gOn(r,['lb'])},1800],['AC′是6減1.5，等於4.5，比是1比3。','AC′＝4.5 → BC′：AC′＝1：3',r=>{gHi(r,[['C′','A']]);gOn(r,['la'])},1600]]);
 
 /* ===== 9-3 為什麼錯、考前5分鐘 ===== */
-LS('w1a','最常錯：縮放時角度也乘倍數','∠A＝45°，縮放 2 倍以後，∠A′＝90° 嗎？',()=>cd83(['✘ ∠A′＝90°','縮放只改變長度','✔ ∠A′＝45°'],{big:1}),[['角度乘了2倍，是錯的。','',ON(0),1200],['縮放只改變長度，不改變角度。','',ON(1),1300],['∠A′還是45°。','',ON(2),1100]]);
-LS('w2a','最常錯：只看角，或只看邊','長方形和正方形角都相等，菱形和正方形邊成比例，就相似嗎？',()=>cd83(['多邊形：邊成比例＋角相等，兩個都要','長方形 vs 正方形：邊不成比例 ✘','菱形 vs 正方形：角不相等 ✘','只有三角形：AA、SAS、SSS 就可以'],{big:1}),[['多邊形相似，邊成比例和角相等，兩個都要。','',ON(0),1600],['長方形和正方形，邊不成比例。','',ON(1),1300],['菱形和正方形，角不相等。','',ON(2),1300],['三角形比較特別，用AA、SAS、SSS就能判斷。','',ON(3),1600]]);
-LS('w3a','最常錯：對應邊找錯','△ABC～△AED，小明寫 AB：AE＝AC：AE，對嗎？',()=>cd83(['照順序對應：A→A，B→E，C→D','AB 對 AE，AC 對 AD，BC 對 ED','✔ AB：AE＝AC：AD＝BC：ED'],{big:1}),[['相似要照寫的順序對應：A對A，B對E，C對D。','',ON(0),1700],['所以AB對AE，AC對AD，BC對ED。','',ON(1),1600],['正確的比例是AB比AE，等於AC比AD，等於BC比ED。','',ON(2),1800]]);
+LS('w1a','最常錯：縮放時角度也乘倍數','∠A＝45°，縮放 2 倍以後，∠A′＝90° 嗎？',()=>geoSVG({P:{O:[0,50],A:[20,25],B:[20,47],C:[36,41],'A′':[40,0],'B′':[40,44],'C′':[72,32]},seg:['AB','BC','CA',['A′','B′',{hide:1}],['B′','C′',{hide:1}],['C′','A′',{hide:1}]],hideP:['A′','B′','C′'],lab:{A:'n',B:'s','A′':'n','B′':'s'}}),[['角度乘了2倍，是錯的。','✘ ∠A′＝90°',r=>{gAng(r,'BAC',{t:'45°',R:20})},1200],['縮放只改變長度，不改變角度。','縮放只改變長度',r=>{gFly(r,'ABC','A′B′C′',{ms:4500});gOn(r,['sA′B′','sB′C′','sA′C′','PA′','PB′','PC′'])},1300],['∠A′還是45°。','✔ ∠A′＝45°',r=>{gAngGo(r,'BAC','B′A′C′',{t:'45°',R:20,ms:3200})},1100]]);
+LS('w2a','最常錯：只看角，或只看邊','長方形和正方形角都相等，菱形和正方形邊成比例，就相似嗎？',()=>LSTEP.b2a.fig(),[['多邊形相似，邊成比例和角相等，兩個都要。','多邊形：邊成比例＋角相等，兩個都要',r=>{gFlash(r,'ABCD');gFlash(r,'EFGH');gFlash(r,'PQRS');gFlash(r,'KLMN')},1600],['長方形和正方形，邊不成比例。','長方形 vs 正方形：邊不成比例 ✘',r=>{gHi(r,'BC');gHi(r,'AB','hl2');gFly(r,'EFGH','ABCD',{lin:1,ms:3600})},1300],['菱形和正方形，角不相等。','菱形 vs 正方形：角不相等 ✘',r=>{gAng(r,'QPS',{R:16});gAng(r,'LKN',{R:16,col:GAC[1]});gFly(r,'KLMN','PQRS',{lin:1,ms:3600})},1300],['三角形比較特別，用AA、SAS、SSS就能判斷。','只有三角形：AA、SAS、SSS 就可以',r=>{gOff(r)},1600]]);
+LS('w3a','最常錯：對應邊找錯','△ABC～△AED，小明寫 AB：AE＝AC：AE，對嗎？',()=>FSH(),[['相似要照寫的順序對應：A對A，B對E，C對D。','照順序對應：A→A，B→E，C→D',r=>{gPop(r,'PA');gPop(r,['PB','PE']);gPop(r,['PC','PD'])},1700],['所以AB對AE，AC對AD，BC對ED。','AB 對 AE，AC 對 AD，BC 對 ED',r=>{gHi(r,['AB','AE'],'hl2');gHi(r,['AC','AD'],'hl3');gHi(r,['BC','ED'])},1600],['正確的比例是AB比AE，等於AC比AD，等於BC比ED。','✔ AB：AE＝AC：AD＝BC：ED',r=>{gFly(r,'AED','ABC',{ms:4800})},1800]]);
 LS('w4a','最常錯：SAS 用錯角','兩邊成比例，加上一個不是夾角的角相等，就說 SAS 相似？',()=>cd83(['SAS 的角要夾在兩邊中間','不是夾角 → 不一定相似','先看角在不是在那兩邊中間'],{big:1}),[['SAS的角，一定要是兩邊的夾角。','',ON(0),1400],['不是夾角，不一定相似。','',ON(1),1200],['用之前先看清楚，那個角是不是在兩邊中間。','',ON(2),1500]]);
 LS('v1a','考前：縮放','',()=>cd83(['縮放 r 倍：邊 ×r','邊和原來平行','角度不變'],{big:1}),[['縮放r倍，邊乘以r。','',ON(0),1200],['縮放後的邊和原來的邊平行。','',ON(1),1300],['角度不變。','',ON(2),1000]]);
 LS('v2a','考前：相似多邊形','',()=>cd83(['邊成比例＋角相等','周長比＝邊長比','正 n 邊形都相似'],{big:1}),[['多邊形相似：邊成比例，而且角相等。','',ON(0),1400],['周長比等於邊長比。','',ON(1),1200],['任何兩個正n邊形都相似。','',ON(2),1300]]);
@@ -4295,7 +4366,7 @@ function show(i,quiet){st.i=(i+BANK.length)%BANK.length;save();done=false;const 
   $o('.bk-q').innerHTML=H(q.q)+(q.f&&window.bankFig?'<div class="bk-fig">'+bankFig(q.f)+'</div>':'');
   $o('.bk-opts').innerHTML=q.o.map((t,k)=>`<button class="bk-op" data-o="${k}"><i>${LT[k]}</i><span>${H(t)}</span></button>`).join('');
   $o('.bk-ex').classList.remove('on');$o('.bk-ex').innerHTML=`<b>答案是 ${q.a}</b><br>${H(q.e)}`;
-  $o('.bk-body').scrollTop=0;score();
+  $o('.bk-body').scrollTop=0;score();if(q.f)try{gDraw($o('.bk-fig'))}catch(e){}
   if(!quiet)SAY(['第'+(st.i+1)+'題。',q.q,figSay(q),optSay(q)].filter(Boolean))}
 function reveal(k){if(done)return;done=true;const q=BANK[st.i],ans=LT.indexOf(q.a);
   ov.querySelectorAll('.bk-op').forEach((b,j)=>{if(j===ans)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
@@ -4303,6 +4374,7 @@ function reveal(k){if(done)return;done=true;const q=BANK[st.i],ans=LT.indexOf(q.
   const say=[];
   if(k!=null){const ok=k===ans;st.res[st.i]=ok?'ok':'bad';save();score();try{ok?SFX.ok():SFX.bad()}catch(e){}say.push(ok?'答對了！':'再想想看。')}
   say.push('答案是'+q.a+'。',q.e);
+  if(q.f)try{gAuto($o('.bk-fig'),q.e)}catch(e){}
   SAY(say);setTimeout(()=>{try{$o('.bk-ex').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},200)}
 function grid(){const g=$o('.bk-grid');if(g.classList.toggle('on')){g.querySelector('div').innerHTML=BANK.map((q,i)=>`<button data-j="${i}" class="${st.res[i]||''}${i===st.i?' cur':''}">${i+1}</button>`).join('')}}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -4944,5 +5016,124 @@ new MutationObserver(hook).observe(document.documentElement,{childList:true,subt
 addEventListener('resize',function(){document.querySelectorAll('.les-say').forEach(sched)});hook();
 })();</script>
 <!-- FITSAY END -->
+<!-- ANIMKIT START：算式會動、圖一步一步出現（名師教室共用） -->
+<style>
+.akt.tb{display:inline-block;white-space:pre}
+.akg{position:fixed;z-index:9990;pointer-events:none;white-space:pre;font-weight:900;line-height:1;margin:0}
+.les-chap{display:flex!important;flex-direction:row!important;gap:calc(var(--u,10px)*.4);align-items:stretch}.les-chap select{flex:1 1 0!important;min-width:0;width:auto!important}
+.sfxT{flex:none;min-height:0!important;padding:.15em .55em!important;font-size:calc(var(--u,10px)*.78)!important;line-height:1.25!important;white-space:nowrap;text-align:center;background:#fff}
+.sfxT i{font-style:normal;color:#adb5bd}.sfxT i.on{color:#2b8a3e;font-weight:900}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__AK||!document.body.animate)return;window.__AK=1;
+const A=new Set(),paused=()=>document.body.classList.contains('sp-paused')||(typeof CLK!=='undefined'&&CLK.paused);
+const go=(e,k,o)=>{const a=e.animate(k,Object.assign({fill:'backwards',easing:'ease-in-out'},o));A.add(a);const end=()=>A.delete(a);a.onfinish=end;a.oncancel=end;return a};
+/* 按暫停，動畫也停住 */
+let was=false;setInterval(()=>{const p=paused();if(p===was)return;was=p;A.forEach(a=>{try{p?a.pause():a.play()}catch(e){}})},120);
+const snd=(f,ms)=>{try{if(S.sfx)setTimeout(()=>{if(!paused())tone(f,0,.07,'triangle',.07)},ms)}catch(e){}};
+
+/* ---------- 算式：把每個數字、字母、符號分開，一個一個搬到新的位置 ---------- */
+const RE=/\d+(?:\.\d+)?|[A-Za-z]′?|[＋－−+\-×÷＝=≠≈：:·＜＞<>≤≥()（）\[\]√²³⁴±^→]|[\u3000-\u303f\uff0c\uff1b、，。\s]+|[\u4e00-\u9fff]+|./gu;
+const isB=t=>/^(\d|[A-Za-z]|[＋－−+\-×÷＝=≠≈：:·＜＞<>≤≥()（）√²³⁴±])/.test(t);
+function wrap(el){const T=[],w=document.createTreeWalker(el,4);let n;while(n=w.nextNode())if(n.nodeValue.trim()&&!n.parentNode.closest('svg,.akt,select,button'))T.push(n);
+  T.forEach(n=>{const f=document.createDocumentFragment();(n.nodeValue.match(RE)||[]).forEach(t=>{const s=document.createElement('span');s.className='akt'+(isB(t)?' tb':'');s.textContent=t;f.appendChild(s)});n.replaceWith(f)});
+  return [...el.querySelectorAll('.akt')]}
+const norm=t=>t.replace(/[−-]/,'－').replace('+','＋').replace('=','＝').trim();
+function snap(el){const b=el.getBoundingClientRect();return [...el.querySelectorAll('.akt')].filter(s=>s.textContent.trim()).map(s=>{const r=s.getBoundingClientRect(),c=getComputedStyle(s);return {t:norm(s.textContent),x:r.left,y:r.top,w:r.width,h:r.height,fs:c.fontSize,col:c.color,used:0}}).filter(o=>o.w&&o.h)}
+function ghost(o,to,dl,ms,fade){const g=document.createElement('div');g.className='akg';g.textContent=o.t;g.style.cssText=`left:${o.x}px;top:${o.y}px;font-size:${o.fs};color:#e8590c`;document.body.appendChild(g);
+  const a=go(g,to?[{transform:'none',opacity:1},{transform:`translate(${to.x+to.w/2-o.x-o.w/2}px,${to.y+to.h/2-o.y-o.h/2-18}px) scale(1.15)`,opacity:1,offset:.75},{transform:`translate(${to.x+to.w/2-o.x-o.w/2}px,${to.y+to.h/2-o.y-o.h/2}px) scale(.6)`,opacity:0}]:[{opacity:.7},{opacity:0,transform:'translateY(-14px)'}],{duration:ms,delay:dl,fill:'both'});
+  const rm=()=>{A.delete(a);g.remove()};a.onfinish=rm;a.oncancel=rm}
+const hold=ms=>{try{window.ANIM_END=Math.max(window.ANIM_END||0,performance.now()+ms)}catch(e){}};
+/* 舊的一行 → 新的一行 */
+function morph(old,el){const N=[...el.querySelectorAll('.akt')].filter(s=>s.textContent.trim());if(!N.length)return;const P=N.map(s=>{const r=s.getBoundingClientRect();return {s,t:norm(s.textContent),x:r.left,y:r.top,w:r.width,h:r.height,o:null}}).filter(p=>p.w);
+  const num=t=>/^\d/.test(t),big=t=>isB(t);
+  /* 先照順序找一樣的，再找位置最近的；用過的也可以再分出去（分配律：外面的數分給每一項） */
+  let j=0;P.forEach(p=>{if(!big(p.t))return;for(let k=j;k<old.length;k++)if(!old[k].used&&old[k].t===p.t){p.o=old[k];old[k].used=1;j=k+1;break}});
+  P.forEach(p=>{if(p.o||!big(p.t))return;const c=old.filter(o=>o.t===p.t);const f=c.find(o=>!o.used);if(f){p.o=f;f.used=1}else if(c.length&&/^[\dA-Za-z]/.test(p.t)){p.o=c[0];p.dup=1}});
+  const left=old.filter(o=>!o.used),eqX=old.filter(o=>o.t==='＝').map(o=>o.x)[0],eqN=P.filter(p=>p.t==='＝').map(p=>p.x)[0];
+  let dl=0;const ms=1700,step=Math.min(190,2600/Math.max(1,P.length));hold(ms+step*P.length*.75+300);
+  P.forEach((p,i)=>{dl=i*step;const hd=p.dup?0:1;
+    if(p.o){const dx=p.o.x+p.o.w/2-p.x-p.w/2,dy=p.o.y+p.o.h/2-p.y-p.h/2;if(!p.s.classList.contains('tb'))return;if(Math.hypot(dx,dy)<3)return;
+      const cross=eqX!=null&&eqN!=null&&(p.o.x<eqX)!==(p.x<eqN)&&p.t!=='＝',up=cross?-34:-Math.min(22,Math.abs(dx)*.12);
+      go(p.s,[{transform:`translate(${dx}px,${dy}px)`,opacity:hd,color:p.dup||cross?'#e8590c':undefined},{transform:`translate(${dx}px,${dy}px)`,opacity:1,offset:.08},{transform:`translate(${dx*.5}px,${dy*.5+up}px) scale(${cross?1.35:1.12})`,color:p.dup||cross?'#e8590c':'#1c7ed6',offset:.5},{transform:'none'}],{duration:cross?ms+500:ms,delay:dl*.75});return}
+    /* 新的數：看是不是由兩個舊的數算出來的，讓那兩個數飛過來合在一起 */
+    let src=null;if(num(p.t)){const v=+p.t,c=(left.length>1?left:old).filter(o=>num(o.t)).slice(0,14),e=1e-6;out:for(let a=0;a<c.length;a++)for(let b=0;b<c.length;b++){if(a===b)continue;const x=+c[a].t,y=+c[b].t;if((a<b&&(Math.abs(x+y-v)<e||(x!==1&&y!==1&&Math.abs(x*y-v)<e)))||Math.abs(x-y-v)<e||(y>1&&Math.abs(x/y-v)<e)){src=[c[a],c[b]];break out}}}
+    if(src){src.forEach((o,q)=>{o.gone=1;ghost(o,p,q*180,1500)});go(p.s,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.7)',color:'#e03131',offset:.6},{opacity:1,transform:'none'}],{duration:800,delay:1250});snd(880,1300)}
+    else if(p.s.classList.contains('tb'))go(p.s,[{opacity:0,transform:'translateY(8px) scale(.4)'},{opacity:1,transform:'scale(1.35)',color:'#1c7ed6',offset:.65},{opacity:1,transform:'none'}],{duration:620,delay:dl+(old.length?350:0)});
+    else go(p.s,[{opacity:0},{opacity:1}],{duration:500,delay:dl})});
+  /* 舊的一行多出來的：一樣的數合到新的那一個（提公因數）；其他的淡掉 */
+  left.forEach(o=>{if(o.gone||!big(o.t))return;const p=/^[\dA-Za-z]/.test(o.t)&&P.find(q=>q.t===o.t);ghost(o,p||null,0,p?1300:500)});snd(620,60)}
+const cur=box=>box.querySelector(':scope>.eql.cur')||box;
+const last=new WeakMap();
+function doEq(box){const el=cur(box),txt=el.textContent;let m=last.get(box);if(!txt.trim()){last.delete(box);return}if(m&&m.txt===txt)return;
+  /* 位置以算式框為準，重新算 */
+  const b=box.getBoundingClientRect();let old=m?m.o.map(o=>Object.assign({},o,{x:o.x-m.bx+b.left,y:o.y-m.by+b.top,used:0,gone:0})):[];
+  wrap(el);MO.takeRecords();const s=snap(el);morph(old,el);
+  last.set(box,{txt,o:s,bx:b.left,by:b.top})}
+
+/* ---------- 卡片、步驟：一行一行出現時，從上一行搬下來 ---------- */
+function doRow(e){if(e._ak)return;e._ak=1;if(!e.textContent.trim()||e.closest('svg'))return;const sib=[...e.parentNode.children],i=sib.indexOf(e);let pv=null;for(let k=i-1;k>=0;k--)if(sib[k].classList.contains('on')){pv=sib[k];break}
+  if(pv&&!pv.querySelector('.akt')){wrap(pv)}wrap(e);MO.takeRecords();morph(pv?snap(pv).map(o=>(o.used=0,o)):[],e)}
+
+/* ---------- 圖：第一次出現時，線慢慢畫出來，圖形一個一個跳出來 ---------- */
+/* 只在跳動的時候以圖形中心為準，跳完就還原，不影響原本的旋轉 */
+function box(e,ms){const b=e.style.transformBox,o=e.style.transformOrigin;if(b==='fill-box'&&e._bx)return;e._bx=1;e.style.transformBox='fill-box';e.style.transformOrigin='center';setTimeout(()=>{e.style.transformBox=b;e.style.transformOrigin=o;e._bx=0},ms||3200)}
+const SH='line,polyline,polygon,path,rect,circle,ellipse,text,image,use';
+function svgIn(sv){const L=[...sv.querySelectorAll(SH)].filter(e=>!e.closest('defs,clipPath,mask,pattern,marker'));if(!L.length||L.length>420)return;const T=Math.min(2000,350+L.length*70),st=T/L.length;L.forEach((e,i)=>shIn(e,i*st))}
+function shIn(e,dl){const c=getComputedStyle(e);if(c.opacity==='0'||c.visibility==='hidden')return;const tf=e.hasAttribute('transform')||c.transform!=='none',ln=/line|path/.test(e.tagName)&&(c.fill==='none'||e.tagName==='line')&&c.stroke!=='none'&&c.strokeDasharray==='none';
+  if(ln){let n=0;try{n=e.getTotalLength()}catch(x){}if(n>2){go(e,[{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],{duration:650,delay:dl});return}}
+  if(tf||e.tagName==='text'){go(e,[{opacity:0},{opacity:c.opacity}],{duration:380,delay:dl});return}
+  box(e);go(e,[{opacity:0,transform:'scale(.35)'},{opacity:c.opacity,transform:'scale(1.12)',offset:.7},{opacity:c.opacity,transform:'none'}],{duration:480,delay:dl})}
+function units(h){let L=[...h.children];for(let k=0;k<5&&L.length<4;k++){const n=L.flatMap(e=>e.children.length&&!/^(svg|TABLE|IMG)$/i.test(e.tagName)?[...e.children]:[e]);if(n.length===L.length&&n.every((e,i)=>e===L[i]))break;L=n}return L.slice(0,60)}
+function htmlIn(h){if(h.matches('.chapcard')){go(h,[{opacity:0},{opacity:1}],{duration:500});return}const L=units(h),st=Math.min(160,1500/Math.max(1,L.length));L.forEach((e,i)=>{if(/^svg$/i.test(e.tagName)){svgIn(e);return}const c=getComputedStyle(e);if(+c.opacity<.5||c.position==='absolute')return;go(e,[{opacity:0,transform:'translateY(10px) scale(.7)'},{opacity:1,transform:'scale(1.06)',offset:.7},{opacity:1,transform:'none'}],{duration:480,delay:i*st})})}
+const OWN='svg.gm92,.zm93,svg.ar9,.brpop,svg.br73';
+/* 後來才加進圖裡的東西；一直重畫的動畫不處理 */
+const hot=new WeakMap();
+function late(par,L){const n=performance.now(),h=hot.get(par)||0;hot.set(par,n);if(n-h<260||L.length>40)return;L.forEach((e,i)=>{if(e.closest('.gm92,.zm93,.ga,.brpop,.br73'))return;if(e.ownerSVGElement){(e.matches(SH)?[e]:[...e.querySelectorAll(SH)].slice(0,40)).forEach((x,q)=>{const c=getComputedStyle(x);if(x.tagName!=='text'&&c.opacity!=='0'&&!x.hasAttribute('transform')&&!(x.parentNode.hasAttribute&&x.parentNode.hasAttribute('transform')))go(x,[{opacity:.3},{opacity:c.opacity}],{duration:450,delay:(i+q)*60})})}
+  else if(getComputedStyle(e).position!=='absolute'&&!/^(BR|I|B)$/.test(e.tagName))go(e,[{opacity:.2,transform:'scale(.6)'},{opacity:1,transform:'scale(1.1)',offset:.7},{opacity:1,transform:'none'}],{duration:480,delay:Math.min(i*90,1500)})})}
+
+/* ---------- 說到哪裡，就指到哪裡：這一句圖沒有變化時，把句子裡提到的數字和名稱一個一個放大 ---------- */
+let stT=0,pT=0;
+function point(say){clearTimeout(pT);const t0=performance.now();pT=setTimeout(()=>{if(!say.isConnected||stT>t0-120)return;const les=say.closest('.les,.lesbox'),st=les&&les.querySelector('.les-stage');if(!st||st.querySelector('.chapcard'))return;
+  const txt=norm(say.textContent).replace(/\s/g,'');if(txt.length<3)return;const C=[...st.querySelectorAll('svg text,.akt,td,th,b,.num')].filter(e=>!e.closest('.lprob')&&!e.children.length);const seen={},H=[];
+  C.forEach(e=>{const t=norm(e.textContent).replace(/\s/g,'');if(!t||t.length>7||/^[\u3000-\u303f，、。＝：()（）·]$/.test(t)||seen[t]>1)return;const m=/^[\d.]+$/.test(t)?txt.search(new RegExp('(^|[^\\d.])'+t.replace('.','\\.')+'(?![\\d.])')):txt.indexOf(t);if(m<0||getComputedStyle(e).opacity<.4)return;seen[t]=(seen[t]||0)+1;H.push([m,e])});
+  H.sort((a,b)=>a[0]-b[0]);const est=Math.max(1500,txt.length*170);
+  H.slice(0,8).forEach(([m,e])=>{const svg=!!e.ownerSVGElement,dl=est*m/txt.length;if(svg){if(e.hasAttribute('transform')){go(e,[{opacity:1},{opacity:.25},{opacity:1}],{duration:700,delay:dl,fill:'none'});return}box(e,dl+1200)}else if(getComputedStyle(e).display==='inline')return;
+    go(e,[{transform:'none'},{transform:'scale(1.75)',color:'#e03131',offset:.45},{transform:'none'}],{duration:950,delay:dl,fill:'none'})});
+  if(!H.length){const f=[...st.children].find(e=>!e.matches('.lprob'));if(f&&!f.style.transform)go(f,[{filter:'none'},{filter:'brightness(1.08) drop-shadow(0 0 7px #ffb300)'},{filter:'none'}],{duration:1500,fill:'none'})}},380)}
+
+const MO=new MutationObserver(R=>{try{
+  const eq=new Set(),rows=new Set(),fresh=new Set(),add=new Map(),says=new Set();
+  R.forEach(r=>{const t=r.target.nodeType===1?r.target:r.target.parentNode;if(!t||!t.closest)return;if(!t.closest('.les,.lesbox'))return;
+    const sy=t.closest('.les-say');if(sy){if(r.type==='childList'||r.type==='characterData')says.add(sy);return}
+    if(t.closest('.les-stage'))stT=performance.now();
+    const b=t.closest('.les-eq');if(b){eq.add(b);return}
+    if(r.type==='attributes'){if(t.classList.contains('on')&&!(r.oldValue||'').split(/\s+/).includes('on')&&t.closest('.les-stage')&&!/^(BUTTON)$/.test(t.tagName))rows.add(t);return}
+    const st=t.closest('.les-stage');if(!st)return;const N=[...r.addedNodes].filter(n=>n.nodeType===1&&n.isConnected);if(!N.length)return;
+    if(t===st)N.forEach(n=>{if(!n.matches('.lprob,.brpop'))fresh.add(n)});
+    else if(!r.removedNodes.length||N.length<=3){const a=add.get(t)||[];add.set(t,a.concat(N))}});
+  const skip=fresh.size&&(rows.size>1||[...eq].some(b=>b.querySelectorAll('.eql').length>1)||[...add.values()].reduce((a,L)=>a+L.length,0)>12);
+  if(skip){rows.forEach(e=>{e._ak=1;if(e.isConnected&&!e.ownerSVGElement&&!e.closest('svg'))wrap(e)});eq.forEach(b=>{if(b.isConnected){const el=cur(b),q=b.getBoundingClientRect();wrap(el);last.set(b,{txt:el.textContent,o:snap(el),bx:q.left,by:q.top})}});says.forEach(e=>{e._t=e.textContent});MO.takeRecords();return}
+  fresh.forEach(n=>{if(!n.isConnected||n.matches(OWN)||n.querySelector(OWN))return;if(/^svg$/i.test(n.tagName))svgIn(n);else htmlIn(n)});
+  add.forEach((L,t)=>{if([...fresh].some(f=>f===t||f.contains(t)))return;late(t,L.filter(e=>e.isConnected))});
+  rows.forEach(e=>{if(e.isConnected&&!(e.ownerSVGElement))doRow(e)});
+  eq.forEach(b=>{if(b.isConnected)doEq(b)});
+  says.forEach(e=>{if(e._t!==e.textContent){e._t=e.textContent;point(e)}});
+}catch(e){window.__AKerr=(window.__AKerr||[]).concat(String(e.stack||e))}});
+MO.observe(document.getElementById('app')||document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+
+/* ---------- 音效開關：放在段落選單旁邊 ---------- */
+function tog(){if(typeof S==='undefined'||!('sfx' in S))return;document.querySelectorAll('.les-chap').forEach(c=>{if(c.querySelector('.sfxT')||document.querySelector('.lfxbtn'))return;const b=document.createElement('button');b.className='btn sfxT';b.setAttribute('aria-label','音效開或關');b.onclick=()=>{S.sfx=!S.sfx;sync();try{SFX.tap()}catch(e){}};c.appendChild(b);sync()})}
+function sync(){document.querySelectorAll('.sfxT').forEach(b=>b.innerHTML=`🔔 音效<br><i class="${S.sfx?'on':''}">開</i>／<i class="${S.sfx?'':'on'}">關</i>`)}
+if(typeof lessonStart==='function'){const L0=lessonStart;window.lessonStart=function(){const r=L0.apply(this,arguments);try{tog()}catch(e){}return r}}
+})();
+</script>
+<script>
+/* 動畫段落接到各節選單（每節的第2段）：請保留 */
+(function(){[['a5',0],['z1',3],['z2',4]].forEach(([k,i])=>{const id=['a','b','c'].map(x=>k+x).filter(x=>LSTEP[x]);if(!id.length)return;LES_SET[k]=id;LES_NAME[k]=k==='a5'?'動畫：三角形慢慢放大':STEPNAME[id[0]];const K=SEC73[i].keys,n=K.indexOf(k);if(n>=0)K.splice(n,1);K.splice(1,0,k)})})();
+</script>
+<!-- ANIMKIT END -->
 </body>
 </html>
