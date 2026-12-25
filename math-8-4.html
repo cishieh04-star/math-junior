@@ -3563,27 +3563,79 @@ function brInner(t,fs){const m=String(t).match(/^([^\[]*)\[([^\/\]]+)\/([^\]]+)\
   const w0=twd0(m[1],fs),wf=Math.max(twd0(m[2],fs*.7),twd0(m[3],fs*.7))+6,W=w0+wf,x0=-W/2;
   return (m[1]?`<text x="${f1(x0+w0/2)}" y="0" text-anchor="middle" font-size="${fs}" font-weight="900">${esc(m[1])}</text>`:'')+`<text x="${f1(x0+w0+wf/2)}" y="${f1(-fs*.42)}" text-anchor="middle" font-size="${fs*.7}" font-weight="900">${esc(m[2])}</text><line x1="${f1(x0+w0+2)}" x2="${f1(x0+W-2)}" y1="${f1(-fs*.3)}" y2="${f1(-fs*.3)}" stroke="currentColor" stroke-width="2.5"/><text x="${f1(x0+w0+wf/2)}" y="${f1(fs*.32)}" text-anchor="middle" font-size="${fs*.7}" font-weight="900">${esc(m[3])}</text>`}
 function brLay(B){const fs=B.fs,gap=10,all=[...B.L,{t:'＝',eq:1},...B.R];const w=all.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let x=210-w/2;all.forEach(x0=>{const ww=twd(x0.t,fs);x0.nx=x+ww/2;x+=ww+gap})}
+const BY=150,BH=230;
 function brFig(L,R,o){o=o||{};const id=++BRID,fs=o.fs||34;const B={L:L.map(t=>({t})),R:R.map(t=>({t})),fs,n:0};BR[id]=B;brLay(B);
   let s='<path class="brg" d="" fill="none" stroke="#adb5bd" stroke-width="3" stroke-dasharray="6 5"/>';[...B.L,{t:'＝',eq:1,nx:0},...B.R].forEach(x=>{});
   const eqX=B.L.length?null:null;
-  [...B.L,...B.R].forEach(x=>{x.id=B.n++;s+=`<g class="brt" data-i="${x.id}" transform="translate(${f1(x.nx)},110)" fill="${K9.ink}" style="color:${K9.ink}">${brInner(x.t,fs)}</g>`;x.x=x.nx});
+  [...B.L,...B.R].forEach(x=>{x.id=B.n++;s+=`<g class="brt" data-i="${x.id}" transform="translate(${f1(x.nx)},${BY})" fill="${K9.ink}" style="color:${K9.ink}">${brInner(x.t,fs)}</g>`;x.x=x.nx});
   const all=[...B.L,{t:'＝'},...B.R];brLay(B);const e=[...B.L,{t:'＝',eq:1},...B.R];let ex=0;{const fs2=fs,gap=10;const w=e.reduce((a,x)=>a+twd(x.t,fs2)+gap,0)-gap;let xx=210-w/2;e.forEach(x=>{const ww=twd(x.t,fs2);if(x.eq)ex=xx+ww/2;xx+=ww+gap})}
-  s+=`<text class="breq" opacity="${B.R.length?1:0}" x="${f1(ex)}" y="110" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${K9.b}">＝</text>`;
-  if(o.title)s+=tx(210,40,o.title,{fs:20,col:K9.v});
-  return `<svg class="ag br73" viewBox="0 0 420 170" data-id="${id}">${s}<g class="brn"></g></svg>`}
+  s+=`<text class="breq" opacity="${B.R.length?1:0}" x="${f1(ex)}" y="${BY}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${K9.b}">＝</text>`;
+  if(o.title)s+=tx(210,24,o.title,{fs:20,col:K9.v});
+  return `<svg class="ag br73" viewBox="0 0 420 ${BH}" data-id="${id}">${s}<g class="brn"></g></svg>`}
 const brSv=r=>r&&r.querySelector('svg.br73');
 function brRe(sv,B,ms,mv){brLay(B);const fs=B.fs,gap=10,e=[...B.L,{t:'＝',eq:1},...B.R];const w=e.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let xx=210-w/2,ex=0;e.forEach(x=>{const ww=twd(x.t,fs);if(x.eq)ex=xx+ww/2;xx+=ww+gap});
   const eqE=sv.querySelector('.breq'),ex0=+eqE.getAttribute('x');eqE.setAttribute('opacity',B.R.length?1:0);
-  anim(ms,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));[...B.L,...B.R].forEach(x=>{const el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(!el)return;el.setAttribute('transform',`translate(${f1(x.x+(x.nx-x.x)*k)},${f1(110-(x===mv?70*Math.sin(Math.PI*k):0))})`)})},()=>{[...B.L,...B.R].forEach(x=>x.x=x.nx)})}
+  anim(ms,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));[...B.L,...B.R].forEach(x=>{const el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(!el)return;el.setAttribute('transform',`translate(${f1(x.x+(x.nx-x.x)*k)},${f1(BY-(x===mv?70*Math.sin(Math.PI*k):0))})`)})},()=>{[...B.L,...B.R].forEach(x=>x.x=x.nx)})}
 /* 把第 i 項從 from 邊搬到另一邊，換成 nt（例如 ＋2 → −2） */
-function brMove(r,from,i,nt,ms){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],to=from==='L'?'R':'L';const x=B[from].splice(i,1)[0];B[to].push(x);ms=ms||2400;const t0=x.t;x.t=nt;
-  const el=sv.querySelector(`.brt[data-i="${x.id}"]`);el.setAttribute('fill',K9.r);el.style.color=K9.r;brRe(sv,B,ms,x);later(()=>{el.innerHTML=brInner(nt,B.fs);tap8()},ms/2);later(()=>brTrim(sv,B),ms+80);animHold(ms+900)}
+function brMove(r,from,i,nt,ms){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],to=from==='L'?'R':'L';const x=B[from].splice(i,1)[0];B[to].push(x);ms=ms||4400;const t0=x.t;x.t=nt;let z0=null;if(!B[from].length){z0={t:'0',id:B.n++};B[from].push(z0)}
+  brLay(B);const fs=B.fs,gap=10,e=[...B.L,{t:'＝',eq:1},...B.R];const w=e.reduce((a,y)=>a+twd(y.t,fs)+gap,0)-gap;let xx=210-w/2,ex=0;e.forEach(y=>{const ww=twd(y.t,fs);if(y.eq)ex=xx+ww/2;xx+=ww+gap});
+  {const e2=[...B.L,{t:'＝',eq:1},...B.R];let lo=1e9,hi=-1e9;e2.forEach(y=>{const ww=twd(y.t,fs)/2,cx=y.eq?ex:y.nx;lo=Math.min(lo,cx-ww);hi=Math.max(hi,cx+ww)});const ex00=+sv.querySelector('.breq').getAttribute('x');let sh=ex00-ex;sh=Math.max(6-lo,Math.min(414-hi,sh));if(Math.abs(sh)>.5){[...B.L,...B.R].forEach(y=>y.nx+=sh);ex+=sh}}
+  const eqE=sv.querySelector('.breq'),ex0=+eqE.getAttribute('x'),el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(z0){z0.x=z0.nx;sv.querySelector('.brn').insertAdjacentHTML('beforebegin',`<g class="brt" data-i="${z0.id}" transform="translate(${f1(z0.nx)},${BY})" fill="${K9.ink}" opacity="0">${brInner('0',B.fs)}</g>`)}
+  el.setAttribute('fill',K9.r);el.style.color=K9.r;el.innerHTML=`<g class="fl">${brInner(t0,fs)}</g>`;
+  /* 先畫出等號橋：從這一項的位置，跨過等號，到另一邊 */
+  const x1=x.x,x2=x.nx,H=85,yb=BY+2,bx=ex0;const g=sv.querySelector('.brn');
+  /* 等號橋：從這一項走到等號正上方（最高點），再走下去到另一邊 */
+  const bridge=`<g class="bridge" opacity="0"><path d="M${f1(x1)} ${yb} Q ${f1(x1)} ${f1(yb-H-12)} ${f1(bx)} ${f1(yb-H-12)} Q ${f1(x2)} ${f1(yb-H-12)} ${f1(x2)} ${yb}" fill="none" stroke="#f08c00" stroke-width="4" stroke-dasharray="9 6"/><path d="M${f1(x2-9)} ${yb-12} L${f1(x2)} ${yb} L${f1(x2+9)} ${yb-12}" fill="none" stroke="#f08c00" stroke-width="4"/>${tx(bx,BY+38,'⬆ 等號橋',{fs:17,col:'#e8590c'})}</g>`;
+  g.insertAdjacentHTML('beforeend',bridge);const bg=g.lastElementChild;anim(500,t=>bg.setAttribute('opacity',t.toFixed(2)));tap8();
+  const others=[...B.L,...B.R].filter(y=>y!==x);
+  const up=ms*.33,hold=1700,down=ms*.36;
+  /* 1. 只有這一項動：慢慢走上橋，停在等號正上方 */
+  later(()=>anim(up,t=>{const k=ease(t);el.setAttribute('transform',`translate(${f1(x1+(bx-x1)*k)},${f1(BY-(H)*Math.sin(Math.PI/2*k))})`)}),600);
+  /* 2. 在等號正上方：準備換號，符號翻過來 */
+  later(()=>{const fl=el.querySelector('.fl');const SG=/^[＋−×÷]/,s0=SG.test(t0)?t0[0]:'＋',s1=SG.test(nt)?nt[0]:'＋';
+    g.insertAdjacentHTML('beforeend',`<g class="flip">${tx(210,BY+68,`在等號上面：${s0} 翻過來變 ${s1}`,{fs:19,col:K9.r})}</g>`);
+    anim(420,t=>fl&&fl.setAttribute('transform',`scale(${(1-t).toFixed(2)},1)`),()=>{el.innerHTML=`<g class="fl" transform="scale(0,1)">${brInner(nt,fs)}</g>`;const f2=el.querySelector('.fl');tap8();anim(420,t=>f2.setAttribute('transform',`scale(${t.toFixed(2)},1)`))})},600+up+200);
+  /* 3. 走下橋到另一邊，其他的字一起排好 */
+  later(()=>anim(down,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));others.forEach(y=>{const q=sv.querySelector(`.brt[data-i="${y.id}"]`);if(q)q.setAttribute('transform',`translate(${f1(y.x+(y.nx-y.x)*k)},${BY})`)});
+      el.setAttribute('transform',`translate(${f1(bx+(x2-bx)*k)},${f1(BY-H*Math.cos(Math.PI/2*k))})`)},
+    ()=>{if(z0){const ze=sv.querySelector(`.brt[data-i="${z0.id}"]`);if(ze)anim(500,k=>ze.setAttribute('opacity',k.toFixed(2)))}[...B.L,...B.R].forEach(y=>y.x=y.nx);const f=g.querySelector('.flip');if(f)f.remove();brTrim(sv,B);later(()=>brRe(sv,B,700),650)}),600+up+hold);
+  animHold(600+up+hold+down+1500)}
 function brTrim(sv,B){let ch=0;['L','R'].forEach(sd=>{const f=B[sd][0];if(f&&/^＋/.test(f.t)){f.t=f.t.slice(1);const el=sv.querySelector(`.brt[data-i="${f.id}"]`);if(el)el.innerHTML=brInner(f.t,B.fs);ch=1}});if(ch)brRe(sv,B,500)}
 /* 某一項換成新的字（例如變號、合併） */
 function brSet(r,sd,i,nt,col){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],x=B[sd][i];const el=sv.querySelector(`.brt[data-i="${x.id}"]`);el.innerHTML=brInner(nt,B.fs);x.t=nt;el.setAttribute('fill',col||K9.r);el.style.color=col||K9.r;tap8();brRe(sv,B,700);animHold(900)}
 /* 整個換成新的一行 */
 function brNew(r,L,R,o){const sv=brSv(r);if(!sv)return;const h=brFig(L,R,o);anim(400,t=>sv.setAttribute('opacity',(1-t).toFixed(2)),()=>{sv.outerHTML=h;const n=brSv(r);n.setAttribute('opacity','0');anim(500,t=>n.setAttribute('opacity',t.toFixed(2)))});animHold(1100)}
-function brNote(r,t,col){const sv=brSv(r);if(!sv)return;const g=sv.querySelector('.brn');g.innerHTML=tx(210,158,t,{fs:18,col:col||K9.v});animHold(500)}
+/* 在某一邊加一項（從上面慢慢掉下來） */
+function brAdd(r,sd,t,col){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id];const x={t,id:B.n++};B[sd].push(x);brLay(B);x.x=x.nx;
+  sv.querySelector('.brn').insertAdjacentHTML('beforebegin',`<g class="brt" data-i="${x.id}" transform="translate(${f1(x.nx)},${BY-90})" fill="${col||K9.g||'#2b8a3e'}" style="color:${col||K9.g||'#2b8a3e'}" opacity="0">${brInner(t,B.fs)}</g>`);
+  const el=sv.querySelector(`.brt[data-i="${x.id}"]`);brRe(sv,B,700);x.x=x.nx;
+  anim(1200,k=>{el.setAttribute('opacity',Math.min(1,k*2).toFixed(2));el.setAttribute('transform',`translate(${f1(x.nx)},${f1(BY-90*(1-ease(k)))})`)},()=>tap8());animHold(1500)}
+/* 同一邊的兩項抵銷：變色→靠在一起→變成0→消失 */
+function brCancel(r,sd,i,j,lab){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id];const a=B[sd][i],c=B[sd][j];if(!a||!c)return;
+  const ea=sv.querySelector(`.brt[data-i="${a.id}"]`),ec=sv.querySelector(`.brt[data-i="${c.id}"]`),g=sv.querySelector('.brn');const O='#e8590c';
+  [ea,ec].forEach(e=>{e.setAttribute('fill',O);e.style.color=O});tap8();
+  const x0=a.x-24,x1=c.x+24;g.innerHTML=`<g class="cbx" opacity="0"><rect x="${f1(x0)}" y="${BY-40}" width="${f1(x1-x0)}" height="56" rx="12" fill="none" stroke="${O}" stroke-width="3" stroke-dasharray="7 5"/>${tx((x0+x1)/2,BY+42,lab||(a.t+' 和 '+c.t+' 抵銷'),{fs:19,col:O})}</g>`;
+  const cb=g.querySelector('.cbx');anim(500,k=>cb.setAttribute('opacity',k.toFixed(2)));
+  const m=(a.x+c.x)/2;
+  /* 慢慢靠在一起 */
+  later(()=>anim(1300,k=>{const e=ease(k);const d=Math.max(0,(c.x-a.x)/2-34);ea.setAttribute('transform',`translate(${f1(a.x+d*e)},${BY})`);ec.setAttribute('transform',`translate(${f1(c.x-d*e)},${BY})`)}),900);
+  /* 變成 0 */
+  later(()=>{tap8();ea.innerHTML=brInner('0',B.fs);ea.setAttribute('transform',`translate(${f1(m)},${BY})`);ec.setAttribute('opacity','0');g.insertAdjacentHTML('beforeend',tx(m,BY-52,'＝ 0',{fs:22,col:O}))},2400);
+  /* 0 消失，其他的字排好 */
+  later(()=>{anim(600,k=>ea.setAttribute('opacity',(1-k).toFixed(2)),()=>{ea.remove();ec.remove();B[sd]=B[sd].filter(y=>y!==a&&y!==c);g.innerHTML='';brRe(sv,B,700)})},3400);
+  animHold(4900)}
+/* 在原來的圖上面，蓋一張「等號橋」的動畫，做完自己收起來（給其他章節用）
+   mv：[[從哪邊,第幾項,變成什麼],...]；o.res：最後整理好的 [左邊,右邊] */
+function brPop(r,L,R,mv,o){if(!r)return;o=o||{};r.querySelectorAll('.brpop').forEach(e=>e.remove());
+  if(getComputedStyle(r).position==='static')r.style.position='relative';
+  const d=document.createElement('div');d.className='brpop';d.style.cssText='position:absolute!important;inset:0!important;margin:0!important;width:auto!important;height:auto!important;max-width:none!important;z-index:6;background:rgba(255,255,255,.97);display:flex;align-items:center;justify-content:center;border-radius:14px;opacity:0;transition:opacity .4s';
+  d.innerHTML=brFig(L,R,o);r.appendChild(d);const sv=d.querySelector('svg');sv.style.cssText='width:100%!important;height:auto!important;max-height:100%!important;max-width:100%!important';
+  requestAnimationFrame(()=>d.style.opacity='1');
+  const one=6200;let t=900;(mv||[]).forEach(m=>{later(()=>brMove(d,m[0],m[1],m[2]),t);t+=one});
+  if(o.res){later(()=>brNew(d,o.res[0],o.res[1],o),t);t+=1800}
+  const stay=o.stay||2200;animHold(t+stay);
+  setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),450)},t+stay);return t+stay}
+function brNote(r,t,col){const sv=brSv(r);if(!sv)return;const g=sv.querySelector('.brn');g.innerHTML=tx(210,BH-12,t,{fs:18,col:col||K9.v});animHold(500)}
 
 /* ---------- 倒著拆禮物（兩排方塊） ---------- */
 function chFig(rows){let i=0;return `<div class="ch73">${rows.map(rw=>`<div class="chr">${rw.lab?`<span class="chl">${tokH(rw.lab)}</span>`:''}${rw.items.map(it=>`<span class="${it[0]==='>'?'cha':'chb'}" data-i="${i++}">${it[0]==='>'?`<small>${tokH(it.slice(1))}</small>➜`:tokH(it)}</span>`).join('')}</div>`).join('')}</div>`}
@@ -3705,7 +3757,9 @@ LS('a1a','先用國小的方法猜一猜','一個數，乘以「它減 8」，�
  ['先試10：10減8是2，10乘2是20，太小了。','10×2＝20',ON(1),1600],
  ['再試12：12減8是4，12乘4是48，剛好！','12×4＝48 ✔',ON(2),1600],
  ['到了國中，空格換成x：x乘以括號x減8，等於48。','x(x−8)＝48',ON(3),1600],
- ['乘開、移項：x的平方減8x減48，等於0。','x²−8x−48＝0',ON(4),1700],
+ ['先乘開：x乘以x是x的平方，x乘以8是8x。所以x的平方減8x，等於48。','x²−8x ＝ 48',null,2000],
+ ['再移項，讓右邊變成0。右邊的48，其實是加48。加48走上等號橋，在等號上面，加號翻過來變成減號，走到左邊，就是減48。','＋48 過橋 → −48',r=>brPop(r,['x²','−8x'],['48'],[['R',0,'−48']],{title:'x²−8x ＝ 48',res:[['x²','−8x','−48'],['0']]}),2000],
+ ['右邊沒有東西了，就是0：x的平方減8x減48，等於0。','x²−8x−48＝0',ON(4),1700],
  ['這個方程式只有一種未知數x，而且x的次數最高是2，所以叫做一元二次方程式。','一元＝一種未知數　二次＝最高次數是 2',null,2200],
  ['猜一猜太慢了。這一章，我們要學三種方法，很快地找出答案。','',null,1500]]);
 LS('a2a','哪些是一元二次方程式','一元二次方程式要符合哪三件事？',()=>cd83(['① 有等號','② 只有一種未知數','③ 整理以後，最高次數是 2','x²＋4x＝−7 ✔','x²＋2x＝x²−5 → 2x＋5＝0 ✘','x²＋x−6 ✘（沒有等號）']),[
@@ -3742,7 +3796,9 @@ LS('b2a','提公因式，再找 0','解 3x²−5x＝0、[1/2]x²−3x＝0',()=>c
  ['所以x等於0，或x等於6。','x＝0 或 x＝6',ON(5),1400],
  ['小心：不能兩邊同時除以x。x可能是0，除以x會把x等於0這個解弄丟。','不能除以 x',null,1900]]);
 LS('b3a','先移項，一邊變成 0','解 (x−2)(3x＋1)＝(x−2)(x＋4)',()=>cd83(['(x−2)(3x＋1)−(x−2)(x＋4)＝0','(x−2)[(3x＋1)−(x＋4)]＝0','(x−2)(2x−3)＝0','x＝2 或 x＝[3/2]']),[
- ['等號右邊不是0，先把右邊移到左邊，右邊就變成0。','',ON(0),1700],
+ ['等號右邊不是0，要先把右邊移到左邊。','(x−2)(3x＋1)＝(x−2)(x＋4)',null,1500],
+ ['右邊的括號x減2乘以括號x加4，前面其實是加號。它整個走上等號橋，在等號上面，加號翻過來變成減號，走到左邊。右邊沒有東西了，就是0。','＋(x−2)(x＋4) 過橋 → −(x−2)(x＋4)',r=>brPop(r,['(x−2)(3x＋1)'],['(x−2)(x＋4)'],[['R',0,'−(x−2)(x＋4)']],{fs:22,res:[['(x−2)(3x＋1)','−(x−2)(x＋4)'],['0']]}),2000],
+ ['所以：括號x減2乘以括號3x加1，減掉括號x減2乘以括號x加4，等於0。','',ON(0),1700],
  ['兩項都有x減2，提出來：中括號3x加1，減掉括號x加4。','',ON(1),1800],
  ['3x加1減x減4，等於2x減3。','(x−2)(2x−3)＝0',ON(2),1600],
  ['所以x等於2，或x等於2分之3。','',ON(3),1500],
@@ -3750,7 +3806,8 @@ LS('b3a','先移項，一邊變成 0','解 (x−2)(3x＋1)＝(x−2)(x＋4)',()=
 LS('b4a','用十字交乘','解 x²−5x＋6＝0、−2y²＋5y＝−3',()=>cd83(['x²−5x＋6＝(x−2)(x−3)＝0','x＝2 或 x＝3','−2y²＋5y＋3＝0 → 乘以 −1','2y²−5y−3＝(2y＋1)(y−3)＝0','y＝−[1/2] 或 y＝3']),[
  ['x的平方減5x加6：乘起來是6、加起來是負5，負2和負3。','(x−2)(x−3)＝0',ON(0),1900],
  ['所以x等於2，或x等於3。','',ON(1),1300],
- ['第二題，先移項讓右邊是0；首項是負的，兩邊乘以負1，比較好分解。','2y²−5y−3＝0',ON(2),2000],
+ ['第二題：負2y的平方加5y，等於負3。右邊的減3走上等號橋，在等號上面，減號翻過來變成加號，走到左邊，變成加3。右邊就是0。','−3 過橋 → ＋3',r=>brPop(r,['−2y²','＋5y'],['−3'],[['R',0,'＋3']],{title:'−2y²＋5y ＝ −3',res:[['−2y²','＋5y','＋3'],['0']]}),2000],
+ ['首項是負的，兩邊都乘以負1，每一項都變號，比較好分解：2y的平方減5y減3，等於0。','2y²−5y−3＝0',ON(2),2200],
  ['十字交乘：括號2y加1，乘以括號y減3。','(2y＋1)(y−3)＝0',ON(3),1700],
  ['y等於負2分之1，或y等於3。','',ON(4),1400]]);
 LS('b5a','用乘法公式；兩個解一樣：重根','解 9x²−1＝0、4x²＋12x＋9＝0',()=>cd83(['9x²−1＝(3x＋1)(3x−1)＝0','x＝−[1/3] 或 x＝[1/3]','4x²＋12x＋9＝(2x＋3)²＝0','(2x＋3)(2x＋3)＝0','x＝−[3/2]（重根）']),[
@@ -3762,7 +3819,8 @@ LS('b5a','用乘法公式；兩個解一樣：重根','解 9x²−1＝0、4x²�
 LS('b6a','乘積不是 0：先乘開','解 (x−2)(2x−5)＝3',()=>cd83(['✘ 不可以：x−2＝3 或 2x−5＝3','先乘開：2x²−9x＋10＝3','2x²−9x＋7＝0','(x−1)(2x−7)＝0','x＝1 或 x＝[7/2]']),[
  ['乘起來是3，不是0。不能說x減2等於3，因為1乘3、負1乘負3、6乘2分之1，都會等於3。','只有 0 才能拆',ON(0),2600],
  ['所以先乘開：2x的平方減9x加10，等於3。','',ON(1),1600],
- ['移項：2x的平方減9x加7，等於0。','',ON(2),1500],
+ ['右邊的3，其實是加3。加3走上等號橋，在等號上面，加號翻過來變成減號，走到左邊，變成減3。','＋3 過橋 → −3',r=>brPop(r,['2x²','−9x','＋10'],['3'],[['R',0,'−3']],{title:'2x²−9x＋10 ＝ 3',res:[['2x²','−9x','＋10','−3'],['0']]}),2000],
+ ['加10再減3，合起來是加7：2x的平方減9x加7，等於0。','2x²−9x＋7＝0',ON(2),1800],
  ['十字交乘：括號x減1，乘以括號2x減7。','',ON(3),1600],
  ['x等於1，或2分之7。','',ON(4),1300]]);
 LS('b12a','重要的話','',()=>cd83(['A×B＝0 → A＝0 或 B＝0','先移項：一邊變成 0','不能兩邊同除以含 x 的式子','乘積不是 0：先乘開，再分解','兩個解一樣：重根'],{big:1}),[
@@ -3781,9 +3839,11 @@ LS('c1a','平方根：□×□＝25','解 x²＝25、(x＋2)²＝9、(x−1)²�
  ['括號x減1的平方等於5：5不是完全平方數，就用根號：x減1等於正負根號5。','x−1＝±√5',ON(3),2000],
  ['x等於1加根號5，或1減根號5。','x＝1±√5',ON(4),1500]]);
 LS('c2a','先移項，再開平方','解 (x＋4)²−7＝0、(2x−1)²−3＝6',()=>cd83(['(x＋4)²＝7','x＋4＝±√7 → x＝−4±√7','(2x−1)²＝9','2x−1＝±3','x＝2 或 x＝−1'],{big:1}),[
- ['先把負7移到右邊：括號x加4的平方，等於7。','',ON(0),1500],
+ ['減7走上等號橋，在等號上面，減號翻過來變成加號，走到右邊，變成加7。','−7 過橋 → ＋7',r=>brPop(r,['(x＋4)²','−7'],['0'],[['L',1,'＋7']],{title:'(x＋4)²−7 ＝ 0',res:[['(x＋4)²'],['7']]}),2000],
+ ['0加7是7：括號x加4的平方，等於7。','',ON(0),1500],
  ['x加4等於正負根號7，x等於負4加減根號7。','',ON(1),1800],
- ['第二題，負3移過去：括號2x減1的平方，等於9。','',ON(2),1500],
+ ['第二題：減3走上等號橋，在等號上面，減號翻過來變成加號，走到右邊，變成加3。','−3 過橋 → ＋3',r=>brPop(r,['(2x−1)²','−3'],['6'],[['L',1,'＋3']],{title:'(2x−1)²−3 ＝ 6',res:[['(2x−1)²'],['9']]}),2000],
+ ['6加3是9：括號2x減1的平方，等於9。','',ON(2),1500],
  ['2x減1等於正負3。','',ON(3),1200],
  ['2x減1等於3，x是2；2x減1等於負3，x是負1。','',ON(4),1700]]);
 {const C=tlCells(1,3,1,3,0,0),P=tlPile(1,6,0,7.5,0);
@@ -3802,15 +3862,18 @@ LS('c4a','要補多少？一次項係數的一半，再平方','x²＋10x＋□�
  ['x的平方減5x：5的一半是2分之5，平方是4分之25。中間是減號，就是括號x減2分之5的平方。','[25/4]',ON(2,3),2600],
  ['規則：x的平方加px，要加上2分之p的平方。','',ON(4),1600]]);
 LS('c5a','配方法解方程式','解 x²＋4x−1＝0、x²＝x＋3',()=>cd83(['x²＋4x＝1','x²＋4x＋4＝1＋4','(x＋2)²＝5 → x＝−2±√5','x²−x＝3','x²−x＋[1/4]＝3＋[1/4]','(x−[1/2])²＝[13/4] → x＝[1±√13/2]']),[
- ['第一步，常數項移到右邊：x的平方加4x，等於1。','',ON(0),1500],
+ ['第一步，常數項減1走上等號橋，在等號上面，減號翻過來變成加號，走到右邊，變成加1。','−1 過橋 → ＋1',r=>brPop(r,['x²','＋4x','−1'],['0'],[['L',2,'＋1']],{title:'x²＋4x−1 ＝ 0',res:[['x²','＋4x'],['1']]}),2000],
+ ['0加1還是1：x的平方加4x，等於1。','x²＋4x＝1',ON(0),1500],
  ['第二步，4的一半是2，平方是4，兩邊都加4。','',ON(1),1500],
  ['左邊變成括號x加2的平方，右邊是5。x加2等於正負根號5，x等於負2加減根號5。','',ON(2),2200],
- ['第二題，先移項：x的平方減x，等於3。','',ON(3),1400],
+ ['第二題：x的平方等於x加3。右邊的x，其實是加x。加x走上等號橋，在等號上面，加號翻過來變成減號，走到左邊，變成減x。','＋x 過橋 → −x',r=>brPop(r,['x²'],['x','＋3'],[['R',0,'−x']],{title:'x² ＝ x＋3',res:[['x²','−x'],['3']]}),2000],
+ ['所以：x的平方減x，等於3。','x²−x＝3',ON(3),1400],
  ['1的一半是2分之1，平方是4分之1，兩邊都加4分之1。','',ON(4),1700],
  ['括號x減2分之1的平方，等於4分之13。開平方，x等於2分之，1加減根號13。','',ON(5),2300]]);
 LS('c6a','x² 的係數不是 1；還有無解','解 2x²−8x＋5＝0、−x²＋2x−4＝0',()=>cd83(['兩邊除以 2：x²−4x＋[5/2]＝0','x²−4x＋4＝−[5/2]＋4','(x−2)²＝[3/2] → x＝2±[√6/2]','乘以 −1：x²−2x＋4＝0','(x−1)²＝−3','平方不會是負數 → 無解']),[
  ['x的平方前面是2，先兩邊同除以2，讓x的平方係數變成1。','',ON(0),1700],
- ['移項，4的一半是2，平方是4，兩邊加4。','',ON(1),1500],
+ ['把加2分之5移到右邊：加2分之5走上等號橋，在等號上面，加號翻過來變成減號，變成減2分之5。','＋[5/2] 過橋 → −[5/2]',r=>brPop(r,['x²','−4x','＋[5/2]'],['0'],[['L',2,'−[5/2]']],{title:'x²−4x＋[5/2] ＝ 0',res:[['x²','−4x'],['−[5/2]']]}),2000],
+ ['4的一半是2，2的平方是4，兩邊都加4。','',ON(1),1500],
  ['括號x減2的平方，等於2分之3。x等於2加減2分之根號6。','',ON(2),2000],
  ['第二題，先乘以負1：x的平方減2x加4，等於0。','',ON(3),1600],
  ['配方以後：括號x減1的平方，等於負3。','',ON(4),1500],
@@ -3838,7 +3901,8 @@ LS('d3a','公式解的例題','解 2x²−7x＋3＝0、3x²＋x＝1',()=>cd83(['
  ['先寫出a、b、c：a是2，b是負7，c是3。符號要跟著抄。','',ON(0),1700],
  ['判別式：負7的平方是49，減4乘2乘3，24，等於25。','',ON(1),1800],
  ['x等於4分之，7加減5：等於3，或2分之1。','',ON(2),1700],
- ['第二題，先移項讓右邊是0：3x的平方加x減1等於0。a是3，b是1，c是負1。','',ON(3),2000],
+ ['第二題：3x的平方加x，等於1。右邊的1，其實是加1。加1走上等號橋，在等號上面，加號翻過來變成減號，走到左邊，變成減1。','＋1 過橋 → −1',r=>brPop(r,['3x²','＋x'],['1'],[['R',0,'−1']],{title:'3x²＋x ＝ 1',res:[['3x²','＋x','−1'],['0']]}),2000],
+ ['右邊是0了：3x的平方加x減1，等於0。a是3，b是1，c是負1。','',ON(3),2000],
  ['判別式：1減4乘3乘負1，1加12，等於13。','',ON(4),1600],
  ['x等於6分之，負1加減根號13。','',ON(5),1500]]);
 LS('d4a','x² 的係數是負的','解 −2x²＋x＋4＝0',()=>cd83(['兩邊乘以 −1：2x²−x−4＝0','a＝2、b＝−1、c＝−4','b²−4ac＝1＋32＝33','x＝[1±√33/4]'],{big:1}),[
@@ -3887,7 +3951,9 @@ LS('e5a','收費問題：每多一人，便宜一點','每人 800 元，20 人�
  ['設多了x人。人數是20加x；每人便宜20x元，每人收800減20x元。','',ON(0),2100],
  ['每人費用乘以人數，等於總收入18000。','',ON(1),1500],
  ['乘開：16000加400x減20x的平方，等於18000。','',ON(2),1700],
- ['移項，兩邊除以負20：x的平方減20x加100，等於0，是括號x減10的平方。','',ON(3),2100],
+ ['右邊的18000，其實是加18000。它走上等號橋，在等號上面，加號翻過來變成減號，走到左邊，變成減18000。','＋18000 過橋 → −18000',r=>brPop(r,['16000','＋400x','−20x²'],['18000'],[['R',0,'−18000']],{fs:26,res:[['−20x²','＋400x','−2000'],['0']]}),2000],
+ ['16000減18000，等於負2000。排好：負20x的平方加400x減2000，等於0。','−20x²＋400x−2000＝0',null,2000],
+ ['兩邊都除以負20，每一項都變號：x的平方減20x加100，等於0，是括號x減10的平方。','',ON(3),2100],
  ['x等於10，重根。所以一共20加10，30人。','',ON(4),1600]]);
 LS('e6a','解出來不合理：無解','每盒裝 x 顆，盒數比 x 多 2；賣掉 3 盒後剩 10 顆，每盒幾顆？',()=>cd83(['盒數 (x＋2)，剩 (x＋2−3) 盒','x(x−1)＝10','x²−x−10＝0','x＝[1±√41/2]','顆數要是正整數 → 無解']),[
  ['每盒x顆，盒數是x加2；賣掉3盒，剩下x加2減3，也就是x減1盒。','',ON(0),2000],
@@ -3948,7 +4014,9 @@ PB84('e7a','題型9：數學新視界：黃金比例','長段：短段＝全長�
  ...TQ84('一條線段分成長段和短段，長段比短段，等於全長比長段。短段是1，長段是多少？'),
  ['設長段是x，全長就是x加1。','',ON(0),1300],
  ['比例式：x比1，等於x加1比x。內項乘積等於外項乘積。','',ON(1),1800],
- ['x的平方等於x加1，移項：x的平方減x減1等於0。','',ON(2),1700],
+ ['x的平方等於x加1。右邊的x和1，都要過橋。','x² ＝ x＋1',null,1500],
+ ['加x走上等號橋，在等號上面變成減x；加1也走上等號橋，變成減1。','＋x → −x　＋1 → −1',r=>brPop(r,['x²'],['x','＋1'],[['R',0,'−x'],['R',0,'−1']],{title:'x² ＝ x＋1',res:[['x²','−x','−1'],['0']]}),2000],
+ ['右邊是0：x的平方減x減1，等於0。','x²−x−1＝0',ON(2),1700],
  ['公式解：x等於2分之，1加根號5，大約是1.618。負的不合。這就是有名的黃金比例。','',ON(3),2300]]);
 PB84('e8a','題型10：連續偶數','三個連續偶數的平方和是 200，求這三個數（正數）',['設 x、x＋2、x＋4','x²＋(x＋2)²＋(x＋4)²＝200','3x²＋12x＋20＝200 → x²＋4x−60＝0','(x＋10)(x−6)＝0 → x＝6','6、8、10'],[
  ...TQ84('三個連續的正偶數，平方加起來是200，這三個數是多少？'),
@@ -3961,7 +4029,8 @@ PB84('e8a','題型10：連續偶數','三個連續偶數的平方和是 200，�
 LS('w1a','最常錯：兩邊同除，少了一個解','解 x(x＋4)＝3(x＋4)：兩邊同除以 (x＋4)，得 x＝3，對嗎？',()=>cd83(['✘ 同除以 x＋4：只剩 x＝3','x＋4 可能是 0，不能除','✔ x(x＋4)−3(x＋4)＝0','(x＋4)(x−3)＝0','x＝−4 或 x＝3']),[
  ['把兩邊同除以x加4，只得到x等於3。','',ON(0),1500],
  ['可是x加4可能等於0，0不能當除數。x等於負4的時候，兩邊都是0，也成立。','',ON(1),2100],
- ['正確：先移項，再提出x加4。','',ON(2,3),1800],
+ ['正確的做法：先移項。右邊的3乘以括號x加4，走上等號橋，在等號上面，加號翻過來變成減號，走到左邊。','＋3(x＋4) 過橋 → −3(x＋4)',r=>brPop(r,['x(x＋4)'],['3(x＋4)'],[['R',0,'−3(x＋4)']],{title:'x(x＋4) ＝ 3(x＋4)',res:[['x(x＋4)','−3(x＋4)'],['0']]}),2000],
+ ['再提出x加4：括號x加4，乘以括號x減3，等於0。','',ON(2,3),1800],
  ['x等於負4，或3，有兩個解。','',ON(4),1400]]);
 LS('w2a','最常錯：開平方忘了負的','解 (x−5)²＝9：小美寫 x−5＝3，x＝8，對嗎？',()=>cd83(['✘ x−5＝3 → x＝8','3²＝9，(−3)²＝9 也是','✔ x−5＝±3','x＝8 或 x＝2']),[
  ['小美只寫了x減5等於3。','',ON(0),1300],
@@ -4066,6 +4135,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #bankOv .bk-op i{font-style:normal;flex:none;width:1.8em;height:1.8em;border-radius:50%;background:#e7f5ff;color:#1864ab;display:flex;align-items:center;justify-content:center;font-weight:800}
 #bankOv .bk-op.ok{border-color:#2f9e44;background:#ebfbee}#bankOv .bk-op.ok i{background:#2f9e44;color:#fff}
 #bankOv .bk-op.bad{border-color:#e03131;background:#fff5f5}#bankOv .bk-op.bad i{background:#e03131;color:#fff}
+#bankOv .bk-fig{margin-top:.5em;overflow-x:auto}
 #bankOv .bk-ex{display:none;margin-top:.7em;background:#fff9db;border:2px dashed #fab005;border-radius:12px;padding:.6em .8em;line-height:1.65}
 #bankOv .bk-ex.on{display:block}#bankOv .bk-ex b{color:#e67700}
 #bankOv .bk-bot{display:flex;flex-wrap:wrap;gap:.4em;padding:.5em .6em;background:#fff;box-shadow:0 -2px 6px #0001;justify-content:center}
@@ -4087,15 +4157,16 @@ ov.innerHTML=`<div class="bk-top"><button class="btn" data-k="close">← 回名�
 const host=document.getElementById('class')||document.body;host.appendChild(ov);
 const $o=s=>ov.querySelector(s);
 let done=false;const SAY=a=>speakSeq(a.map(bankSay));
+const figSay=q=>q.f&&window.bankFigSay?bankFigSay(q.f):'';
 function optSay(q){return '選項A，'+q.o[0]+'；B，'+q.o[1]+'；C，'+q.o[2]+'；D，'+q.o[3]+'。'}
 function score(){const v=Object.values(st.res),ok=v.filter(x=>x==='ok').length;$o('.bk-score').textContent=`一共${BANK.length}題　已作答${v.length}題　答對${ok}題`}
 function show(i,quiet){st.i=(i+BANK.length)%BANK.length;save();done=false;const q=BANK[st.i];
   $o('.bk-no').textContent=`第 ${st.i+1} 題 ／ 共 ${BANK.length} 題`;
-  $o('.bk-q').innerHTML=H(q.q);
+  $o('.bk-q').innerHTML=H(q.q)+(q.f&&window.bankFig?'<div class="bk-fig">'+bankFig(q.f)+'</div>':'');
   $o('.bk-opts').innerHTML=q.o.map((t,k)=>`<button class="bk-op" data-o="${k}"><i>${LT[k]}</i><span>${H(t)}</span></button>`).join('');
   $o('.bk-ex').classList.remove('on');$o('.bk-ex').innerHTML=`<b>答案是 ${q.a}</b><br>${H(q.e)}`;
   $o('.bk-body').scrollTop=0;score();
-  if(!quiet)SAY(['第'+(st.i+1)+'題。',q.q,optSay(q)])}
+  if(!quiet)SAY(['第'+(st.i+1)+'題。',q.q,figSay(q),optSay(q)].filter(Boolean))}
 function reveal(k){if(done)return;done=true;const q=BANK[st.i],ans=LT.indexOf(q.a);
   ov.querySelectorAll('.bk-op').forEach((b,j)=>{if(j===ans)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
   $o('.bk-ex').classList.add('on');
@@ -4112,7 +4183,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(k==='grid'){grid();return}
   if(k==='prev')show(st.i-1);else if(k==='next')show(st.i+1);
   else if(k==='show')reveal(null);
-  else if(k==='say'){const q=BANK[st.i];SAY(done?['第'+(st.i+1)+'題。',q.q,optSay(q),'答案是'+q.a+'。',q.e]:['第'+(st.i+1)+'題。',q.q,optSay(q)])}});
+  else if(k==='say'){const q=BANK[st.i];SAY((done?['第'+(st.i+1)+'題。',q.q,figSay(q),optSay(q),'答案是'+q.a+'。',q.e]:['第'+(st.i+1)+'題。',q.q,figSay(q),optSay(q)]).filter(Boolean))}});
 function openBank(){try{lessonStop()}catch(e){}try{TTS.stop()}catch(e){}ov.classList.add('on');show(st.i)}
 function closeBank(){try{TTS.stop()}catch(e){}ov.classList.remove('on');$o('.bk-grid').classList.remove('on')}
 window.openBank=openBank;window.closeBank=closeBank;

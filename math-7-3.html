@@ -3528,9 +3528,10 @@ function brRe(sv,B,ms,mv){brLay(B);const fs=B.fs,gap=10,e=[...B.L,{t:'＝',eq:1}
   const eqE=sv.querySelector('.breq'),ex0=+eqE.getAttribute('x');eqE.setAttribute('opacity',B.R.length?1:0);
   anim(ms,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));[...B.L,...B.R].forEach(x=>{const el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(!el)return;el.setAttribute('transform',`translate(${f1(x.x+(x.nx-x.x)*k)},${f1(BY-(x===mv?70*Math.sin(Math.PI*k):0))})`)})},()=>{[...B.L,...B.R].forEach(x=>x.x=x.nx)})}
 /* 把第 i 項從 from 邊搬到另一邊，換成 nt（例如 ＋2 → −2） */
-function brMove(r,from,i,nt,ms){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],to=from==='L'?'R':'L';const x=B[from].splice(i,1)[0];B[to].push(x);ms=ms||4400;const t0=x.t;x.t=nt;
+function brMove(r,from,i,nt,ms){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],to=from==='L'?'R':'L';const x=B[from].splice(i,1)[0];B[to].push(x);ms=ms||4400;const t0=x.t;x.t=nt;let z0=null;if(!B[from].length){z0={t:'0',id:B.n++};B[from].push(z0)}
   brLay(B);const fs=B.fs,gap=10,e=[...B.L,{t:'＝',eq:1},...B.R];const w=e.reduce((a,y)=>a+twd(y.t,fs)+gap,0)-gap;let xx=210-w/2,ex=0;e.forEach(y=>{const ww=twd(y.t,fs);if(y.eq)ex=xx+ww/2;xx+=ww+gap});
-  const eqE=sv.querySelector('.breq'),ex0=+eqE.getAttribute('x'),el=sv.querySelector(`.brt[data-i="${x.id}"]`);
+  {const e2=[...B.L,{t:'＝',eq:1},...B.R];let lo=1e9,hi=-1e9;e2.forEach(y=>{const ww=twd(y.t,fs)/2,cx=y.eq?ex:y.nx;lo=Math.min(lo,cx-ww);hi=Math.max(hi,cx+ww)});const ex00=+sv.querySelector('.breq').getAttribute('x');let sh=ex00-ex;sh=Math.max(6-lo,Math.min(414-hi,sh));if(Math.abs(sh)>.5){[...B.L,...B.R].forEach(y=>y.nx+=sh);ex+=sh}}
+  const eqE=sv.querySelector('.breq'),ex0=+eqE.getAttribute('x'),el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(z0){z0.x=z0.nx;sv.querySelector('.brn').insertAdjacentHTML('beforebegin',`<g class="brt" data-i="${z0.id}" transform="translate(${f1(z0.nx)},${BY})" fill="${K9.ink}" opacity="0">${brInner('0',B.fs)}</g>`)}
   el.setAttribute('fill',K9.r);el.style.color=K9.r;el.innerHTML=`<g class="fl">${brInner(t0,fs)}</g>`;
   /* 先畫出等號橋：從這一項的位置，跨過等號，到另一邊 */
   const x1=x.x,x2=x.nx,H=85,yb=BY+2,bx=ex0;const g=sv.querySelector('.brn');
@@ -3542,14 +3543,14 @@ function brMove(r,from,i,nt,ms){const sv=brSv(r);if(!sv)return;const B=BR[sv.dat
   /* 1. 只有這一項動：慢慢走上橋，停在等號正上方 */
   later(()=>anim(up,t=>{const k=ease(t);el.setAttribute('transform',`translate(${f1(x1+(bx-x1)*k)},${f1(BY-(H)*Math.sin(Math.PI/2*k))})`)}),600);
   /* 2. 在等號正上方：準備換號，符號翻過來 */
-  later(()=>{const fl=el.querySelector('.fl');const s0=t0[0],s1=nt[0];
+  later(()=>{const fl=el.querySelector('.fl');const SG=/^[＋−×÷]/,s0=SG.test(t0)?t0[0]:'＋',s1=SG.test(nt)?nt[0]:'＋';
     g.insertAdjacentHTML('beforeend',`<g class="flip">${tx(210,BY+68,`在等號上面：${s0} 翻過來變 ${s1}`,{fs:19,col:K9.r})}</g>`);
     anim(420,t=>fl&&fl.setAttribute('transform',`scale(${(1-t).toFixed(2)},1)`),()=>{el.innerHTML=`<g class="fl" transform="scale(0,1)">${brInner(nt,fs)}</g>`;const f2=el.querySelector('.fl');tap8();anim(420,t=>f2.setAttribute('transform',`scale(${t.toFixed(2)},1)`))})},600+up+200);
   /* 3. 走下橋到另一邊，其他的字一起排好 */
   later(()=>anim(down,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));others.forEach(y=>{const q=sv.querySelector(`.brt[data-i="${y.id}"]`);if(q)q.setAttribute('transform',`translate(${f1(y.x+(y.nx-y.x)*k)},${BY})`)});
       el.setAttribute('transform',`translate(${f1(bx+(x2-bx)*k)},${f1(BY-H*Math.cos(Math.PI/2*k))})`)},
-    ()=>{[...B.L,...B.R].forEach(y=>y.x=y.nx);const f=g.querySelector('.flip');if(f)f.remove();brTrim(sv,B)}),600+up+hold);
-  animHold(600+up+hold+down+700)}
+    ()=>{if(z0){const ze=sv.querySelector(`.brt[data-i="${z0.id}"]`);if(ze)anim(500,k=>ze.setAttribute('opacity',k.toFixed(2)))}[...B.L,...B.R].forEach(y=>y.x=y.nx);const f=g.querySelector('.flip');if(f)f.remove();brTrim(sv,B);later(()=>brRe(sv,B,700),650)}),600+up+hold);
+  animHold(600+up+hold+down+1500)}
 function brTrim(sv,B){let ch=0;['L','R'].forEach(sd=>{const f=B[sd][0];if(f&&/^＋/.test(f.t)){f.t=f.t.slice(1);const el=sv.querySelector(`.brt[data-i="${f.id}"]`);if(el)el.innerHTML=brInner(f.t,B.fs);ch=1}});if(ch)brRe(sv,B,500)}
 /* 某一項換成新的字（例如變號、合併） */
 function brSet(r,sd,i,nt,col){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],x=B[sd][i];const el=sv.querySelector(`.brt[data-i="${x.id}"]`);el.innerHTML=brInner(nt,B.fs);x.t=nt;el.setAttribute('fill',col||K9.r);el.style.color=col||K9.r;tap8();brRe(sv,B,700);animHold(900)}
@@ -3574,6 +3575,17 @@ function brCancel(r,sd,i,j,lab){const sv=brSv(r);if(!sv)return;const B=BR[sv.dat
   /* 0 消失，其他的字排好 */
   later(()=>{anim(600,k=>ea.setAttribute('opacity',(1-k).toFixed(2)),()=>{ea.remove();ec.remove();B[sd]=B[sd].filter(y=>y!==a&&y!==c);g.innerHTML='';brRe(sv,B,700)})},3400);
   animHold(4900)}
+/* 在原來的圖上面，蓋一張「等號橋」的動畫，做完自己收起來（給其他章節用）
+   mv：[[從哪邊,第幾項,變成什麼],...]；o.res：最後整理好的 [左邊,右邊] */
+function brPop(r,L,R,mv,o){if(!r)return;o=o||{};r.querySelectorAll('.brpop').forEach(e=>e.remove());
+  if(getComputedStyle(r).position==='static')r.style.position='relative';
+  const d=document.createElement('div');d.className='brpop';d.style.cssText='position:absolute!important;inset:0!important;margin:0!important;width:auto!important;height:auto!important;max-width:none!important;z-index:6;background:rgba(255,255,255,.97);display:flex;align-items:center;justify-content:center;border-radius:14px;opacity:0;transition:opacity .4s';
+  d.innerHTML=brFig(L,R,o);r.appendChild(d);const sv=d.querySelector('svg');sv.style.cssText='width:100%!important;height:auto!important;max-height:100%!important;max-width:100%!important';
+  requestAnimationFrame(()=>d.style.opacity='1');
+  const one=6200;let t=900;(mv||[]).forEach(m=>{later(()=>brMove(d,m[0],m[1],m[2]),t);t+=one});
+  if(o.res){later(()=>brNew(d,o.res[0],o.res[1],o),t);t+=1800}
+  const stay=o.stay||2200;animHold(t+stay);
+  setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),450)},t+stay);return t+stay}
 function brNote(r,t,col){const sv=brSv(r);if(!sv)return;const g=sv.querySelector('.brn');g.innerHTML=tx(210,BH-12,t,{fs:18,col:col||K9.v});animHold(500)}
 
 /* ---------- 倒著拆禮物（兩排方塊） ---------- */
