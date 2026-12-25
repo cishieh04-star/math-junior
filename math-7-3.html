@@ -3605,28 +3605,74 @@ LS('e4a','同一個式子，用國中的方法算：移項','解方程式：3x�
  ['48除以3，等於16。所以x等於16，和倒著算的第二步，48除以3等於16，也一模一樣！','x ＝ 48÷3 ＝ 16',r=>brNew(r,['x'],['16']),2000],
  ['驗算：把x換成16，3乘以16是48，再加15，是63。和右邊一樣，答對了！','3×16＋15 ＝ 48＋15 ＝ 63 ✔',null,2000],
  ['國中為了方便，用英文字母x代替空格，寫成3x加15等於63，x等於16。移項，其實就是把國小的倒著算，寫得更整齊。','3x＋15＝63　x＝16',null,2200]]);
-const PEN=[['買3枝筆','3×16','3×□','3x'],['3枝筆和一本15元筆記本','3×16＋15','3×□＋15','3x＋15'],['比一枝筆貴8元','16＋8','□＋8','x＋8'],['比一枝筆便宜2元','16−2','□−2','x−2'],['一枝筆的4倍','4×16','4×□','4x'],['一枝筆的錢平分給2人','16÷2','□÷2','[x/2]']];
-const penRow=(i)=>r=>{tbOn(r,i,0);later(()=>tbOn(r,i,1),1400);later(()=>tbOn(r,i,2),3400);later(()=>tbOn(r,i,3),5400);animHold(6200)};
-LS('e5a','把句子翻成式子','把下面的句子寫成式子：先用16元，再用□，最後用x。',()=>`<div class="tb73p">${tbFig(['句子','一枝16元','一枝□元','一枝x元'],PEN)}</div>`,[
+/* ---------- 第5段：把句子翻成式子（一次一句，圖和話一致，都用 3x） ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.sf73{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;height:100%;font-size:calc(var(--u)*1.05)}
+.sf73 .its{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:.25em .6em}
+.sf73 .grp{display:flex;align-items:flex-end;gap:.15em;padding:.15em .35em;border-radius:.5em}
+.sf73 .it{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.sf73 .it .em{font-size:2.1em}.sf73 .it .nm{font-size:.8em;color:#495057;font-weight:800}
+.sf73 .it .tg{font-weight:900;color:#c2255c;background:#fff0f6;border:2px solid #f783ac;border-radius:.4em;padding:0 .3em;transition:transform .4s}
+.sf73 .it .tg.pop{transform:scale(1.35)}
+.sf73 .op{font-size:1.6em;font-weight:900;color:#1971c2;align-self:center}
+.sf73 .ch{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.3em;font-size:1.25em;font-weight:900}
+.sf73 .ch .c{border:2px solid #ced4da;border-radius:.5em;padding:.1em .5em;background:#fff;opacity:.12;transition:opacity .5s}
+.sf73 .ch .c.on{opacity:1;border-color:#1971c2}.sf73 .ch .c.x.on{border-color:#2b8a3e;color:#2b8a3e}
+.sf73 .ch .ar{color:#adb5bd;opacity:.2}.sf73 .ch .ar.on{opacity:1}
+.cd73.g2{display:grid!important;grid-template-columns:1fr 1fr;gap:.3em .5em;align-content:center;height:100%;font-size:calc(var(--u)*1.2)}.cd73.g2 div{margin:0!important;text-align:center}
+@media (max-width:620px){.cd73.g2{grid-template-columns:1fr;font-size:calc(var(--u)*1.1)}}
+.sf73 .ch .c small{display:block;font-size:.55em;color:#868e96;font-weight:800}
+</style>`);
+/* 圖：it={e:emoji,n:名字,t:價錢標籤(有 p 的會跟著 16→□→x 改)}，grps=[[it,it..],'＋',[..]] */
+function sfFig(grps,chain){const g=grps.map(x=>typeof x==='string'?`<span class="op">${x}</span>`:`<div class="grp">${x.map(it=>`<div class="it"><span class="em">${it.e}</span><span class="nm">${it.n}</span>${it.t!=null?`<span class="tg${it.p?' pt':''}">${tokH(it.t)}</span>`:''}</div>`).join('')}</div>`).join('');
+  const c=chain?`<div class="ch">${chain.map((x,i)=>(i?`<span class="ar" data-a="${i}">➜</span>`:'')+`<span class="c${i===2?' x':''}" data-c="${i}"><small>${['一枝16元','一枝□元','一枝x元'][i]}</small>${tokH(x)}</span>`).join('')}</div>`:'';
+  return `<div class="sf73"><div class="its">${g}</div>${c}</div>`}
+/* 第 k 步：價錢標籤改成 16元／□元／x元，同時亮出第 k 個式子 */
+function sfStep(r,k){const T=['16元','□元','x元'][k];r.querySelectorAll('.sf73 .tg.pt').forEach(e=>{e.innerHTML=tokH(T);e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),450)});
+  const c=r.querySelector(`.sf73 .c[data-c="${k}"]`);if(c)c.classList.add('on');const a=r.querySelector(`.sf73 .ar[data-a="${k}"]`);if(a)a.classList.add('on');tap8();animHold(900)}
+const PEN3=()=>[{e:'🖊️',n:'筆',t:'16元',p:1},{e:'🖊️',n:'筆',t:'16元',p:1},{e:'🖊️',n:'筆',t:'16元',p:1}];
+const SENT=[
+ {q:'買3枝筆，一共多少元？',g:()=>[PEN3()],ch:['3×16','3×□','3x'],
+  say:['買3枝筆。先假裝一枝筆16元：3枝就是3乘以16。','不知道一枝多少錢，就把16換成空格：3乘以空格。','再把空格換成x：3乘以x，乘號不寫，寫成3x。']},
+ {q:'買3枝筆，再買一本15元的筆記本，一共多少元？',g:()=>[PEN3(),'＋',[{e:'📒',n:'筆記本',t:'15元'}]],ch:['3×16＋15','3×□＋15','3x＋15'],
+  say:['3枝筆，再加一本15元的筆記本：3乘以16，加15。','16換成空格：3乘以空格，加15。','空格換成x：3x加15。']},
+ {q:'一個鉛筆盒比3枝筆的錢貴8元，鉛筆盒多少元？',g:()=>[PEN3(),'＋',[{e:'➕',n:'貴8元',t:'8元'}]],ch:['3×16＋8','3×□＋8','3x＋8'],
+  say:['鉛筆盒比3枝筆的錢貴8元，貴就是多，用加：3乘以16，加8。','16換成空格：3乘以空格，加8。','空格換成x：3x加8。']},
+ {q:'一把尺比3枝筆的錢便宜5元，尺多少元？',g:()=>[PEN3(),'−',[{e:'➖',n:'便宜5元',t:'5元'}]],ch:['3×16−5','3×□−5','3x−5'],
+  say:['尺比3枝筆的錢便宜5元，便宜就是少，用減：3乘以16，減5。','16換成空格：3乘以空格，減5。','空格換成x：3x減5。']},
+ {q:'拿100元去買3枝筆，可以找回多少元？',g:()=>[[{e:'💵',n:'付錢',t:'100元'}],'−',PEN3()],ch:['100−3×16','100−3×□','100−3x'],
+  say:['拿100元買3枝筆，找回的錢是100元減掉3枝筆的錢：100減3乘以16。','16換成空格：100減3乘以空格。','空格換成x：100減3x。']},
+ {q:'3枝筆的錢由2個人平分，每人出多少元？',g:()=>[PEN3(),'÷',[{e:'👦',n:'哥哥'},{e:'👧',n:'妹妹'}]],ch:['3×16÷2','3×□÷2','[3x/2]'],
+  say:['3枝筆的錢，由哥哥和妹妹2個人平分，平分用除：3乘以16，除以2。','16換成空格：3乘以空格，除以2。','空格換成x：3x除以2，寫成2分之3x。']}];
+const sfLines=SENT.flatMap(o=>o.say.map((t,k)=>[t,o.ch[k],k===0?(r=>{figSwap(r,sfFig(o.g(),o.ch),o.q);later(()=>sfStep(r,0),500)}):(r=>sfStep(r,k)),1900]));
+LS('e5a','把句子翻成式子','每一句都分三步寫：先用16元，再用□，最後用x。',()=>sfFig([PEN3()],null),[
  ['每一句，我們都分三步寫：先假裝一枝筆16元，再把16換成空格，最後把空格換成x。','16 → □ → x',null,2000],
- ['買3枝筆：3乘以16；不知道價錢，3乘以空格；換成x，寫成3x。','3×16 → 3×□ → 3x',penRow(0),2200],
- ['再買一本15元的筆記本，都加上15，3乘以16加15，3乘以空格加15，3x加15。','3x＋15',penRow(1),2200],
- ['「比一枝筆貴8元」，就是加8，16加8，空格加8，x加8。','x＋8',penRow(2),2000],
- ['「比一枝筆便宜2元」，就是減2，16減2，空格減2，x減2。','x−2',penRow(3),2000],
- ['「一枝筆的4倍」，就是乘以4，4乘以16，4乘以空格，寫成4x。','4x',penRow(4),2000],
- ['「平分給2人」，就是除以2，16除以2，空格除以2，寫成2分之x。','x÷2 ＝ [x/2]',penRow(5),2200],
- ['看綠色那一行：只要會用數字寫，換成空格、換成x，寫法完全一樣。','',null,1600]]);
-LS('e6a','代入：知道 x，就能算出來','一枝筆 x 元，買3枝筆和一本15元的筆記本。如果一枝筆16元，一共多少元？',()=>cd73(['一共：3x＋15','x 換成 16','3×16＋15','＝48＋15＝63'],{big:1}),[
+ ...sfLines,
+ ['把剛剛的式子全部列出來：3x，3x加15，3x加8，3x減5，100減3x，2分之3x。',null,r=>figSwap(r,cd73(['買3枝筆：3x','再買15元筆記本：3x＋15','貴8元：3x＋8','便宜5元：3x−5','付100元找回：100−3x','2人平分：[3x/2]']).replace('class="cd73"','class="cd73 g2"'),'一枝筆 x 元，把句子寫成式子'),2400],
+ ['一個一個看：買3枝筆是3x。','3x',r=>cdOn73(r,0),1200],
+ ['再買15元的筆記本，加15。','3x＋15',r=>cdOn73(r,1),1300],
+ ['貴8元，加8；便宜5元，減5。','3x＋8　3x−5',r=>{cdOn73(r,2);later(()=>cdOn73(r,3),900)},1800],
+ ['付100元找回，用100減3x；2人平分，除以2。','100−3x　[3x/2]',r=>{cdOn73(r,4);later(()=>cdOn73(r,5),900)},1900],
+ ['只要先會用數字寫，換成空格、換成x，寫法完全一樣。','',null,1600]]);
+/* 練習：自己寫式子（都用 3x，停一下再說答案） */
+const PQ=[
+ {q:'一盒餅乾x元，買3盒餅乾，再買一瓶20元的牛奶，一共多少元？',g:[[{e:'🍪',n:'餅乾',t:'x元'},{e:'🍪',n:'餅乾',t:'x元'},{e:'🍪',n:'餅乾',t:'x元'}],'＋',[{e:'🥛',n:'牛奶',t:'20元'}]],a:'3x＋20',s:'3盒餅乾是3x，再加20元的牛奶，寫成3x加20。'},
+ {q:'一顆蘋果x元，拿50元去買3顆蘋果，可以找回多少元？',g:[[{e:'💵',n:'付錢',t:'50元'}],'−',[{e:'🍎',n:'蘋果',t:'x元'},{e:'🍎',n:'蘋果',t:'x元'},{e:'🍎',n:'蘋果',t:'x元'}]],a:'50−3x',s:'3顆蘋果是3x，找回的錢是50減3x。'},
+ {q:'一個麵包x元，一盒蛋糕比3個麵包的錢貴30元，蛋糕多少元？',g:[[{e:'🍞',n:'麵包',t:'x元'},{e:'🍞',n:'麵包',t:'x元'},{e:'🍞',n:'麵包',t:'x元'}],'＋',[{e:'➕',n:'貴30元',t:'30元'}]],a:'3x＋30',s:'3個麵包是3x，蛋糕貴30元，用加，寫成3x加30。'},
+ {q:'一本故事書x元，買3本故事書的錢由4個人平分，每人出多少元？',g:[[{e:'📕',n:'故事書',t:'x元'},{e:'📕',n:'故事書',t:'x元'},{e:'📕',n:'故事書',t:'x元'}],'÷',[{e:'👦',n:'人'},{e:'👧',n:'人'},{e:'👦',n:'人'},{e:'👧',n:'人'}]],a:'[3x/4]',s:'3本故事書是3x，4個人平分，除以4，寫成4分之3x。'}];
+LS('e6a','練習：自己寫式子','看圖和題目，自己寫出式子。',()=>sfFig(PQ[0].g,null),
+ PQ.flatMap((o,i)=>[[`第${i+1}題：${o.q}`,null,r=>figSwap(r,sfFig(o.g,null),o.q),900],['想一想……',null,null,2600],[`答案：${o.s}`,o.a,null,1700]]));
+LS('e7a','代入：知道 x，就能算出來','一枝筆 x 元，買3枝筆和一本15元的筆記本。如果一枝筆16元，一共多少元？',()=>cd73(['一共：3x＋15','x 換成 16','3×16＋15','＝48＋15＝63'],{big:1}),[
  ['買3枝筆和一本15元的筆記本，一共是3x加15元。','3x＋15',r=>cdOn73(r,0),1300],
  ['一枝筆16元，就把x換成16，就像把空格填上16。這叫做代入。','x＝16',r=>cdOn73(r,1),1500],
  ['3x就是3乘以x，變成3乘以16。','3×16＋15',r=>cdOn73(r,2),1200],
  ['3乘以16等於48，再加15，等於63。一共63元，和第3段、第4段算的一樣。','3×16＋15＝48＋15＝63',r=>cdOn73(r,3),1700]]);
-LS('e19a','重要的話','',()=>cd73(['x 就是國小的□，也是一個箱子裡的數','先用數字寫，再換成□，最後換成 x','3x 就是 3×x，數字寫前面','等號：兩邊一樣多，像天平','比……多用加，比……少用減，幾倍用乘，平分用除'],{big:1}),[
+LS('e19a','重要的話','',()=>cd73(['x 就是國小的□，也是一個箱子裡的數','先用數字寫，再換成□，最後換成 x','3x 就是 3×x，數字寫前面','等號：兩邊一樣多，像天平','貴、多用加；便宜、少用減；找錢用減；平分用除'],{big:1}),[
  ['第一，x就是國小的空格，也是一個箱子裡的數，我們還不知道它是多少。','',r=>cdOn73(r,0),1300],
  ['第二，不會寫式子的時候，先用數字寫，再換成空格，最後換成x。','',r=>cdOn73(r,1),1400],
  ['第三，3x就是3乘以x，乘號不寫，數字寫在前面。','',r=>cdOn73(r,2),1200],
  ['第四，等號是兩邊一樣多，就像平的天平。','',r=>cdOn73(r,3),1200],
- ['第五，比多少用加，比少多少用減，幾倍用乘，平分用除。','',r=>cdOn73(r,4),1400]]);
+ ['第五，比較貴、比較多用加，比較便宜、比較少用減，找錢用減，平分用除。','',r=>cdOn73(r,4),1400]]);
 /* ---------- 第2節 ---------- */
 LS('f1a','同樣的東西才能數在一起','化簡：3x＋2＋2x＋4',()=>bkFig([{lab:'3x＋2',x:3,c:2},{lab:'2x＋4',x:2,c:4}]),[
  ['3x加2，就是3箱糖果和2顆糖果；2x加4，就是2箱糖果和4顆糖果。','3x＋2＋2x＋4',null,1500],
@@ -4041,6 +4087,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #bankOv .bk-op i{font-style:normal;flex:none;width:1.8em;height:1.8em;border-radius:50%;background:#e7f5ff;color:#1864ab;display:flex;align-items:center;justify-content:center;font-weight:800}
 #bankOv .bk-op.ok{border-color:#2f9e44;background:#ebfbee}#bankOv .bk-op.ok i{background:#2f9e44;color:#fff}
 #bankOv .bk-op.bad{border-color:#e03131;background:#fff5f5}#bankOv .bk-op.bad i{background:#e03131;color:#fff}
+#bankOv .bk-fig{margin-top:.5em;overflow-x:auto}
 #bankOv .bk-ex{display:none;margin-top:.7em;background:#fff9db;border:2px dashed #fab005;border-radius:12px;padding:.6em .8em;line-height:1.65}
 #bankOv .bk-ex.on{display:block}#bankOv .bk-ex b{color:#e67700}
 #bankOv .bk-bot{display:flex;flex-wrap:wrap;gap:.4em;padding:.5em .6em;background:#fff;box-shadow:0 -2px 6px #0001;justify-content:center}
@@ -4062,15 +4109,16 @@ ov.innerHTML=`<div class="bk-top"><button class="btn" data-k="close">← 回名�
 const host=document.getElementById('class')||document.body;host.appendChild(ov);
 const $o=s=>ov.querySelector(s);
 let done=false;const SAY=a=>speakSeq(a.map(bankSay));
+const figSay=q=>q.f&&window.bankFigSay?bankFigSay(q.f):'';
 function optSay(q){return '選項A，'+q.o[0]+'；B，'+q.o[1]+'；C，'+q.o[2]+'；D，'+q.o[3]+'。'}
 function score(){const v=Object.values(st.res),ok=v.filter(x=>x==='ok').length;$o('.bk-score').textContent=`一共${BANK.length}題　已作答${v.length}題　答對${ok}題`}
 function show(i,quiet){st.i=(i+BANK.length)%BANK.length;save();done=false;const q=BANK[st.i];
   $o('.bk-no').textContent=`第 ${st.i+1} 題 ／ 共 ${BANK.length} 題`;
-  $o('.bk-q').innerHTML=H(q.q);
+  $o('.bk-q').innerHTML=H(q.q)+(q.f&&window.bankFig?'<div class="bk-fig">'+bankFig(q.f)+'</div>':'');
   $o('.bk-opts').innerHTML=q.o.map((t,k)=>`<button class="bk-op" data-o="${k}"><i>${LT[k]}</i><span>${H(t)}</span></button>`).join('');
   $o('.bk-ex').classList.remove('on');$o('.bk-ex').innerHTML=`<b>答案是 ${q.a}</b><br>${H(q.e)}`;
   $o('.bk-body').scrollTop=0;score();
-  if(!quiet)SAY(['第'+(st.i+1)+'題。',q.q,optSay(q)])}
+  if(!quiet)SAY(['第'+(st.i+1)+'題。',q.q,figSay(q),optSay(q)].filter(Boolean))}
 function reveal(k){if(done)return;done=true;const q=BANK[st.i],ans=LT.indexOf(q.a);
   ov.querySelectorAll('.bk-op').forEach((b,j)=>{if(j===ans)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
   $o('.bk-ex').classList.add('on');
@@ -4087,7 +4135,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(k==='grid'){grid();return}
   if(k==='prev')show(st.i-1);else if(k==='next')show(st.i+1);
   else if(k==='show')reveal(null);
-  else if(k==='say'){const q=BANK[st.i];SAY(done?['第'+(st.i+1)+'題。',q.q,optSay(q),'答案是'+q.a+'。',q.e]:['第'+(st.i+1)+'題。',q.q,optSay(q)])}});
+  else if(k==='say'){const q=BANK[st.i];SAY((done?['第'+(st.i+1)+'題。',q.q,figSay(q),optSay(q),'答案是'+q.a+'。',q.e]:['第'+(st.i+1)+'題。',q.q,figSay(q),optSay(q)]).filter(Boolean))}});
 function openBank(){try{lessonStop()}catch(e){}try{TTS.stop()}catch(e){}ov.classList.add('on');show(st.i)}
 function closeBank(){try{TTS.stop()}catch(e){}ov.classList.remove('on');$o('.bk-grid').classList.remove('on')}
 window.openBank=openBank;window.closeBank=closeBank;
