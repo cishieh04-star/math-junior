@@ -3514,27 +3514,48 @@ function brInner(t,fs){const m=String(t).match(/^([^\[]*)\[([^\/\]]+)\/([^\]]+)\
   const w0=twd0(m[1],fs),wf=Math.max(twd0(m[2],fs*.7),twd0(m[3],fs*.7))+6,W=w0+wf,x0=-W/2;
   return (m[1]?`<text x="${f1(x0+w0/2)}" y="0" text-anchor="middle" font-size="${fs}" font-weight="900">${esc(m[1])}</text>`:'')+`<text x="${f1(x0+w0+wf/2)}" y="${f1(-fs*.42)}" text-anchor="middle" font-size="${fs*.7}" font-weight="900">${esc(m[2])}</text><line x1="${f1(x0+w0+2)}" x2="${f1(x0+W-2)}" y1="${f1(-fs*.3)}" y2="${f1(-fs*.3)}" stroke="currentColor" stroke-width="2.5"/><text x="${f1(x0+w0+wf/2)}" y="${f1(fs*.32)}" text-anchor="middle" font-size="${fs*.7}" font-weight="900">${esc(m[3])}</text>`}
 function brLay(B){const fs=B.fs,gap=10,all=[...B.L,{t:'＝',eq:1},...B.R];const w=all.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let x=210-w/2;all.forEach(x0=>{const ww=twd(x0.t,fs);x0.nx=x+ww/2;x+=ww+gap})}
+const BY=150,BH=230;
 function brFig(L,R,o){o=o||{};const id=++BRID,fs=o.fs||34;const B={L:L.map(t=>({t})),R:R.map(t=>({t})),fs,n:0};BR[id]=B;brLay(B);
   let s='<path class="brg" d="" fill="none" stroke="#adb5bd" stroke-width="3" stroke-dasharray="6 5"/>';[...B.L,{t:'＝',eq:1,nx:0},...B.R].forEach(x=>{});
   const eqX=B.L.length?null:null;
-  [...B.L,...B.R].forEach(x=>{x.id=B.n++;s+=`<g class="brt" data-i="${x.id}" transform="translate(${f1(x.nx)},110)" fill="${K9.ink}" style="color:${K9.ink}">${brInner(x.t,fs)}</g>`;x.x=x.nx});
+  [...B.L,...B.R].forEach(x=>{x.id=B.n++;s+=`<g class="brt" data-i="${x.id}" transform="translate(${f1(x.nx)},${BY})" fill="${K9.ink}" style="color:${K9.ink}">${brInner(x.t,fs)}</g>`;x.x=x.nx});
   const all=[...B.L,{t:'＝'},...B.R];brLay(B);const e=[...B.L,{t:'＝',eq:1},...B.R];let ex=0;{const fs2=fs,gap=10;const w=e.reduce((a,x)=>a+twd(x.t,fs2)+gap,0)-gap;let xx=210-w/2;e.forEach(x=>{const ww=twd(x.t,fs2);if(x.eq)ex=xx+ww/2;xx+=ww+gap})}
-  s+=`<text class="breq" opacity="${B.R.length?1:0}" x="${f1(ex)}" y="110" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${K9.b}">＝</text>`;
-  if(o.title)s+=tx(210,40,o.title,{fs:20,col:K9.v});
-  return `<svg class="ag br73" viewBox="0 0 420 170" data-id="${id}">${s}<g class="brn"></g></svg>`}
+  s+=`<text class="breq" opacity="${B.R.length?1:0}" x="${f1(ex)}" y="${BY}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${K9.b}">＝</text>`;
+  if(o.title)s+=tx(210,24,o.title,{fs:20,col:K9.v});
+  return `<svg class="ag br73" viewBox="0 0 420 ${BH}" data-id="${id}">${s}<g class="brn"></g></svg>`}
 const brSv=r=>r&&r.querySelector('svg.br73');
 function brRe(sv,B,ms,mv){brLay(B);const fs=B.fs,gap=10,e=[...B.L,{t:'＝',eq:1},...B.R];const w=e.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let xx=210-w/2,ex=0;e.forEach(x=>{const ww=twd(x.t,fs);if(x.eq)ex=xx+ww/2;xx+=ww+gap});
   const eqE=sv.querySelector('.breq'),ex0=+eqE.getAttribute('x');eqE.setAttribute('opacity',B.R.length?1:0);
-  anim(ms,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));[...B.L,...B.R].forEach(x=>{const el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(!el)return;el.setAttribute('transform',`translate(${f1(x.x+(x.nx-x.x)*k)},${f1(110-(x===mv?70*Math.sin(Math.PI*k):0))})`)})},()=>{[...B.L,...B.R].forEach(x=>x.x=x.nx)})}
+  anim(ms,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));[...B.L,...B.R].forEach(x=>{const el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(!el)return;el.setAttribute('transform',`translate(${f1(x.x+(x.nx-x.x)*k)},${f1(BY-(x===mv?70*Math.sin(Math.PI*k):0))})`)})},()=>{[...B.L,...B.R].forEach(x=>x.x=x.nx)})}
 /* 把第 i 項從 from 邊搬到另一邊，換成 nt（例如 ＋2 → −2） */
-function brMove(r,from,i,nt,ms){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],to=from==='L'?'R':'L';const x=B[from].splice(i,1)[0];B[to].push(x);ms=ms||2400;const t0=x.t;x.t=nt;
-  const el=sv.querySelector(`.brt[data-i="${x.id}"]`);el.setAttribute('fill',K9.r);el.style.color=K9.r;brRe(sv,B,ms,x);later(()=>{el.innerHTML=brInner(nt,B.fs);tap8()},ms/2);later(()=>brTrim(sv,B),ms+80);animHold(ms+900)}
+function brMove(r,from,i,nt,ms){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],to=from==='L'?'R':'L';const x=B[from].splice(i,1)[0];B[to].push(x);ms=ms||4400;const t0=x.t;x.t=nt;
+  brLay(B);const fs=B.fs,gap=10,e=[...B.L,{t:'＝',eq:1},...B.R];const w=e.reduce((a,y)=>a+twd(y.t,fs)+gap,0)-gap;let xx=210-w/2,ex=0;e.forEach(y=>{const ww=twd(y.t,fs);if(y.eq)ex=xx+ww/2;xx+=ww+gap});
+  const eqE=sv.querySelector('.breq'),ex0=+eqE.getAttribute('x'),el=sv.querySelector(`.brt[data-i="${x.id}"]`);
+  el.setAttribute('fill',K9.r);el.style.color=K9.r;el.innerHTML=`<g class="fl">${brInner(t0,fs)}</g>`;
+  /* 先畫出等號橋：從這一項的位置，跨過等號，到另一邊 */
+  const x1=x.x,x2=x.nx,H=85,yb=BY+2,bx=ex0;const g=sv.querySelector('.brn');
+  /* 等號橋：從這一項走到等號正上方（最高點），再走下去到另一邊 */
+  const bridge=`<g class="bridge" opacity="0"><path d="M${f1(x1)} ${yb} Q ${f1(x1)} ${f1(yb-H-12)} ${f1(bx)} ${f1(yb-H-12)} Q ${f1(x2)} ${f1(yb-H-12)} ${f1(x2)} ${yb}" fill="none" stroke="#f08c00" stroke-width="4" stroke-dasharray="9 6"/><path d="M${f1(x2-9)} ${yb-12} L${f1(x2)} ${yb} L${f1(x2+9)} ${yb-12}" fill="none" stroke="#f08c00" stroke-width="4"/>${tx(bx,BY+38,'⬆ 等號橋',{fs:17,col:'#e8590c'})}</g>`;
+  g.insertAdjacentHTML('beforeend',bridge);const bg=g.lastElementChild;anim(500,t=>bg.setAttribute('opacity',t.toFixed(2)));tap8();
+  const others=[...B.L,...B.R].filter(y=>y!==x);
+  const up=ms*.33,hold=1700,down=ms*.36;
+  /* 1. 只有這一項動：慢慢走上橋，停在等號正上方 */
+  later(()=>anim(up,t=>{const k=ease(t);el.setAttribute('transform',`translate(${f1(x1+(bx-x1)*k)},${f1(BY-(H)*Math.sin(Math.PI/2*k))})`)}),600);
+  /* 2. 在等號正上方：準備換號，符號翻過來 */
+  later(()=>{const fl=el.querySelector('.fl');const s0=t0[0],s1=nt[0];
+    g.insertAdjacentHTML('beforeend',`<g class="flip">${tx(210,BY+68,`在等號上面：${s0} 翻過來變 ${s1}`,{fs:19,col:K9.r})}</g>`);
+    anim(420,t=>fl&&fl.setAttribute('transform',`scale(${(1-t).toFixed(2)},1)`),()=>{el.innerHTML=`<g class="fl" transform="scale(0,1)">${brInner(nt,fs)}</g>`;const f2=el.querySelector('.fl');tap8();anim(420,t=>f2.setAttribute('transform',`scale(${t.toFixed(2)},1)`))})},600+up+200);
+  /* 3. 走下橋到另一邊，其他的字一起排好 */
+  later(()=>anim(down,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));others.forEach(y=>{const q=sv.querySelector(`.brt[data-i="${y.id}"]`);if(q)q.setAttribute('transform',`translate(${f1(y.x+(y.nx-y.x)*k)},${BY})`)});
+      el.setAttribute('transform',`translate(${f1(bx+(x2-bx)*k)},${f1(BY-H*Math.cos(Math.PI/2*k))})`)},
+    ()=>{[...B.L,...B.R].forEach(y=>y.x=y.nx);const f=g.querySelector('.flip');if(f)f.remove();brTrim(sv,B)}),600+up+hold);
+  animHold(600+up+hold+down+700)}
 function brTrim(sv,B){let ch=0;['L','R'].forEach(sd=>{const f=B[sd][0];if(f&&/^＋/.test(f.t)){f.t=f.t.slice(1);const el=sv.querySelector(`.brt[data-i="${f.id}"]`);if(el)el.innerHTML=brInner(f.t,B.fs);ch=1}});if(ch)brRe(sv,B,500)}
 /* 某一項換成新的字（例如變號、合併） */
 function brSet(r,sd,i,nt,col){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],x=B[sd][i];const el=sv.querySelector(`.brt[data-i="${x.id}"]`);el.innerHTML=brInner(nt,B.fs);x.t=nt;el.setAttribute('fill',col||K9.r);el.style.color=col||K9.r;tap8();brRe(sv,B,700);animHold(900)}
 /* 整個換成新的一行 */
 function brNew(r,L,R,o){const sv=brSv(r);if(!sv)return;const h=brFig(L,R,o);anim(400,t=>sv.setAttribute('opacity',(1-t).toFixed(2)),()=>{sv.outerHTML=h;const n=brSv(r);n.setAttribute('opacity','0');anim(500,t=>n.setAttribute('opacity',t.toFixed(2)))});animHold(1100)}
-function brNote(r,t,col){const sv=brSv(r);if(!sv)return;const g=sv.querySelector('.brn');g.innerHTML=tx(210,158,t,{fs:18,col:col||K9.v});animHold(500)}
+function brNote(r,t,col){const sv=brSv(r);if(!sv)return;const g=sv.querySelector('.brn');g.innerHTML=tx(210,BH-12,t,{fs:18,col:col||K9.v});animHold(500)}
 
 /* ---------- 倒著拆禮物（兩排方塊） ---------- */
 function chFig(rows){let i=0;return `<div class="ch73">${rows.map(rw=>`<div class="chr">${rw.lab?`<span class="chl">${tokH(rw.lab)}</span>`:''}${rw.items.map(it=>`<span class="${it[0]==='>'?'cha':'chb'}" data-i="${i++}">${it[0]==='>'?`<small>${tokH(it.slice(1))}</small>➜`:tokH(it)}</span>`).join('')}</div>`).join('')}</div>`}
@@ -3597,11 +3618,23 @@ LS('e4a','同一個式子，用國中的方法算：移項','解方程式：3x�
  ['等號的意思是兩邊一樣多，就像平的天平。左邊是3枝筆的錢再加15元，右邊是63元。','左邊 ＝ 右邊',null,1800],
  ['我們想讓3x自己留在左邊，就要把加15拿掉。可是只拿掉左邊的15，天平就歪了，所以兩邊都要減15。','3x＋15−15 ＝ 63−15',r=>brNew(r,['3x','＋15','−15'],['63','−15']),2300],
  ['左邊：加15再減15，剛好抵銷，不見了。右邊：多了一個減15。','3x ＝ 63−15',r=>brNew(r,['3x'],['63','−15']),2000],
- ['看起來就像：加15從等號的左邊，走過等號橋，搬到右邊，就變成了減15。這就叫做移項。','＋15 過橋 → −15',r=>{brNew(r,['3x','＋15'],['63']);later(()=>brMove(r,'L',1,'−15'),900);later(()=>brNote(r,'＋15 過橋 → −15'),3600)},4200],
+ ['我們把剛剛的事情慢慢再看一次：回到3x加15等於63。','3x＋15 ＝ 63',r=>brNew(r,['3x','＋15'],['63']),1800],
+ ['看起來就像：加15從等號的左邊，走上等號橋，在橋上翻一個身，加號變成減號，走到右邊，就變成了減15。這就叫做移項。','＋15 過橋 → −15',r=>later(()=>brMove(r,'L',1,'−15'),300),4600],
  ['箭頭的意思很簡單：一個數從等號的一邊搬到另一邊，加變減，減變加。因為這就是兩邊同時做一樣的事。','＋ 過橋變 −　　− 過橋變 ＋',null,2200],
+ ['再多看幾個過橋的例子。第一個：x加5，等於12。','x＋5 ＝ 12',r=>brNew(r,['x','＋5'],['12'],{title:'例1　x＋5 ＝ 12'}),1800],
+ ['加5走上等號橋，在橋上，加號翻過來變成減號，走到右邊，變成減5。','＋5 過橋 → −5',r=>later(()=>brMove(r,'L',1,'−5'),300),4600],
+ ['所以x等於12減5，等於7。','x ＝ 12−5 ＝ 7',r=>brNew(r,['x'],['7'],{title:'例1　x＝12−5＝7'}),1800],
+ ['第二個：x減5，等於3。','x−5 ＝ 3',r=>brNew(r,['x','−5'],['3'],{title:'例2　x−5 ＝ 3'}),1500],
+ ['減5走上等號橋，在橋上，減號翻過來變成加號，走到右邊，變成加5。','−5 過橋 → ＋5',r=>later(()=>brMove(r,'L',1,'＋5'),300),4600],
+ ['所以x等於3加5，等於8。','x ＝ 3＋5 ＝ 8',r=>brNew(r,['x'],['8'],{title:'例2　x＝3＋5＝8'}),1800],
+ ['第三個：x加9，等於20。你先想一想，加9過橋會變成什麼？','x＋9 ＝ 20',r=>brNew(r,['x','＋9'],['20'],{title:'例3　x＋9 ＝ 20'}),2200],
+ ['想一想……',null,null,2400],
+ ['加9過橋，變成減9。x等於20減9，等於11。','＋9 過橋 → −9',r=>later(()=>brMove(r,'L',1,'−9'),300),4600],
+ ['回到我們的題目：3x加15等於63，加15過橋變成減15，3x等於63減15。','3x ＝ 63−15',r=>brNew(r,['3x'],['63','−15'],{title:'3x＋15 ＝ 63'}),2200],
  ['63減15等於48，所以3x等於48。這一步，和倒著算的第一步，63減15等於48，一模一樣！','3x ＝ 48',r=>brNew(r,['3x'],['48']),2000],
  ['3x就是3乘以x，也就是3枝筆的錢。','3x ＝ 3×x',r=>brNew(r,['3×x'],['48']),1500],
- ['乘以3從左邊走過等號橋，搬到右邊，就變成除以3。因為兩邊同時除以3，等號還是成立。','×3 過橋 → ÷3',r=>{brNew(r,['x'],['48÷3']);later(()=>brNote(r,'×3 過橋 → ÷3'),900)},2300],
+ ['把3x寫成x乘以3。','x×3 ＝ 48',r=>brNew(r,['x','×3'],['48']),1500],
+ ['乘以3走上等號橋，在橋上，乘號翻過來變成除號，走到右邊，就變成除以3。因為兩邊同時除以3，等號還是成立。','×3 過橋 → ÷3',r=>later(()=>brMove(r,'L',1,'÷3'),300),4800],
  ['48除以3，等於16。所以x等於16，和倒著算的第二步，48除以3等於16，也一模一樣！','x ＝ 48÷3 ＝ 16',r=>brNew(r,['x'],['16']),2000],
  ['驗算：把x換成16，3乘以16是48，再加15，是63。和右邊一樣，答對了！','3×16＋15 ＝ 48＋15 ＝ 63 ✔',null,2000],
  ['國中為了方便，用英文字母x代替空格，寫成3x加15等於63，x等於16。移項，其實就是把國小的倒著算，寫得更整齊。','3x＋15＝63　x＝16',null,2200]]);
@@ -4820,7 +4853,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>.snav{display:flex;gap:calc
 
 /* ===== SENTNAV END ===== */</script>
 <!-- FITSAY START：說明文字太長時自動縮小字體，不會被遮住 -->
-<style>.les-say{align-items:safe center!important}</style>
+<style>.les-say{align-items:safe center!important}#snList{display:none!important}</style>
 <script>(function(){
 function fit(e){if(!e||!e.clientHeight)return;e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize),n=0;
   while(e.scrollHeight>e.clientHeight+2&&n<25&&fs>11){fs*=0.93;e.style.fontSize=fs+'px';n++}}
