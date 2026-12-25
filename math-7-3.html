@@ -3632,6 +3632,29 @@ LS('e3a','從數字到□，再到x','買3枝筆，再買一本15元的筆記本
  ['到了國中，為了方便，我們常用英文字母x來代替空格。3乘以x，乘號不寫，寫成3x。','3×□ → 3×x → 3x',r=>cdOn73(r,4),2000],
  ['所以式子變成：3x加15，等於63。x就是空格，答案一樣是16。','3x＋15＝63　x＝16',null,1800],
  ['記住：x沒有什麼可怕，它就是國小的那個空格。','x 就是 □',null,1400]]);
+/* ---------- 兩邊都乘以 1/3 的天平圖 ---------- */
+function t3Row(toks,y,fs){fs=fs||30;const g=10,w=toks.reduce((a,t)=>a+twd(t,fs)+g,0)-g;let x=210-w/2,s='';toks.forEach(t=>{const ww=twd(t,fs);const c=t==='＝'?K9.b:(/1\/3/.test(t)?K9.r:K9.ink);s+=`<g transform="translate(${f1(x+ww/2)},${y})" fill="${c}" style="color:${c}">${brInner(t,fs)}</g>`;x+=ww+g});return s}
+function t3Fig(){let s=`<g class="t3eq">${t3Row(['3x','＝','48'],44)}</g>`;
+  s+=`<path d="M210 184 L192 214 L228 214 Z" fill="#868e96"/><g class="t3bal"><line x1="30" y1="182" x2="390" y2="182" stroke="#495057" stroke-width="6" stroke-linecap="round"/>`;
+  [0,1,2].forEach(i=>{const x=46+i*52;s+=`<g class="t3l" data-i="${i}"><rect x="${x}" y="128" width="44" height="50" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="3"/><text x="${x+22}" y="162" text-anchor="middle" font-size="24" font-weight="900" fill="${K9.ink}">x</text><text class="t3n" x="${x+22}" y="120" text-anchor="middle" font-size="16" font-weight="900" fill="#f08c00" opacity="0">第${i+1}份</text></g>`});
+  s+=`<g class="t3big"><rect x="248" y="128" width="148" height="50" rx="8" fill="#d0ebff" stroke="${K9.b}" stroke-width="3"/><text x="322" y="162" text-anchor="middle" font-size="26" font-weight="900" fill="${K9.ink}">48元</text></g>`;
+  [0,1,2].forEach(i=>{const x=248+i*52;s+=`<g class="t3r" data-i="${i}" opacity="0"><rect x="${x}" y="128" width="44" height="50" rx="8" fill="#d0ebff" stroke="${K9.b}" stroke-width="3"/><text x="${x+22}" y="161" text-anchor="middle" font-size="20" font-weight="900" fill="${K9.ink}">16</text><text x="${x+22}" y="120" text-anchor="middle" font-size="16" font-weight="900" fill="${K9.b}">第${i+1}份</text></g>`});
+  s+='</g>';s+=tx(124,230,'3枝筆',{fs:17,col:'#e8590c'})+tx(322,230,'48元',{fs:17,col:K9.b})+`<g class="t3msg"></g>`;
+  return `<svg class="ag t3" viewBox="0 0 420 240">${s}</svg>`}
+const t3Sv=r=>r&&r.querySelector('svg.t3');
+/* 只動左邊：左邊兩份變淡，天平歪一邊，再回復 */
+function t3Tilt(r){const sv=t3Sv(r);if(!sv)return;const b=sv.querySelector('.t3bal'),L=[...sv.querySelectorAll('.t3l')];
+  later(()=>{[L[1],L[2]].forEach(e=>anim(700,k=>e.setAttribute('opacity',(1-.85*k).toFixed(2))));tap8()},300);
+  later(()=>anim(1200,k=>b.setAttribute('transform',`rotate(${f1(12*ease(k))} 210 182)`)),1200);
+  later(()=>{anim(900,k=>b.setAttribute('transform',`rotate(${f1(12*(1-ease(k)))} 210 182)`));[L[1],L[2]].forEach(e=>anim(900,k=>e.setAttribute('opacity',(.15+.85*k).toFixed(2))))},4200);animHold(5400)}
+function t3Eq(r,toks){const sv=t3Sv(r);if(!sv)return;const g=sv.querySelector('.t3eq');anim(350,k=>g.setAttribute('opacity',(1-k).toFixed(2)),()=>{g.innerHTML=t3Row(toks,44,toks.length>5?24:30);anim(450,k=>g.setAttribute('opacity',k.toFixed(2)))});tap8();animHold(1000)}
+function t3Msg(r,t,col){const sv=t3Sv(r);if(sv)sv.querySelector('.t3msg').innerHTML=tx(210,100,t,{fs:18,col:col||K9.v})}
+function t3Count(r){const sv=t3Sv(r);if(!sv)return;sv.querySelectorAll('.t3l .t3n').forEach((e,i)=>later(()=>{e.setAttribute('opacity',1);tap8()},i*700));animHold(2300)}
+function t3Split(r){const sv=t3Sv(r);if(!sv)return;const big=sv.querySelector('.t3big'),rs=[...sv.querySelectorAll('.t3r')];
+  anim(600,k=>big.setAttribute('opacity',(1-k).toFixed(2)));rs.forEach((e,i)=>{e.setAttribute('transform','translate('+(52-i*52)+',0)');later(()=>{e.setAttribute('opacity',1);tap8();anim(800,k=>e.setAttribute('transform',`translate(${f1((52-i*52)*(1-ease(k)))},0)`))},500+i*900)});animHold(3500)}
+function t3Pick(r){const sv=t3Sv(r);if(!sv)return;const L=[...sv.querySelectorAll('.t3l')],R=[...sv.querySelectorAll('.t3r')];
+  [L[1],L[2],R[1],R[2]].forEach((e,i)=>later(()=>{tap8();anim(900,k=>e.setAttribute('opacity',(1-.82*k).toFixed(2)))},i*700));
+  later(()=>{[L[0],R[0]].forEach(e=>{const rc=e.querySelector('rect');rc.setAttribute('stroke-width','6');rc.setAttribute('stroke',K9.r)});tap8()},3200);animHold(4200)}
 LS('e4a','同一個式子，用國中的方法算：移項','解方程式：3x＋15＝63',()=>brFig(['3x','＋15'],['63'],{title:'3x＋15 ＝ 63'}),[
  ['剛剛我們用國小的倒著算：63減15等於48，48除以3等於16。現在用國中的方法，算同一個式子：3x加15，等於63。','3x＋15 ＝ 63',null,2200],
  ['等號的意思是兩邊一樣多，就像平的天平。左邊是3枝筆的錢再加15元，右邊是63元。','左邊 ＝ 右邊',null,1800],
@@ -3653,8 +3676,18 @@ LS('e4a','同一個式子，用國中的方法算：移項','解方程式：3x�
  ['回到我們的題目：3x加15等於63，加15過橋變成減15，3x等於63減15。','3x ＝ 63−15',r=>brNew(r,['3x'],['63','−15'],{title:'3x＋15 ＝ 63'}),2200],
  ['63減15等於48，所以3x等於48。這一步，和倒著算的第一步，63減15等於48，一模一樣！','3x ＝ 48',r=>brNew(r,['3x'],['48']),2000],
  ['3x就是3乘以x，也就是3枝筆的錢。','3x ＝ 3×x',r=>brNew(r,['3×x'],['48']),1500],
- ['把3x寫成x乘以3。','x×3 ＝ 48',r=>brNew(r,['x','×3'],['48']),1500],
- ['乘以3走上等號橋，在橋上，乘號翻過來變成除號，走到右邊，就變成除以3。因為兩邊同時除以3，等號還是成立。','×3 過橋 → ÷3',r=>later(()=>brMove(r,'L',1,'÷3'),300),4800],
+ ['3x等於48，意思是：3枝筆一共48元。我們畫成天平：左邊放3枝筆，右邊放48元，天平是平的，兩邊一樣多。','3x ＝ 48',r=>figSwap(r,t3Fig()),2600],
+ ['我們只想知道1枝筆是多少錢，也就是x。左邊有3份，第1份、第2份、第3份。','3份中的1份',r=>t3Count(r),2600],
+ ['3份只留下1份，就是乘以3分之1。3x乘以3分之1，就剩下1個x。','3x×[1/3] ＝ x',r=>{t3Eq(r,['3x','×[1/3]','＝','x']);t3Msg(r,'3份留1份 ＝ 乘以[1/3]'.replace('[1/3]','3分之1'))},2600],
+ ['可是，如果只有左邊乘以3分之1，左邊變少了，天平就歪了。所以右邊的48元，也要乘以3分之1。','兩邊都要乘以[1/3]',r=>{t3Msg(r,'只動左邊，天平會歪！',K9.r);t3Tilt(r)},5600],
+ ['怎麼把48元乘以3分之1呢？先把48元平分成3份，每一份是16元。','48 ＝ 16＋16＋16',r=>{t3Msg(r,'48元平分成3份');t3Split(r)},3800],
+ ['現在，左邊3份拿1份，右邊3份也拿1份。','左邊拿1份，右邊拿1份',r=>{t3Msg(r,'兩邊都只留第1份');t3Pick(r)},4400],
+ ['兩邊本來一樣多，每一份也一樣多。兩邊都只留3份中的1份，剩下的還是一樣多，天平還是平的。所以兩邊都乘以3分之1以後，等號依然成立。','1枝筆 ＝ 16元',r=>t3Msg(r,'天平還是平的：等號依然成立 ✔',K9.g),3000],
+ ['寫成式子：3x乘以3分之1，等於48乘以3分之1。','3x×[1/3] ＝ 48×[1/3]',r=>t3Eq(r,['3x','×[1/3]','＝','48','×[1/3]']),2400],
+ ['左邊：3x乘以3分之1，等於x。右邊：48乘以3分之1，就是48平分成3份，也就是48除以3，等於16。','x ＝ 48÷3 ＝ 16',r=>t3Eq(r,['x','＝','48÷3','＝','16']),2600],
+ ['你發現了嗎？乘以3分之1，和除以3，是一樣的。','×[1/3] 就是 ÷3',r=>t3Msg(r,'乘以3分之1 ＝ 除以3',K9.r),2000],
+ ['用移項的說法，就更快了。把3x寫成x乘以3。','x×3 ＝ 48',r=>figSwap(r,brFig(['x','×3'],['48'],{title:'3x ＝ 48'})),1800],
+ ['乘以3走上等號橋，在等號上面翻過來，乘號變成除號，走到右邊，就變成除以3。因為兩邊同時乘以3分之1，也就是同時除以3，等號還是成立。','×3 過橋 → ÷3',r=>later(()=>brMove(r,'L',1,'÷3'),300),5000],
  ['48除以3，等於16。所以x等於16，和倒著算的第二步，48除以3等於16，也一模一樣！','x ＝ 48÷3 ＝ 16',r=>brNew(r,['x'],['16']),2000],
  ['驗算：把x換成16，3乘以16是48，再加15，是63。和右邊一樣，答對了！','3×16＋15 ＝ 48＋15 ＝ 63 ✔',null,2000],
  ['國中為了方便，用英文字母x代替空格，寫成3x加15等於63，x等於16。移項，其實就是把國小的倒著算，寫得更整齊。','3x＋15＝63　x＝16',null,2200]]);
