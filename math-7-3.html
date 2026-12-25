@@ -3537,7 +3537,7 @@ function brMove(r,from,i,nt,ms){const sv=brSv(r);if(!sv)return;const B=BR[sv.dat
   const x1=x.x,x2=x.nx,H=85,yb=BY+2,bx=ex0;const g=sv.querySelector('.brn');
   /* 等號橋：從這一項走到等號正上方（最高點），再走下去到另一邊 */
   const bridge=`<g class="bridge" opacity="0"><path d="M${f1(x1)} ${yb} Q ${f1(x1)} ${f1(yb-H-12)} ${f1(bx)} ${f1(yb-H-12)} Q ${f1(x2)} ${f1(yb-H-12)} ${f1(x2)} ${yb}" fill="none" stroke="#f08c00" stroke-width="4" stroke-dasharray="9 6"/><path d="M${f1(x2-9)} ${yb-12} L${f1(x2)} ${yb} L${f1(x2+9)} ${yb-12}" fill="none" stroke="#f08c00" stroke-width="4"/>${tx(bx,BY+38,'⬆ 等號橋',{fs:17,col:'#e8590c'})}</g>`;
-  g.insertAdjacentHTML('beforeend',bridge);const bg=g.lastElementChild;anim(500,t=>bg.setAttribute('opacity',t.toFixed(2)));tap8();
+  g.querySelectorAll('.bridge,.flip').forEach(e=>e.remove());g.insertAdjacentHTML('beforeend',bridge);const bg=g.lastElementChild;anim(500,t=>bg.setAttribute('opacity',t.toFixed(2)));tap8();
   const others=[...B.L,...B.R].filter(y=>y!==x);
   const up=ms*.33,hold=1700,down=ms*.36;
   /* 1. 只有這一項動：慢慢走上橋，停在等號正上方 */
@@ -3582,10 +3582,13 @@ function brPop(r,L,R,mv,o){if(!r)return;o=o||{};r.querySelectorAll('.brpop').for
   const d=document.createElement('div');d.className='brpop';d.style.cssText='position:absolute!important;inset:0!important;margin:0!important;width:auto!important;height:auto!important;max-width:none!important;z-index:6;background:rgba(255,255,255,.97);display:flex;align-items:center;justify-content:center;border-radius:14px;opacity:0;transition:opacity .4s';
   d.innerHTML=brFig(L,R,o);r.appendChild(d);const sv=d.querySelector('svg');sv.style.cssText='width:100%!important;height:auto!important;max-height:100%!important;max-width:100%!important';
   requestAnimationFrame(()=>d.style.opacity='1');
-  const one=6200;let t=900;(mv||[]).forEach(m=>{later(()=>brMove(d,m[0],m[1],m[2]),t);t+=one});
+  const one=6200;let t=900;(mv||[]).forEach(m=>{if(typeof m==='function'){later(()=>m(d),t);t+=m.ms||3000}else{later(()=>brMove(d,m[0],m[1],m[2]),t);t+=one}});
   if(o.res){later(()=>brNew(d,o.res[0],o.res[1],o),t);t+=1800}
   const stay=o.stay||2200;animHold(t+stay);
   setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),450)},t+stay);return t+stay}
+const STEP9=(f,ms)=>{f.ms=ms;return f};
+/* 合併：先顯示整理前，再慢慢換成合併後 */
+function brComb(r,L,R,L2,R2,o){o=o||{};return brPop(r,L,R,[STEP9(d=>later(()=>brNew(d,L2,R2,o),1800),3800)],Object.assign({stay:2600},o))}
 function brNote(r,t,col){const sv=brSv(r);if(!sv)return;const g=sv.querySelector('.brn');g.innerHTML=tx(210,BH-12,t,{fs:18,col:col||K9.v});animHold(500)}
 
 /* ---------- 倒著拆禮物（兩排方塊） ---------- */
