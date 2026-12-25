@@ -4065,10 +4065,93 @@ LS('v3a','考前：平行線截截線','',()=>cd83(['L₁//L₂//L₃：AB：BC�
   .replace(/還回/g,'環回').replace(/長大/g,'掌大')
   .replace(/(\d)\(/g,'$1乘以括號').replace(/²/g,'的平方').replace(/⁴/g,'的四次方').replace(/·/g,'乘以').replace(/³/g,'的三次方').replace(/⟌/g,'').replace(/・/g,'乘以');
   return _sp(s).replace(/周長度/g,'周長').replace(/，+/g,'，').replace(/，([。！？])/g,'$1').replace(/(^|[^一二三四五六七八九十百千萬零第點])二(袋|份|顆|盒|瓶|枝|倍|樣|件|箱)/g,'$1兩$2')}}
+/* ========== 動畫 ========== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.zm93{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.zm93 svg{width:100%;height:100%;max-height:100%;display:block}
+.zm93 text{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.zm93 .zsfx{position:absolute;right:0;top:0;font-size:calc(var(--u)*.85);padding:.3em .6em;min-height:0;white-space:nowrap;background:#e7f5ff;color:#1864ab}
+.zm93 .zsfx.off{background:#f1f3f5;color:#868e96}
+</style>`);
+const zSfxT=()=>S.sfx?'🔊 音效：開':'🔇 音效：關';
+window.zSfx=b=>{S.sfx=!S.sfx;document.querySelectorAll('.zsfx').forEach(x=>{x.textContent=zSfxT();x.classList.toggle('off',!S.sfx)});tap8()};
+const zBox=(k,h)=>`<div class="zm93"><svg data-z="${k}" data-r="1" viewBox="0 0 400 300">${h}</svg><button class="btn zsfx${S.sfx?'':' off'}" onclick="zSfx(this)">${zSfxT()}</button></div>`;
+const zSv=r=>r&&r.querySelector('.zm93 svg');
+const zN=v=>{const x=Math.round(v*10)/10;return Number.isInteger(x)?String(x):x.toFixed(1)};
+const zT=(x,y,t,o)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs||17}" fill="${o.c||'#212529'}" text-anchor="${o.a||'middle'}">${t}</text>`;
+const zArc=(x,y,R,a,b,c,w)=>{const q=d=>[x+R*Math.cos(d*Math.PI/180),y-R*Math.sin(d*Math.PI/180)],p=q(a),s=q(b);return `<path d="M${x} ${y} L${p[0].toFixed(1)} ${p[1].toFixed(1)} A${R} ${R} 0 0 0 ${s[0].toFixed(1)} ${s[1].toFixed(1)} Z" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="${w||2}"/>`};
+const zUp=()=>tone(300,0,.5,'sine',.08,620),zDn=()=>tone(620,0,.5,'sine',.08,300),zHit=()=>{tone(660,0,.12,'triangle',.14);tone(990,.1,.2,'triangle',.14)};
+/* 1 頂點在平行線上移動：底一樣、高一樣，面積一樣 */
+function shH(ax,b){const u=30,B=70,y1=66,y2=216,C=B+b*u;
+  return `<path d="M10 ${y1} H390 M10 ${y2} H390" stroke="#868e96" stroke-width="2.5"/><polygon points="${ax.toFixed(1)},${y1} ${B},${y2} ${C.toFixed(1)},${y2}" fill="#a5d8ff" fill-opacity=".8" stroke="#1c7ed6" stroke-width="4" stroke-linejoin="round"/><line x1="${B}" y1="${y2}" x2="${C.toFixed(1)}" y2="${y2}" stroke="#2f9e44" stroke-width="7"/><line x1="${ax.toFixed(1)}" y1="${y1}" x2="${ax.toFixed(1)}" y2="${y2}" stroke="#e03131" stroke-width="3" stroke-dasharray="7 5"/>`
+  +zT(ax,y1-12,'A',{fs:20})+zT(B-14,y2+22,'B',{fs:20})+zT(C+14,y2+22,'C',{fs:20})+zT((B+C)/2,y2+26,'底 '+zN(b)+' 公分',{c:'#2b8a3e',fs:18})+zT(ax+8,(y1+y2)/2+30,'高 5 公分',{c:'#c92a2a',a:'start',fs:18})
+  +zT(200,y2+66,'面積 '+zN(b*5/2)+' 平方公分',{c:'#1864ab',fs:22})}
+function shGo(r,x1,b1,ms){const sv=zSv(r);if(!sv)return;const x0=+(sv.dataset.x||130),b0=+(sv.dataset.b||4);sv.dataset.x=x1;sv.dataset.b=b1;zUp();anim(ms,t=>{const e=t>=1?1:ease(t);sv.innerHTML=shH(x0+(x1-x0)*e,b0+(b1-b0)*e)},zHit)}
+LS('z1a','動畫：頂點移動，面積不變','兩條平行線之間的 △ABC，把 A 沿著平行線移動，面積會變嗎？',()=>zBox('sh',shH(130,4)),[
+ ['上下兩條線互相平行，距離都是5公分。三角形ABC的底是4公分，高是5公分。','底 4 公分，高 5 公分',null,1600],
+ ['三角形ABC的面積：4乘以5，除以2，等於10平方公分。','面積＝底×高÷2＝4×5÷2＝10',null,1600],
+ ['把點A沿著上面的線，慢慢往右移。三角形ABC變斜了。','',r=>shGo(r,280,4,5000),1500],
+ ['看，底還是4公分，高還是5公分，所以面積還是10平方公分。','4×5÷2＝10，面積不變',null,1600],
+ ['再把點A慢慢往左移。底和高都沒有變，面積還是10平方公分。','底一樣、高一樣 → 面積一樣',r=>shGo(r,40,4,6000),1600],
+ ['現在高不變，把底慢慢拉長成2倍。4乘以2，等於8公分。','底：4×2＝8（公分）',r=>shGo(r,40,8,5000),1500],
+ ['面積是8乘以5，除以2，等於20平方公分，也變成2倍。','8×5÷2＝20，20÷10＝2（倍）',null,1700],
+ ['所以，高一樣的三角形，底是幾倍，面積就是幾倍。','高一樣：面積比＝底邊比',null,1800]]);
+/* 2 平行線往下移：兩邊的比一直一樣 */
+const PL2={A:[118,40],B:[30,226],C:[372,226]};
+function plH(f,g,o){o=o||{};const {A,B,C}=PL2,at=(Q,t)=>[A[0]+(Q[0]-A[0])*t,A[1]+(Q[1]-A[1])*t],D=at(B,f),E=at(C,g),L=(a,b,c,w,x)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${x||''}/>`,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  let s=`<polygon points="${A} ${D} ${E}" fill="#ffec99" fill-opacity=".7"/>`+L(B,C,'#343a40',4)+L(D,B,'#74c0fc',6)+L(A,D,'#1864ab',6)+L(E,C,'#ffa94d',6)+L(A,E,'#d9480f',6);
+  if(o.grid)[1/3,2/3].forEach(t=>{const p=at(B,t),q=at(C,t);s+=L(p,q,'#2f9e44',3,'stroke-dasharray="7 5"')});
+  s+=L(D,E,o.bad?'#e03131':'#2f9e44',5);
+  const l=(p,t,c,k)=>zT(p[0]+(k?10:-9),p[1]+(k?-4:4),t,{c,a:k?'start':'end',fs:18});
+  if(o.grid){[1/6,.5,5/6].forEach(t=>{s+=l(at(B,t),'4','#1864ab')+l(at(C,t),'6','#d9480f',1)})}
+  else{const c=v=>zN(v);s+=l(mid(A,D),c(12*f),'#1864ab')+l(mid(D,B),c(12*(1-f)),'#1971c2')+l(mid(A,E),c(18*g),'#d9480f',1)+l(mid(E,C),c(18*(1-g)),'#e8590c',1)}
+  s+=zT(A[0],A[1]-12,'A',{fs:20})+zT(B[0]-4,B[1]+24,'B',{fs:20})+zT(C[0]+6,C[1]+24,'C',{fs:20})+zT(D[0]+15,D[1]-8,'D',{fs:18})+zT(E[0]-12,E[1]+24,'E',{fs:18});
+  return s+zT(200,282,o.grid?'每一段：AB 是 4 公分，AC 是 6 公分':`AD：DB＝${zN(12*f)}：${zN(12*(1-f))}　AE：EC＝${zN(18*g)}：${zN(18*(1-g))}`,{fs:18,c:'#1864ab'})}
+function plGo(r,f1,g1,ms,bad){const sv=zSv(r);if(!sv)return;const f0=+(sv.dataset.f||1/3),g0=+(sv.dataset.g||1/3);sv.dataset.f=f1;sv.dataset.g=g1;zUp();anim(ms,t=>{const e=t>=1?1:ease(t);sv.innerHTML=plH(f0+(f1-f0)*e,g0+(g1-g0)*e,{bad})},zHit)}
+function plSet(r,o){const sv=zSv(r);if(!sv)return;sv.innerHTML=plH(+(sv.dataset.f||1/3),+(sv.dataset.g||1/3),o);zHit();animHold(800)}
+LS('z2a','動畫：平行線往下移','‾DE//‾BC，‾AB＝12 公分、‾AC＝18 公分。‾DE 往下移，‾AD：‾DB 和 ‾AE：‾EC 還會一樣嗎？',()=>zBox('pl',plH(1/3,1/3)),[
+ ['DE平行BC。AB長12公分，AC長18公分。','DE//BC',null,1500],
+ ['現在AD是4公分，DB是8公分，4比8等於1比2。AE是6公分，EC是12公分，6比12也等於1比2。','4：8＝1：2，6：12＝1：2',null,1800],
+ ['讓DE一直和BC平行，慢慢往下移。看左邊和右邊的數字，一起在變。','',r=>plGo(r,.5,.5,5500),1500],
+ ['停下來看。6比6等於1比1，9比9也等於1比1。兩邊的比還是一樣。','6：6＝1：1，9：9＝1：1',null,1700],
+ ['再慢慢往下移。','',r=>plGo(r,2/3,2/3,4500),1200],
+ ['8比4等於2比1，12比6也等於2比1。兩邊的比還是一樣。','8：4＝2：1，12：6＝2：1',null,1700],
+ ['為什麼呢？畫出兩條和BC平行的線，把AB平分成3段，每一段4公分。AC也會被平分成3段，每一段6公分。','AB：12÷3＝4，AC：18÷3＝6',r=>plSet(r,{grid:1}),1900],
+ ['AB這邊往下走幾段，AC那邊也跟著走幾段，所以兩邊的比會一樣。','左邊走幾段，右邊就走幾段',null,1700],
+ ['如果把點E單獨往下移，DE就歪了，沒有平行。8比4，和15比3，就不一樣了。','8：4 ≠ 15：3 ✘',r=>plGo(r,2/3,15/18,4000,1),1800],
+ ['把點E慢慢移回來，DE又和BC平行了。所以，DE平行BC的時候，AD比DB，等於AE比EC。','DE//BC → AD：DB＝AE：EC',r=>plGo(r,2/3,2/3,4000),1900]]);
+/* 3 中點連線：小三角形搬 3 次，剛好鋪滿 */
+const MD={A:[165,36],B:[40,236],C:[360,236]};
+function mdH(st){const {A,B,C}=MD,m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],D=m(A,B),E=m(A,C),F=m(B,C),O=m(D,E),k=st.k,col=['#4dabf7','#ff922b','#69db7c','#da77f2'],P=`${A} ${D} ${E}`;
+  const pc=(tr,c,i)=>`<g transform="${tr}"><polygon points="${P}" fill="${c}" fill-opacity=".8" stroke="#343a40" stroke-width="2.5" stroke-linejoin="round"/></g>`;
+  let s=`<polygon points="${A} ${B} ${C}" fill="#fffbe6" stroke="#343a40" stroke-width="4" stroke-linejoin="round"/>`;
+  if(st.cut)s+=pc('',col[0]);
+  const c0=[(A[0]+D[0]+E[0])/3,(A[1]+D[1]+E[1])/3],n=(x,y,t)=>zT(x,y+6,t,{fs:20});
+  if(st.cut)s+=n(c0[0],c0[1]-14,'1');
+  [[B[0]-D[0],B[1]-D[1]],[C[0]-E[0],C[1]-E[1]]].forEach((v,i)=>{if(k[i]>0){s+=pc(`translate(${(v[0]*k[i]).toFixed(1)} ${(v[1]*k[i]).toFixed(1)})`,col[i+1])+n(c0[0]+v[0]*k[i],c0[1]+v[1]*k[i],i+2)}});
+  if(k[2]>0){const a=180*k[2],q=a*Math.PI/180,dx=c0[0]-O[0],dy=c0[1]-O[1];s+=pc(`rotate(${a.toFixed(1)} ${O[0]} ${O[1]})`,col[3])+n(O[0]+dx*Math.cos(q)-dy*Math.sin(q),O[1]+dx*Math.sin(q)+dy*Math.cos(q),'4')}
+  if(!st.cut||st.de)s+=`<line x1="${D[0]}" y1="${D[1]}" x2="${E[0]}" y2="${E[1]}" stroke="#e03131" stroke-width="5"/>`;
+  s+=zT(A[0],A[1]-12,'A',{fs:20})+zT(B[0]-14,B[1]+18,'B',{fs:20})+zT(C[0]+14,C[1]+18,'C',{fs:20})+zT(D[0]-16,D[1]+4,'D',{fs:20})+zT(E[0]+16,E[1]+4,'E',{fs:20})+zT(F[0],F[1]+26,'F',{fs:20});
+  s+=zT(O[0]+4,O[1]-9,'6 公分',{c:'#c92a2a',fs:18});
+  if(k[0]>=1)s+=zT((B[0]+F[0])/2,B[1]+26,'6 公分',{c:'#c92a2a',fs:18});if(k[1]>=1)s+=zT((F[0]+C[0])/2,B[1]+26,'6 公分',{c:'#c92a2a',fs:18});
+  return s}
+function mdGo(r,i,ms){const sv=zSv(r);if(!sv)return;zUp();anim(ms,t=>{sv.innerHTML=mdH({cut:1,k:[0,1,2].map(j=>j<i?1:j===i?(t>=1?1:Math.max(.001,ease(t))):0)})},zHit)}
+function mdSet(r,o){const sv=zSv(r);if(!sv)return;sv.innerHTML=mdH(o);zHit();animHold(800)}
+LS('z3a','動畫：小三角形鋪滿大三角形','D、E、F 是三邊的中點，‾DE＝6 公分。‾BC 是多少？△ADE 是 △ABC 的幾分之幾？',()=>zBox('md',mdH({k:[0,0,0]})),[
+ ['D、E、F是三角形ABC三條邊的中點。DE長6公分。','DE＝6 公分',null,1500],
+ ['看上面這個藍色的小三角形ADE，編號是1號。我們多剪幾張一樣的小三角形來搬。','',r=>mdSet(r,{cut:1,k:[0,0,0]}),1500],
+ ['2號小三角形，慢慢往左下搬，剛好蓋住左邊的角。所以BF和DE一樣長，也是6公分。','BF＝DE＝6（公分）',r=>mdGo(r,0,5000),1700],
+ ['3號小三角形，慢慢往右下搬，剛好蓋住右邊的角。所以FC也是6公分。','FC＝DE＝6（公分）',r=>mdGo(r,1,5000),1700],
+ ['BC等於6加6，等於12公分。所以DE是BC的一半。','BC＝6＋6＝12，DE＝[1/2]BC',null,1700],
+ ['小三角形搬下來的時候，方向沒有轉動，所以DE和BC平行。','DE//BC',null,1600],
+ ['中間還有一個空位。4號小三角形，慢慢轉半圈，剛好放進去。','',r=>mdGo(r,2,5500),1600],
+ ['大三角形ABC，剛好是4個一樣的小三角形。所以小三角形的面積，是大三角形的4分之1。','△ADE＝[1/4]△ABC',null,1900]]);
+
 ['a','b','c','d','e','w','v'].forEach(c=>{for(let n=1;n<=12;n++)if(LSTEP[c+n+'a'])LES_SET[c+n]=[c+n+'a']});
 ['a','b','c','d','e','w','v'].forEach(c=>{for(let n=1;n<=12;n++){const k=c+n;if(LES_SET[k])LES_NAME[k]=STEPNAME[k+'a']}});
 const SEC73=['三角形面積與底邊','平行線截比例線段','用比例判斷平行','兩邊中點連線','平行線截截線與梯形','為什麼會錯','考前5分鐘的重點'].map((name,i)=>({name,keys:Object.keys(LES_SET).filter(k=>k[0]==='abcdewv'[i]).sort((a,b)=>+a.slice(1)-+b.slice(1))}));
 CLS_CH.length=0;
+LES_SET.z1=['z1a'];LES_NAME.z1=STEPNAME.z1a;SEC73[0].keys.splice(1,0,'z1');LES_SET.z2=['z2a'];LES_NAME.z2=STEPNAME.z2a;SEC73[1].keys.splice(1,0,'z2');LES_SET.z3=['z3a'];LES_NAME.z3=STEPNAME.z3a;SEC73[3].keys.splice(1,0,'z3');
 function clsSec73(st,i){const sec=SEC73[i],steps=[],chaps=[],names=[];
   sec.keys.forEach((k,n)=>{chaps.push({at:steps.length,name:LES_NAME[k]});(LES_SET[k]||[]).forEach(id=>names.push(STEPNAME[id]||''));
     lessonSteps(k).forEach((f,j)=>{if(j>0){steps.push(f);return}

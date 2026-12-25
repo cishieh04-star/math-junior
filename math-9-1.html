@@ -4071,10 +4071,51 @@ LS('v3a','考前：設 r 解題','',()=>cd83(['x：y：z＝a：b：c → x＝ar�
   .replace(/還回/g,'環回').replace(/長大/g,'掌大')
   .replace(/(\d)\(/g,'$1乘以括號').replace(/²/g,'的平方').replace(/⁴/g,'的四次方').replace(/·/g,'乘以').replace(/³/g,'的三次方').replace(/⟌/g,'').replace(/・/g,'乘以');
   return _sp(s).replace(/周長度/g,'周長').replace(/，+/g,'，').replace(/，([。！？])/g,'$1').replace(/(^|[^一二三四五六七八九十百千萬零第點])二(袋|份|顆|盒|瓶|枝|倍|樣|件|箱)/g,'$1兩$2')}}
+/* ========== 動畫 ========== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.zm93{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.zm93 svg{width:100%;height:100%;max-height:100%;display:block}
+.zm93 text{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.zm93 .zsfx{position:absolute;right:0;top:0;font-size:calc(var(--u)*.85);padding:.3em .6em;min-height:0;white-space:nowrap;background:#e7f5ff;color:#1864ab}
+.zm93 .zsfx.off{background:#f1f3f5;color:#868e96}
+</style>`);
+const zSfxT=()=>S.sfx?'🔊 音效：開':'🔇 音效：關';
+window.zSfx=b=>{S.sfx=!S.sfx;document.querySelectorAll('.zsfx').forEach(x=>{x.textContent=zSfxT();x.classList.toggle('off',!S.sfx)});tap8()};
+const zBox=(k,h)=>`<div class="zm93"><svg data-z="${k}" data-r="1" viewBox="0 0 400 300">${h}</svg><button class="btn zsfx${S.sfx?'':' off'}" onclick="zSfx(this)">${zSfxT()}</button></div>`;
+const zSv=r=>r&&r.querySelector('.zm93 svg');
+const zN=v=>{const x=Math.round(v*10)/10;return Number.isInteger(x)?String(x):x.toFixed(1)};
+const zT=(x,y,t,o)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs||17}" fill="${o.c||'#212529'}" text-anchor="${o.a||'middle'}">${t}</text>`;
+const zArc=(x,y,R,a,b,c,w)=>{const q=d=>[x+R*Math.cos(d*Math.PI/180),y-R*Math.sin(d*Math.PI/180)],p=q(a),s=q(b);return `<path d="M${x} ${y} L${p[0].toFixed(1)} ${p[1].toFixed(1)} A${R} ${R} 0 0 0 ${s[0].toFixed(1)} ${s[1].toFixed(1)} Z" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="${w||2}"/>`};
+const zUp=()=>tone(300,0,.5,'sine',.08,620),zDn=()=>tone(620,0,.5,'sine',.08,300),zHit=()=>{tone(660,0,.12,'triangle',.14);tone(990,.1,.2,'triangle',.14)};
+/* 連比：把格子切成一樣大，兩條 x 合在一起 */
+function rbH(o){const X0=48,W=228,T=22,h=36,m=o.m||0;let s='';
+  const row=(y,lab,n,k,cut,col,cnt)=>{const w=W/(lab==='x'?n:(o.base[lab])),L=w*n;let r=`<rect x="${X0}" y="${y}" width="${L}" height="${h}" fill="${col}" stroke="#343a40" stroke-width="2.5"/>`;
+    for(let i=1;i<n;i++)r+=`<line x1="${X0+i*w}" y1="${y}" x2="${X0+i*w}" y2="${y+h}" stroke="#343a40" stroke-width="2.5"/>`;
+    if(cut>0)for(let i=0;i<n;i++)for(let j=1;j<k;j++)r+=`<line x1="${X0+(i+j/k)*w}" y1="${y}" x2="${X0+(i+j/k)*w}" y2="${(y+h*cut).toFixed(1)}" stroke="#e03131" stroke-width="2"/>`;
+    return r+zT(X0-18,y+25,lab,{fs:24})+zT(X0+L+7,y+25,(cut>=1?n*k:n)+'格',{a:'start',fs:18,c:'#c92a2a'})};
+  const y3=170-m*148,y4=220-m*94;
+  if(o.al)s+=`<path d="M${X0} 10 V216 M${X0+W} 10 V216" stroke="#e03131" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  s+=row(T,'x',4,3,o.a||0,'#a5d8ff')+row(T+52,'y',5,3,o.a||0,'#b2f2bb');
+  if(o.two)s+=`<g opacity="${o.fade==null?1:o.fade}">`+row(y3,'x',6,2,o.b||0,'#a5d8ff')+'</g>'+row(y4,'z',7,2,o.b||0,'#ffd8a8');
+  return s}
+const RB={y:4,z:6};
+function rbSet(r,o){const sv=zSv(r);if(sv){sv.innerHTML=rbH(Object.assign({base:RB},o));zHit();animHold(800)}}
+function rbGo(r,ms,f){const sv=zSv(r);if(!sv)return;zUp();anim(ms,t=>{sv.innerHTML=rbH(Object.assign({base:RB},f(t>=1?1:ease(t))))},zHit)}
+LS('z1a','動畫：把格子切成一樣大','x：y＝4：5，x：z＝6：7，求 x：y：z。',()=>zBox('rb',rbH({base:RB})),[
+ ['x比y，等於4比5。x有4格，y有5格，每一格一樣大。','x：y＝4：5',null,1600],
+ ['x比z，等於6比7。x分成6格，z有7格。','x：z＝6：7',r=>rbSet(r,{two:1}),1600],
+ ['兩個x是同一個x，所以一樣長。可是上面的x分成4格，下面的x分成6格，格子不一樣大，不能直接合併。','4 格 ≠ 6 格',r=>rbSet(r,{two:1,al:1}),1800],
+ ['要先把格子切成一樣大。4和6的最小公倍數是12，所以把兩個x都切成12小格。','[4, 6]＝12',null,1700],
+ ['上面的每一格，都切成3小格。x是4乘以3，等於12小格。y是5乘以3，等於15小格。','4×3＝12，5×3＝15',r=>rbGo(r,4500,t=>({two:1,al:1,a:t})),1700],
+ ['下面的每一格，都切成兩小格。x是6乘以2，等於12小格。z是7乘以2，等於14小格。','6×2＝12，7×2＝14',r=>rbGo(r,4500,t=>({two:1,al:1,a:1,b:t})),1700],
+ ['現在每一小格都一樣大了。把下面的x慢慢搬上去，和上面的x剛好疊在一起。','兩個 x 都是 12 格',r=>rbGo(r,5000,t=>({two:1,a:1,b:1,m:t})),1600],
+ ['x有12格，y有15格，z有14格。所以x比y比z，等於12比15比14。','x：y：z＝12：15：14',null,1900]]);
+
 ['a','b','c','d','e','w','v'].forEach(c=>{for(let n=1;n<=12;n++)if(LSTEP[c+n+'a'])LES_SET[c+n]=[c+n+'a']});
 ['a','b','c','d','e','w','v'].forEach(c=>{for(let n=1;n<=12;n++){const k=c+n;if(LES_SET[k])LES_NAME[k]=STEPNAME[k+'a']}});
 const SEC73=['連比的意義','連比的性質','由兩個比求連比','連比例式','連比例的應用','為什麼會錯','考前5分鐘的重點'].map((name,i)=>({name,keys:Object.keys(LES_SET).filter(k=>k[0]==='abcdewv'[i]).sort((a,b)=>+a.slice(1)-+b.slice(1))}));
 CLS_CH.length=0;
+LES_SET.z1=['z1a'];LES_NAME.z1=STEPNAME.z1a;SEC73[2].keys.splice(1,0,'z1');
 function clsSec73(st,i){const sec=SEC73[i],steps=[],chaps=[],names=[];
   sec.keys.forEach((k,n)=>{chaps.push({at:steps.length,name:LES_NAME[k]});(LES_SET[k]||[]).forEach(id=>names.push(STEPNAME[id]||''));
     lessonSteps(k).forEach((f,j)=>{if(j>0){steps.push(f);return}

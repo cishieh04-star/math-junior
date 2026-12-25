@@ -3913,6 +3913,71 @@ LS('a4a','正多邊形的縮放','邊長 1 公分的正五邊形縮放 2.5 倍�
 LS('a12a','重要的話','',()=>cd83(['縮放 r 倍：每一條邊都乘以 r','縮放後的邊和原來的邊平行','角經過縮放，度數不變','n 邊形縮放後還是 n 邊形'],{big:1}),[
  ['縮放r倍，每一條邊都變成r倍。','',ON(0),1300],['縮放後的邊和原來的邊平行。','',ON(1),1300],['角經過縮放，度數不變。','',ON(2),1200],['n邊形縮放後還是n邊形，對應邊成比例、對應角相等。','',ON(3),1700]]);
 
+/* ========== 動畫：三角形慢慢放大（邊長變、角度不變） ========== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.zm93{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.zm93 svg{width:100%;height:100%;max-height:100%;display:block}
+.zm93 text{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.zm93 .zsfx{position:absolute;right:0;top:0;font-size:calc(var(--u)*.85);padding:.3em .6em;min-height:0;white-space:nowrap;background:#e7f5ff;color:#1864ab}
+.zm93 .zsfx.off{background:#f1f3f5;color:#868e96}
+</style>`);
+const zSfxT=()=>S.sfx?'🔊 音效：開':'🔇 音效：關';
+window.zSfx=b=>{S.sfx=!S.sfx;document.querySelectorAll('.zsfx').forEach(x=>{x.textContent=zSfxT();x.classList.toggle('off',!S.sfx)});tap8()};
+const zBox=(k,h)=>`<div class="zm93"><svg data-z="${k}" data-r="1" viewBox="0 0 400 300">${h}</svg><button class="btn zsfx${S.sfx?'':' off'}" onclick="zSfx(this)">${zSfxT()}</button></div>`;
+const zSv=r=>r&&r.querySelector('.zm93 svg');
+const zN=v=>{const x=Math.round(v*10)/10;return Number.isInteger(x)?String(x):x.toFixed(1)};
+const zT=(x,y,t,o)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs||17}" fill="${o.c||'#212529'}" text-anchor="${o.a||'middle'}">${t}</text>`;
+const zArc=(x,y,R,a,b,c,w)=>{const q=d=>[x+R*Math.cos(d*Math.PI/180),y-R*Math.sin(d*Math.PI/180)],p=q(a),s=q(b);return `<path d="M${x} ${y} L${p[0].toFixed(1)} ${p[1].toFixed(1)} A${R} ${R} 0 0 0 ${s[0].toFixed(1)} ${s[1].toFixed(1)} Z" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="${w||2}"/>`};
+const zUp=()=>tone(300,0,.5,'sine',.08,620),zDn=()=>tone(620,0,.5,'sine',.08,300),zHit=()=>{tone(660,0,.12,'triangle',.14);tone(990,.1,.2,'triangle',.14)};
+/* 一個角：兩條邊的長度 L（公分）、張開的度數 d */
+function zAng(L,d){const x=78,y=258,u=26,c='#1c7ed6',e=[x+L*u*Math.cos(d*Math.PI/180),y-L*u*Math.sin(d*Math.PI/180)],n=(d+90)*Math.PI/180,m=[(x+e[0])/2+16*Math.cos(n),(y+e[1])/2-16*Math.sin(n)],h=d/2*Math.PI/180;
+  return zArc(x,y,42,0,d,'#f59f00')+`<path d="M${x+L*u} ${y} H${x} L${e[0].toFixed(1)} ${e[1].toFixed(1)}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+  +zT(x+L*u/2,y+26,zN(L)+' 公分',{c})+zT(m[0],m[1]+2,zN(L)+' 公分',{c,a:'end'})+zT(x+66*Math.cos(h),y-66*Math.sin(h)+6,Math.round(d)+'°',{c:'#d9480f',fs:20})}
+function zAngTo(r,L1,d1,ms){const sv=zSv(r);if(!sv)return;const L0=+(sv.dataset.l||3),d0=+(sv.dataset.d||40);sv.dataset.l=L1;sv.dataset.d=d1;L1>=L0&&d1>=d0?zUp():zDn();
+  anim(ms,t=>{const e=ease(t);sv.innerHTML=zAng(L0+(L1-L0)*e,d0+(d1-d0)*e)},zHit)}
+/* 三角形：AB＝3、BC＝4、CA＝5（公分）；s＝縮放倍率；m＝小三角形移動的位置 */
+const ZT={x:62,y:256,u:24},ZA=[53,90,37],ZC=['#e03131','#2f9e44','#9c36b5'];
+function zTriAng(s,hot){const {x,y,u}=ZT,ay=y-3*u*s,cx=x+4*u*s,w=i=>hot===i?4:1.5;
+  return zArc(x,ay,22,270,323,ZC[0],w(0))+`<rect x="${x}" y="${y-17}" width="17" height="17" fill="${ZC[1]}" fill-opacity=".45" stroke="${ZC[1]}" stroke-width="${w(1)}"/>`+zArc(cx,y,27,143,180,ZC[2],w(2))
+  +zT(x+20,ay+44,'53°',{c:ZC[0],fs:hot===0?20:15})+zT(x+32,y-7,'90°',{c:ZC[1],fs:hot===1?20:15})+zT(cx-44,y-6,'37°',{c:ZC[2],fs:hot===2?20:15})}
+function zTri(s,o){o=o||{};const {x,y,u}=ZT,ay=y-3*u*s,cx=x+4*u*s,m=o.m,P=k=>`${x},${y} ${x},${(y-3*u*k).toFixed(1)} ${(x+4*u*k).toFixed(1)},${y}`,p=s===1&&!o.big?'':'′';
+  let h=`<polygon points="${P(s)}" fill="#ffd8a8" fill-opacity=".55" stroke="#e8590c" stroke-width="4" stroke-linejoin="round"/>`;
+  h+=`<g${m?` transform="translate(${m[0].toFixed(1)} ${m[1].toFixed(1)})"`:''}><polygon points="${P(1)}" fill="#4dabf7" fill-opacity=".5" stroke="#1c7ed6" stroke-width="3" stroke-linejoin="round"/></g>`;
+  h+=zTriAng(s,o.hot);
+  h+=zT(x-7,(y+ay)/2+6,zN(3*s)+'公分',{c:'#c92a2a',a:'end',fs:16})+zT((x+cx)/2,y+24,zN(4*s)+' 公分',{c:'#c92a2a'})+zT((x+cx)/2+12,(y+ay)/2-10,zN(5*s)+' 公分',{c:'#c92a2a',a:'start'});
+  h+=zT(x-12,ay+2,'A'+p,{fs:18})+zT(x-14,y+18,'B',{fs:18})+zT(cx+14,y+18,'C'+p,{fs:18});
+  return h+zT(222,36,`${zN(s)} 倍`,{fs:30,c:'#e8590c'})}
+function zTriTo(r,s1,ms){const sv=zSv(r);if(!sv)return;const s0=+sv.dataset.r;sv.dataset.r=s1;s1>s0?zUp():zDn();
+  anim(ms,t=>{sv.innerHTML=zTri(t>=1?s1:s0+(s1-s0)*ease(t),{big:1})},zHit)}
+/* 小三角形搬到大三角形的角：0＝A′、1＝B、2＝C′ */
+const zAt=i=>i===0?[0,-3*ZT.u*2]:i===2?[4*ZT.u*2,0]:[0,0];
+function zMove(r,i,ms){const sv=zSv(r);if(!sv)return;const f=zAt(sv.dataset.at==null?1:+sv.dataset.at),g=zAt(i);sv.dataset.at=i;zUp();
+  anim(ms,t=>{const e=ease(t);sv.innerHTML=zTri(3,{big:1,m:[f[0]+(g[0]-f[0])*e,f[1]+(g[1]-f[1])*e],hot:t>=1?i:null})},zHit)}
+function zHot(r,i){const sv=zSv(r);if(!sv)return;sv.innerHTML=zTri(3,{big:1,m:zAt(+(sv.dataset.at||1)),hot:i});zHit();animHold(700)}
+LS('a5a','先看一個角','把一個角的兩條邊拉長，角會不會變大？',()=>zBox('ang',zAng(3,40)),[
+ ['先看一個角。兩條邊都是3公分，張開的角度是40度。','邊長 3 公分，角 40°',null,1300],
+ ['現在把兩條邊慢慢拉長，變成2倍。3乘以2，等於6公分。','3×2＝6（公分），角還是 40°',r=>zAngTo(r,6,40,4500),1500],
+ ['再拉長，變成3倍。3乘以3，等於9公分。','3×3＝9（公分），角還是 40°',r=>zAngTo(r,9,40,4500),1500],
+ ['看，兩條邊變長了，可是張開的樣子沒有變，角度還是40度。','邊變長，角度不變',null,1500],
+ ['那麼，角要怎樣才會變大呢？要把兩條邊張得更開。','40° → 70°',r=>zAngTo(r,9,70,4000),1500],
+ ['所以，角的大小，是看兩條邊張開多少，不是看邊有多長。','角的大小＝兩條邊張開多少',null,1700]]);
+LS('a5b','三角形慢慢放大','以 B 為中心，把 △ABC 放大 2 倍、3 倍，邊長和角度怎麼變？',()=>zBox('tri',zTri(1)),[
+ ['這是三角形ABC。三條邊是3公分、4公分、5公分。','三條邊：3、4、5（公分）',null,1400],
+ ['三個角，大約是53度、90度、37度。','三個角：53°、90°、37°',null,1400],
+ ['把三角形ABC慢慢放大2倍。每一條邊都乘以2。','3×2＝6，4×2＝8，5×2＝10',r=>zTriTo(r,2,5500),1600],
+ ['大三角形的邊，變成6公分、8公分、10公分。三個角的度數，都沒有變。','邊長 ×2，角度不變',null,1600],
+ ['再繼續慢慢放大，變成原來的3倍。原來的每一條邊，都乘以3。','3×3＝9，4×3＝12，5×3＝15',r=>zTriTo(r,3,5500),1600],
+ ['大三角形的邊，變成9公分、12公分、15公分。三個角，還是53度、90度、37度。','邊長 ×3，角度不變',null,1600],
+ ['再慢慢縮小，回到原來的大小。邊長變短了，角度還是一樣。','邊長變短，角度不變',r=>zTriTo(r,1,5500),1700]]);
+LS('a5c','把小三角形疊上去','大三角形的角，真的和小三角形的角一樣大嗎？疊疊看。',()=>zBox('tri',zTri(3,{big:1})).replace('data-r="1"','data-r="3"'),[
+ ['藍色的是小三角形，橘色的是放大3倍的大三角形。','',null,1400],
+ ['先看角B。小三角形和大三角形，都是90度，剛好疊在一起。','∠B＝90°，一樣大',r=>zHot(r,1),1500],
+ ['把小三角形慢慢往上搬，搬到角A′。剛好疊在一起，角A′也是53度。','∠A′＝∠A＝53°',r=>zMove(r,0,4500),1500],
+ ['再把小三角形慢慢搬到角C′。也剛好疊在一起，角C′也是37度。','∠C′＝∠C＝37°',r=>zMove(r,2,5000),1500],
+ ['大三角形的三個角加起來，53加90加37，等於180度。','53°＋90°＋37°＝180°',null,1500],
+ ['如果三個角也都乘以3，加起來會變成540度。可是三角形的三個角，加起來一定是180度，所以角度不能乘以3。','180°×3＝540° ✘',null,1700],
+ ['記住：圖形放大或縮小，每一條邊都乘以同一個倍數，角度不變。','邊長乘倍數，角度不變',null,1800]]);
+
 /* ========== 第2節 相似多邊形 ========== */
 LS('b1a','相似：對應邊成比例，對應角相等','五邊形甲和乙，角都對應相等，邊是 10、6、8、5、4 和 5、3、4、2.5、2，相似嗎？',()=>stTab({h:['甲的邊','乙的邊','甲÷乙'],r:[['10','5',''],['6','3',''],['8','4',''],['5','2.5',''],['4','2','']]}),[
  ['兩個邊數一樣的多邊形，對應邊成比例，而且對應角相等，就叫做相似。','邊成比例＋角相等＝相似',null,1900],
@@ -4024,10 +4089,54 @@ LS('v3a','考前：三角形相似判別','',()=>cd83(['AA：兩組角相等','S
   .replace(/還回/g,'環回').replace(/長大/g,'掌大')
   .replace(/(\d)\(/g,'$1乘以括號').replace(/²/g,'的平方').replace(/⁴/g,'的四次方').replace(/·/g,'乘以').replace(/³/g,'的三次方').replace(/⟌/g,'').replace(/・/g,'乘以');
   return _sp(s).replace(/周長度/g,'周長').replace(/，+/g,'，').replace(/，([。！？])/g,'$1').replace(/(^|[^一二三四五六七八九十百千萬零第點])二(袋|份|顆|盒|瓶|枝|倍|樣|件|箱)/g,'$1兩$2')}}
+/* ========== 動畫：AA 相似，疊疊看 ========== */
+const AA3=(()=>{const Q=[176,246],R=[386,246],h=210*Math.sin(70*Math.PI/180)*Math.sin(50*Math.PI/180)/Math.sin(60*Math.PI/180),P=[176+h/Math.tan(70*Math.PI/180),246-h];return {P,Q,R}})();
+function aaH(pos,o){o=o||{};const {P,Q,R}=AA3,v=q=>[(q[0]-P[0])/2,(q[1]-P[1])/2],b=v(Q),c=v(R),A=pos,B=[pos[0]+b[0],pos[1]+b[1]],C=[pos[0]+c[0],pos[1]+c[1]],F=p=>p.map(x=>x.toFixed(1)).join(',');
+  const ang=(V,s,e,rad,cl,t,off)=>zArc(V[0],V[1],rad,s,e,cl,1.5)+(t?zT(V[0]+off[0],V[1]+off[1],t,{c:cl,fs:16}):'');
+  const tri=(a,b2,c2,fill,st,tx)=>`<polygon points="${F(a)} ${F(b2)} ${F(c2)}" fill="${fill}" fill-opacity=".55" stroke="${st}" stroke-width="4" stroke-linejoin="round"/>`+ang(a,250,310,20,'#e03131',tx&&'60°',[7,38])+ang(b2,0,70,20,'#2f9e44',tx&&'70°',[33,-8])+(o.third?ang(c2,130,180,20,'#9c36b5',tx&&'50°',[-38,-7]):'');
+  let s=tri(P,Q,R,'#ffd8a8','#e8590c',1)+tri(A,B,C,'#74c0fc','#1c7ed6',!o.on);
+  if(o.par)s+=`<path d="M${F(B)} L${F(C)} M${F(Q)} L${F(R)}" stroke="#e03131" stroke-width="7" stroke-linecap="round"/>`;
+  if(o.on)s+=zT(P[0]+7,P[1]+38,'60°',{c:'#e03131',fs:16})+zT(Q[0]+33,Q[1]-8,'70°',{c:'#2f9e44',fs:16})+zT(R[0]-38,R[1]-7,'50°',{c:'#9c36b5',fs:16});
+  s+=zT(P[0],P[1]-12,o.on===1?'P（A）':'P',{fs:20})+zT(Q[0]-10,Q[1]+24,'Q',{fs:20})+zT(R[0]+2,R[1]+24,'R',{fs:20});
+  if(!o.on)s+=zT(A[0],A[1]-10,'A',{fs:20});
+  if(!o.on||o.on===1)s+=zT(B[0]-16,B[1]+(o.on?6:22),'B',{fs:20})+zT(C[0]+(o.on?16:8),C[1]+(o.on?4:22),'C',{fs:20});
+  return s}
+const AA0=[52,72],aaAt=k=>{const {P,Q,R}=AA3;return k==='P'?P:k==='Q'?[(P[0]+Q[0])/2,(P[1]+Q[1])/2]:k==='R'?[(P[0]+R[0])/2,(P[1]+R[1])/2]:AA0};
+function aaGo(r,k,ms,end){const sv=zSv(r);if(!sv)return;const a=aaAt(sv.dataset.k),b=aaAt(k),far=(sv.dataset.k||'0')==='0';sv.dataset.k=k;zUp();anim(ms,t=>{const e=ease(t);sv.innerHTML=t>=1?aaH(b,end):aaH([a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e],{third:1,on:far?0:2})},zHit)}
+function aaSet(r,o){const sv=zSv(r);if(!sv)return;sv.innerHTML=aaH(aaAt(sv.dataset.k),o);zHit();animHold(800)}
+LS('z1a','動畫：把小三角形疊上去','∠A＝∠P＝60°，∠B＝∠Q＝70°，△ABC 和 △PQR 相似嗎？疊疊看。',()=>zBox('aa',aaH(AA0)),[
+ ['小三角形ABC和大三角形PQR，角A和角P都是60度，角B和角Q都是70度。','∠A＝∠P＝60°，∠B＝∠Q＝70°',null,1700],
+ ['第三個角：180減60，再減70，等於50度。所以角C和角R也一樣大。','180°－60°－70°＝50°',r=>aaSet(r,{third:1}),1700],
+ ['把小三角形ABC慢慢搬過去，讓角A疊在角P上。兩個角一樣大，所以兩條邊也剛好疊在一起。','∠A 疊在 ∠P 上',r=>aaGo(r,'P',5500,{third:1,on:1}),1800],
+ ['角B和角Q一樣大，它們是同位角，所以BC平行QR。','BC//QR',r=>aaSet(r,{third:1,on:1,par:1}),1700],
+ ['把小三角形沿著左邊慢慢往下滑一次，剛好到點Q。所以PQ是AB的2倍。','PQ＝2AB',r=>aaGo(r,'Q',4500,{third:1,on:2}),1600],
+ ['這時候小三角形在左下角。再慢慢往右滑，剛好到點R。所以QR是BC的2倍。','QR＝2BC',r=>aaGo(r,'R',4500,{third:1,on:2}),1700],
+ ['再沿著右邊慢慢滑回點P。PR也是AC的2倍。','PR＝2AC',r=>aaGo(r,'P',4500,{third:1,on:1}),1600],
+ ['三個角都一樣大，三條邊都是2倍，所以三角形ABC和三角形PQR相似。','△ABC～△PQR',null,1700],
+ ['只要知道兩個角一樣大，第三個角就一定一樣大，三角形就相似。這叫做AA相似。','兩個角相等 → AA 相似',null,1900]]);
+
+/* ========== 動畫：SAS 相似，夾角固定，兩邊一起放大 ========== */
+function hgH(k,d,o){o=o||{};const u=27,V=[112,246],q=d*Math.PI/180,e=n=>[V[0]+n*u*Math.cos(q),V[1]-n*u*Math.sin(q)],R=n=>[V[0]+n*u,V[1]],F=p=>p.map(x=>x.toFixed(1)).join(','),a=e(3*k),b=R(4*k),th=Math.hypot(3*k,4*k)*0+Math.sqrt(9*k*k+16*k*k-24*k*k*Math.cos(q)),m=(p,r)=>[(p[0]+r[0])/2,(p[1]+r[1])/2],ma=m(V,a),mt=m(a,b);
+  let s=`<polygon points="${F(V)} ${F(a)} ${F(b)}" fill="#ffd8a8" fill-opacity=".6"/><polygon points="${F(V)} ${F([V[0],V[1]-3*u])} ${F(R(4))}" fill="#74c0fc" fill-opacity=".6" stroke="#1c7ed6" stroke-width="2.5"/>`;
+  s+=zArc(V[0],V[1],24,0,d,'#f59f00')+`<path d="M${F(a)} L${F(V)} L${F(b)}" fill="none" stroke="#e8590c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M${F(a)} L${F(b)}" stroke="#e03131" stroke-width="5" stroke-dasharray="9 6"/>`;
+  return s+zT(ma[0]-12,ma[1]+4,zN(3*k)+' 公分',{a:'end',c:'#d9480f',fs:18})+zT(m(V,b)[0],V[1]+28,zN(4*k)+' 公分',{c:'#d9480f',fs:18})+zT(mt[0]+12,mt[1]-10,zN(th)+' 公分',{a:'start',c:'#c92a2a',fs:19})+zT(V[0]+44,V[1]-13,Math.round(d)+'°',{c:'#d9480f',fs:18})+(o.t?zT(230,40,o.t,{fs:20,c:'#c92a2a'}):'')}
+function hgGo(r,k1,d1,ms){const sv=zSv(r);if(!sv)return;const k0=+(sv.dataset.k||1),d0=+(sv.dataset.d||90);sv.dataset.k=k1;sv.dataset.d=d1;zUp();anim(ms,t=>{const e=t>=1?1:ease(t);sv.innerHTML=hgH(k0+(k1-k0)*e,d0+(d1-d0)*e)},zHit)}
+LS('z2a','動畫：夾角固定，兩邊放大','兩邊 3 公分、4 公分，夾角 90°。夾角不變，兩邊都放大 2 倍，第三邊會是幾倍？',()=>zBox('hg',hgH(1,90)),[
+ ['小三角形的兩條邊是3公分和4公分，中間夾的角是90度，第三邊是5公分。','兩邊 3、4，夾角 90°，第三邊 5',null,1700],
+ ['夾角固定90度不動，兩條邊慢慢放大2倍，變成6公分和8公分。','3×2＝6，4×2＝8，夾角 90°',r=>hgGo(r,2,90,5500),1700],
+ ['看紅色的第三邊，它自己變成10公分。5乘以2等於10，也剛好是2倍。','第三邊：5×2＝10',null,1700],
+ ['三條邊都是2倍，所以大三角形和小三角形相似。','三邊都是 2 倍 → 相似',null,1600],
+ ['如果兩條邊一樣是6公分和8公分，可是把夾角慢慢張開，變成120度。','夾角：90° → 120°',r=>hgGo(r,2,120,4500),1600],
+ ['第三邊變成大約12.2公分，不是10公分了，所以大三角形和小三角形不相似。','12.2 ≠ 5×2 ✘',null,1700],
+ ['把夾角慢慢轉回90度，第三邊又變回10公分。','夾角 90°，第三邊 10 公分',r=>hgGo(r,2,90,4000),1500],
+ ['所以要看兩件事：兩邊成比例，而且夾在中間的角一樣大。這叫做SAS相似。','兩邊成比例＋夾角相等 → SAS 相似',null,1900]]);
+
 ['a','b','c','d','e','w','v'].forEach(c=>{for(let n=1;n<=12;n++)if(LSTEP[c+n+'a'])LES_SET[c+n]=[c+n+'a']});
 ['a','b','c','d','e','w','v'].forEach(c=>{for(let n=1;n<=12;n++){const k=c+n;if(LES_SET[k])LES_NAME[k]=STEPNAME[k+'a']}});
 const SEC73=['縮放圖形','相似多邊形','用相似求邊和角','AA 相似','SAS、SSS 相似','為什麼會錯','考前5分鐘的重點'].map((name,i)=>({name,keys:Object.keys(LES_SET).filter(k=>k[0]==='abcdewv'[i]).sort((a,b)=>+a.slice(1)-+b.slice(1))}));
 CLS_CH.length=0;
+LES_SET.a5=['a5a','a5b','a5c'];LES_NAME.a5='動畫：三角形慢慢放大';{const K=SEC73[0].keys;K.splice(K.indexOf('a5'),1);K.splice(1,0,'a5')}
+LES_SET.z1=['z1a'];LES_NAME.z1=STEPNAME.z1a;SEC73[3].keys.splice(1,0,'z1');LES_SET.z2=['z2a'];LES_NAME.z2=STEPNAME.z2a;SEC73[4].keys.splice(1,0,'z2');
 function clsSec73(st,i){const sec=SEC73[i],steps=[],chaps=[],names=[];
   sec.keys.forEach((k,n)=>{chaps.push({at:steps.length,name:LES_NAME[k]});(LES_SET[k]||[]).forEach(id=>names.push(STEPNAME[id]||''));
     lessonSteps(k).forEach((f,j)=>{if(j>0){steps.push(f);return}

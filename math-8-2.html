@@ -3934,10 +3934,56 @@ PB82('e11a','題型7：斜邊上的高，比較難','若直角三角形的兩股
   .replace(/數在一起/g,'Ⓢ在一起').replace(/數一數/g,'Ⓢ一Ⓢ').replace(/還回/g,'環回').replace(/長大/g,'掌大')
   .replace(/(\d)\(/g,'$1乘以括號').replace(/²/g,'的平方').replace(/³/g,'的三次方').replace(/⟌/g,'').replace(/・/g,'乘以');
   return _sp(s).replace(/周長度/g,'周長').replace(/，+/g,'，').replace(/，([。！？])/g,'$1').replace(/(^|[^一二三四五六七八九十百千萬零第點])二(袋|份|顆|盒|瓶|枝|倍|樣|件|箱)/g,'$1兩$2')}}
+/* ========== 動畫：畢氏定理，三角形搬家（大正方形不變，空的地方一樣大） ========== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.zm93{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.zm93 svg{width:100%;height:100%;max-height:100%;display:block}
+.zm93 text{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.zm93 .zsfx{position:absolute;right:0;top:0;font-size:calc(var(--u)*.85);padding:.3em .6em;min-height:0;white-space:nowrap;background:#e7f5ff;color:#1864ab}
+.zm93 .zsfx.off{background:#f1f3f5;color:#868e96}
+</style>`);
+const zSfxT=()=>S.sfx?'🔊 音效：開':'🔇 音效：關';
+window.zSfx=b=>{S.sfx=!S.sfx;document.querySelectorAll('.zsfx').forEach(x=>{x.textContent=zSfxT();x.classList.toggle('off',!S.sfx)});tap8()};
+const zBox=(k,h)=>`<div class="zm93"><svg data-z="${k}" data-r="1" viewBox="0 0 400 300">${h}</svg><button class="btn zsfx${S.sfx?'':' off'}" onclick="zSfx(this)">${zSfxT()}</button></div>`;
+const zSv=r=>r&&r.querySelector('.zm93 svg');
+const zN=v=>{const x=Math.round(v*10)/10;return Number.isInteger(x)?String(x):x.toFixed(1)};
+const zT=(x,y,t,o)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs||17}" fill="${o.c||'#212529'}" text-anchor="${o.a||'middle'}">${t}</text>`;
+const zUp=()=>tone(300,0,.5,'sine',.08,620),zDn=()=>tone(620,0,.5,'sine',.08,300),zHit=()=>{tone(660,0,.12,'triangle',.14);tone(990,.1,.2,'triangle',.14)};
+
+const PQ={x:74,y:34,u:34,T:[[[0,0],[4,0],[0,3]],[[7,7],[3,7],[7,4]],[[7,0],[7,4],[4,0]],[[0,7],[0,3],[3,7]]],D:[[0,0],[-3,-4],[0,3],[4,0]],C:['#4dabf7','#ff922b','#69db7c','#da77f2']};
+/* st：{k:[每個三角形搬了多少 0~1], h:顯示什麼} */
+function pqH(st){const {x,y,u}=PQ,X=a=>x+a*u,Y=b=>y+b*u,P=q=>q.map(v=>X(v[0]).toFixed(1)+','+Y(v[1]).toFixed(1)).join(' '),h=st.h||'';
+  const t=(a,b,s,c,fs)=>zT(X(a),Y(b)+6,s,{c:c||'#212529',fs:fs||19});
+  let s=`<rect x="${x}" y="${y}" width="${7*u}" height="${7*u}" fill="#fffbe6" stroke="#495057" stroke-width="3"/>`;
+  if(h==='c')s+=`<polygon points="${P([[4,0],[7,4],[3,7],[0,3]])}" fill="#ffe066"/>`;
+  if(/[ABL]/.test(h))s+=`<rect x="${X(4)}" y="${Y(0)}" width="${3*u}" height="${3*u}" fill="#ffe066"/>`;
+  if(/[BL]/.test(h))s+=`<rect x="${X(0)}" y="${Y(3)}" width="${4*u}" height="${4*u}" fill="#ffc9c9"/>`;
+  PQ.T.forEach((q,i)=>{const k=st.k[i],dx=PQ.D[i][0]*k,dy=PQ.D[i][1]*k,w=q.map(v=>[v[0]+dx,v[1]+dy]);
+    s+=`<polygon points="${P(w)}" fill="${PQ.C[i]}" fill-opacity=".85" stroke="#343a40" stroke-width="2" stroke-linejoin="round"/>`+t((w[0][0]*1.3+w[1][0]+w[2][0])/3.3,(w[0][1]*1.3+w[1][1]+w[2][1])/3.3,String(i+1),'#212529',18)});
+  if(h==='0'||h==='c')s+=t(2,-.42,'股 4','#1864ab')+t(-.75,1.5,'股 3','#1864ab')+t(2.35,1.95,'5','#c92a2a');
+  if(h==='c')s+=t(5.05,2.4,'5','#c92a2a')+t(4.65,5.05,'5','#c92a2a')+t(1.95,4.6,'5','#c92a2a')+t(3.5,3.5,'25','#c92a2a',32);
+  if(/[ABL]/.test(h))s+=t(5.5,-.42,h==='L'?'a':'3','#1864ab')+t(7.4,1.5,h==='L'?'a':'3','#1864ab')+t(5.5,1.5,h==='L'?'a²':'9','#c92a2a',30);
+  if(/[BL]/.test(h))s+=t(2,7.45,h==='L'?'b':'4','#1864ab')+t(-.4,5,h==='L'?'b':'4','#1864ab')+t(2,5,h==='L'?'b²':'16','#c92a2a',30);
+  return s}
+function pqSet(r,h){const sv=zSv(r);if(!sv)return;const n=+(sv.dataset.n||0);sv.innerHTML=pqH({k:[0,1,2,3].map(i=>i&&i<=n?1:0),h});zHit();animHold(800)}
+function pqGo(r,i,ms){const sv=zSv(r);if(!sv)return;sv.dataset.n=i;zUp();anim(ms,t=>{sv.innerHTML=pqH({k:[0,1,2,3].map(j=>!j?0:j<i?1:j===i?(t>=1?1:ease(t)):0)})},zHit)}
+LS('z1a','動畫：三角形搬家','直角三角形的兩股是 3 和 4，斜邊是 5。為什麼 3²＋4²＝5²？',()=>zBox('pq',pqH({k:[0,0,0,0],h:'0'})),[
+ ['四個一樣的直角三角形，放在大正方形的四個角。每個三角形的股是3和4，斜邊是5。','股 3、股 4、斜邊 5',null,1600],
+ ['中間空出來的地方，是斜邊圍成的正方形，每一邊都是5。5乘以5，面積是25。','中間的正方形：5×5＝25',r=>pqSet(r,'c'),1700],
+ ['現在大正方形不動，只搬三角形。2號三角形慢慢滑過去，和1號三角形拼成一個長方形。','1號＋2號 → 長方形',r=>pqGo(r,1,5500),1500],
+ ['3號三角形慢慢往下滑。','',r=>pqGo(r,2,3800),1200],
+ ['4號三角形慢慢往右滑，和3號三角形也拼成一個長方形。','3號＋4號 → 長方形',r=>pqGo(r,3,4500),1500],
+ ['看，空出來的地方，變成兩個正方形。黃色正方形的邊長是3，3乘以3，面積是9。','黃色正方形：3×3＝9',r=>pqSet(r,'A'),1700],
+ ['紅色正方形的邊長是4，4乘以4，面積是16。','紅色正方形：4×4＝16',r=>pqSet(r,'B'),1700],
+ ['大正方形一樣大，四個三角形也一樣大，只是換了位置。所以搬家以前和搬家以後，空出來的地方一樣大。','空的地方：搬家以前＝搬家以後',null,1700],
+ ['搬家以前是25，搬家以後是9加16，也是25。','9＋16＝25，3²＋4²＝5²',null,1700],
+ ['股是a和b，斜邊是c，也是一樣的道理：a的平方，加b的平方，等於c的平方。這就是畢氏定理。','a²＋b²＝c²',r=>pqSet(r,'L'),1900]]);
+
 ['a','b','c','d','e'].forEach(c=>{for(let n=1;n<=12;n++)if(LSTEP[c+n+'a'])LES_SET[c+n]=[c+n+'a']});
 ['a','b','c','d','e'].forEach(c=>{for(let n=1;n<=12;n++){const k=c+n;if(LES_SET[k])LES_NAME[k]=STEPNAME[k+'a']}});
 const SEC73=['平方根的意義','近似值與比大小','根式的乘除與化簡','根式的加減','畢氏定理'].map((name,i)=>({name,keys:Object.keys(LES_SET).filter(k=>k[0]==='abcde'[i]).sort((a,b)=>+a.slice(1)-+b.slice(1))}));
 CLS_CH.length=0;
+LES_SET.z1=['z1a'];LES_NAME.z1=STEPNAME.z1a;SEC73[4].keys.splice(1,0,'z1');
 function clsSec73(st,i){const sec=SEC73[i],steps=[],chaps=[],names=[];
   sec.keys.forEach((k,n)=>{chaps.push({at:steps.length,name:LES_NAME[k]});(LES_SET[k]||[]).forEach(id=>names.push(STEPNAME[id]||''));
     lessonSteps(k).forEach((f,j)=>{if(j>0){steps.push(f);return}

@@ -3911,6 +3911,47 @@ const SEC72=[
  {name:'分數的四則運算',keys:['c1','c2','c3','c4','c5','c6','c7','c8']},
  {name:'指數',keys:['d1','d2','d3','d4','d5','d6','d7','d8','d9']}];
 CLS_CH.length=0;
+/* ========== 動畫：剪正方形，看懂最大公因數 ========== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.zm93{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.zm93 svg{width:100%;height:100%;max-height:100%;display:block}
+.zm93 text{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.zm93 .zsfx{position:absolute;right:0;top:0;font-size:calc(var(--u)*.85);padding:.3em .6em;min-height:0;white-space:nowrap;background:#e7f5ff;color:#1864ab}
+.zm93 .zsfx.off{background:#f1f3f5;color:#868e96}
+</style>`);
+const zSfxT=()=>S.sfx?'🔊 音效：開':'🔇 音效：關';
+window.zSfx=b=>{S.sfx=!S.sfx;document.querySelectorAll('.zsfx').forEach(x=>{x.textContent=zSfxT();x.classList.toggle('off',!S.sfx)});tap8()};
+const zBox=(k,h)=>`<div class="zm93"><svg data-z="${k}" data-r="1" viewBox="0 0 400 300">${h}</svg><button class="btn zsfx${S.sfx?'':' off'}" onclick="zSfx(this)">${zSfxT()}</button></div>`;
+const zSv=r=>r&&r.querySelector('.zm93 svg');
+const zN=v=>{const x=Math.round(v*10)/10;return Number.isInteger(x)?String(x):x.toFixed(1)};
+const zT=(x,y,t,o)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs||17}" fill="${o.c||'#212529'}" text-anchor="${o.a||'middle'}">${t}</text>`;
+const zUp=()=>tone(300,0,.5,'sine',.08,620),zDn=()=>tone(620,0,.5,'sine',.08,300),zHit=()=>{tone(660,0,.12,'triangle',.14);tone(990,.1,.2,'triangle',.14)};
+
+const CP={x:58,y:36,u:6};
+function cpH(c,n,o){o=o||{};const {x,y,u}=CP,W=48*u,H=36*u,C=Math.floor(48/c),R=Math.floor(36/c),w=c*u;
+  let s=`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#fff" stroke="#343a40" stroke-width="3"/>`;
+  if(o.left)s+=`<rect x="${x+C*w}" y="${y}" width="${W-C*w}" height="${H}" fill="#ffa8a8"/><rect x="${x}" y="${y+R*w}" width="${W}" height="${H-R*w}" fill="#ffa8a8"/>`;
+  for(let i=0;i<Math.min(n,C*R);i++){const a=i%C,b=Math.floor(i/C);s+=`<rect x="${x+a*w+1}" y="${y+b*w+1}" width="${w-2}" height="${w-2}" fill="${(a+b)%2?'#a5d8ff':'#74c0fc'}" stroke="#1864ab" stroke-width="1.5"/>`;if(c>=10)s+=zT(x+a*w+w/2,y+b*w+w/2+6,c,{c:'#1864ab',fs:16})}
+  if(o.grow)s+=Array.from({length:12},(_,i)=>{const a=i%4,b=Math.floor(i/4),g=36+36*o.grow;return `<rect x="${x+a*72+1}" y="${y+b*72+1}" width="${(g-2).toFixed(1)}" height="${(g-2).toFixed(1)}" fill="#ffd43b" stroke="#e8590c" stroke-width="2.5"/>`+zT(x+a*72+g/2,y+b*72+g/2+6,zN(6+6*o.grow),{c:'#d9480f',fs:o.grow>=1?20:14})}).join('');
+  s+=`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="none" stroke="#343a40" stroke-width="3"/>`;
+  s+=zT(x+W/2,y-10,'長 48 公分',{fs:18})+zT(x-6,y+H/2-4,'寬 36',{fs:17,a:'end'})+zT(x-6,y+H/2+16,'公分',{fs:17,a:'end'});
+  if(o.left)s+=zT(x+C*w+(W-C*w)/2,y+H/2-4,'剩8',{c:'#c92a2a',fs:18})+zT(x+W/2-20,y+H-11,'剩6',{c:'#c92a2a',fs:18});
+  return s+(o.cap?zT(x+W/2,y+H+30,o.cap,{fs:20,c:'#1864ab'}):'')}
+function cpFill(r,c,ms,o){const sv=zSv(r);if(!sv)return;const N=Math.floor(48/c)*Math.floor(36/c);let last=0;
+  anim(ms,t=>{const n=Math.max(1,Math.round(N*t));if(n!==last){last=n;tap8()}sv.innerHTML=cpH(c,n,{cap:`邊長 ${c} 公分：${n} 張`,left:o&&o.left&&t>=1})},zHit)}
+function cpGrow(r,ms){const sv=zSv(r);if(!sv)return;zUp();anim(ms,t=>{sv.innerHTML=cpH(6,48,{grow:t>=1?1:Math.max(.001,ease(t)),cap:t>=1?'邊長 12 公分：12 張':'正方形慢慢變大'})},zHit)}
+LS('z1a','動畫：剪最大的正方形','長 48 公分、寬 36 公分的紙，要剪成一樣大的正方形，剛好剪完。正方形的邊長，最大是多少？',()=>zBox('cp',cpH(10,0)),[
+ ['這張長方形的紙，長48公分、寬36公分。要剪成一樣大的正方形，而且剛好剪完。','',null,1500],
+ ['先試試看，邊長10公分的正方形。一張一張放上去。','試試看：邊長 10 公分',r=>cpFill(r,10,6000,{left:1}),1500],
+ ['48除以10，剩下8公分。36除以10，剩下6公分。紅色的地方剪不了正方形，所以10公分不行。','48÷10＝4⋯8，36÷10＝3⋯6 ✘',null,1800],
+ ['再試試看，邊長6公分的正方形。','試試看：邊長 6 公分',r=>cpFill(r,6,8000),1500],
+ ['48除以6等於8，36除以6等於6，餘數都是0，剛好除盡。','48÷6＝8，36÷6＝6',null,1600],
+ ['所以，正方形的邊長，要能把48除盡，也要能把36除盡。這樣的數，就是48和36的公因數。','邊長＝48 和 36 的公因數',null,1800],
+ ['6公分可以，但是還可以更大。把正方形慢慢變大，變成邊長12公分。','6 公分 → 12 公分',r=>cpGrow(r,5500),1600],
+ ['48除以12等於4，36除以12等於3，也是剛好除盡。','48÷12＝4，36÷12＝3',null,1600],
+ ['48和36的公因數有1、2、3、4、6、12。最大的是12。','公因數：1、2、3、4、6、12',null,1800],
+ ['所以，正方形的邊長最大是12公分。這就是為什麼，要剪成最大的正方形，就用最大公因數。','(48, 36)＝12（公分）',null,1900]]);
+LES_SET.z1=['z1a'];LES_NAME.z1=STEPNAME.z1a;{const K=SEC72[1].keys;K.splice(K.indexOf('b7'),0,'z1')}
 function clsSec72(st,i){const sec=SEC72[i],steps=[],chaps=[],names=[];
   sec.keys.forEach((k,n)=>{chaps.push({at:steps.length,name:LES_NAME[k]});(LES_SET[k]||[]).forEach(id=>names.push(STEPNAME[id]||''));
     lessonSteps(k).forEach((f,j)=>{if(j>0){steps.push(f);return}
