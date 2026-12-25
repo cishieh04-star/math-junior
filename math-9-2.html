@@ -3562,7 +3562,7 @@ const twd=(t,fs)=>{const m=String(t).match(/^([^\[]*)\[([^\/\]]+)\/([^\]]+)\]$/)
 function brInner(t,fs){const m=String(t).match(/^([^\[]*)\[([^\/\]]+)\/([^\]]+)\]$/);if(!m)return `<text x="0" y="0" text-anchor="middle" font-size="${fs}" font-weight="900">${esc(t)}</text>`;
   const w0=twd0(m[1],fs),wf=Math.max(twd0(m[2],fs*.7),twd0(m[3],fs*.7))+6,W=w0+wf,x0=-W/2;
   return (m[1]?`<text x="${f1(x0+w0/2)}" y="0" text-anchor="middle" font-size="${fs}" font-weight="900">${esc(m[1])}</text>`:'')+`<text x="${f1(x0+w0+wf/2)}" y="${f1(-fs*.42)}" text-anchor="middle" font-size="${fs*.7}" font-weight="900">${esc(m[2])}</text><line x1="${f1(x0+w0+2)}" x2="${f1(x0+W-2)}" y1="${f1(-fs*.3)}" y2="${f1(-fs*.3)}" stroke="currentColor" stroke-width="2.5"/><text x="${f1(x0+w0+wf/2)}" y="${f1(fs*.32)}" text-anchor="middle" font-size="${fs*.7}" font-weight="900">${esc(m[3])}</text>`}
-function brLay(B){const fs=B.fs,gap=10,all=[...B.L,{t:'＝',eq:1},...B.R];const w=all.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let x=210-w/2;all.forEach(x0=>{const ww=twd(x0.t,fs);x0.nx=x+ww/2;x+=ww+gap})}
+function brLay(B){const fs=B.fs,gap=10,all=B.R.length?[...B.L,{t:'＝',eq:1},...B.R]:[...B.L];const w=all.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let x=210-w/2;all.forEach(x0=>{const ww=twd(x0.t,fs);x0.nx=x+ww/2;x+=ww+gap})}
 const BY=150,BH=230;
 function brFig(L,R,o){o=o||{};const id=++BRID,fs=o.fs||34;const B={L:L.map(t=>({t})),R:R.map(t=>({t})),fs,n:0};BR[id]=B;brLay(B);
   let s='<path class="brg" d="" fill="none" stroke="#adb5bd" stroke-width="3" stroke-dasharray="6 5"/>';[...B.L,{t:'＝',eq:1,nx:0},...B.R].forEach(x=>{});
@@ -3573,7 +3573,7 @@ function brFig(L,R,o){o=o||{};const id=++BRID,fs=o.fs||34;const B={L:L.map(t=>({
   if(o.title)s+=tx(210,24,o.title,{fs:20,col:K9.v});
   return `<svg class="ag br73" viewBox="0 0 420 ${BH}" data-id="${id}">${s}<g class="brn"></g></svg>`}
 const brSv=r=>r&&r.querySelector('svg.br73');
-function brRe(sv,B,ms,mv){brLay(B);const fs=B.fs,gap=10,e=[...B.L,{t:'＝',eq:1},...B.R];const w=e.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let xx=210-w/2,ex=0;e.forEach(x=>{const ww=twd(x.t,fs);if(x.eq)ex=xx+ww/2;xx+=ww+gap});
+function brRe(sv,B,ms,mv){brLay(B);const fs=B.fs,gap=10,e=B.R.length?[...B.L,{t:'＝',eq:1},...B.R]:[...B.L];const w=e.reduce((a,x)=>a+twd(x.t,fs)+gap,0)-gap;let xx=210-w/2,ex=0;e.forEach(x=>{const ww=twd(x.t,fs);if(x.eq)ex=xx+ww/2;xx+=ww+gap});
   const eqE=sv.querySelector('.breq'),ex0=+eqE.getAttribute('x');eqE.setAttribute('opacity',B.R.length?1:0);
   anim(ms,t=>{const k=ease(t);eqE.setAttribute('x',f1(ex0+(ex-ex0)*k));[...B.L,...B.R].forEach(x=>{const el=sv.querySelector(`.brt[data-i="${x.id}"]`);if(!el)return;el.setAttribute('transform',`translate(${f1(x.x+(x.nx-x.x)*k)},${f1(BY-(x===mv?70*Math.sin(Math.PI*k):0))})`)})},()=>{[...B.L,...B.R].forEach(x=>x.x=x.nx)})}
 /* 把第 i 項從 from 邊搬到另一邊，換成 nt（例如 ＋2 → −2） */
@@ -3613,17 +3613,23 @@ function brAdd(r,sd,t,col){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.
 /* 同一邊的兩項抵銷：變色→靠在一起→變成0→消失 */
 function brCancel(r,sd,i,j,lab){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id];const a=B[sd][i],c=B[sd][j];if(!a||!c)return;
   const ea=sv.querySelector(`.brt[data-i="${a.id}"]`),ec=sv.querySelector(`.brt[data-i="${c.id}"]`),g=sv.querySelector('.brn');const O='#e8590c';
-  [ea,ec].forEach(e=>{e.setAttribute('fill',O);e.style.color=O});tap8();
-  const x0=a.x-24,x1=c.x+24;g.innerHTML=`<g class="cbx" opacity="0"><rect x="${f1(x0)}" y="${BY-40}" width="${f1(x1-x0)}" height="56" rx="12" fill="none" stroke="${O}" stroke-width="3" stroke-dasharray="7 5"/>${tx((x0+x1)/2,BY+42,lab||(a.t+' 和 '+c.t+' 抵銷'),{fs:19,col:O})}</g>`;
-  const cb=g.querySelector('.cbx');anim(500,k=>cb.setAttribute('opacity',k.toFixed(2)));
-  const m=(a.x+c.x)/2;
-  /* 慢慢靠在一起 */
-  later(()=>anim(1300,k=>{const e=ease(k);const d=Math.max(0,(c.x-a.x)/2-34);ea.setAttribute('transform',`translate(${f1(a.x+d*e)},${BY})`);ec.setAttribute('transform',`translate(${f1(c.x-d*e)},${BY})`)}),900);
-  /* 變成 0 */
-  later(()=>{tap8();ea.innerHTML=brInner('0',B.fs);ea.setAttribute('transform',`translate(${f1(m)},${BY})`);ec.setAttribute('opacity','0');g.insertAdjacentHTML('beforeend',tx(m,BY-52,'＝ 0',{fs:22,col:O}))},2400);
-  /* 0 消失，其他的字排好 */
-  later(()=>{anim(600,k=>ea.setAttribute('opacity',(1-k).toFixed(2)),()=>{ea.remove();ec.remove();B[sd]=B[sd].filter(y=>y!==a&&y!==c);g.innerHTML='';brRe(sv,B,700)})},3400);
-  animHold(4900)}
+  [ea,ec].forEach(e=>{e.setAttribute('fill',O);e.style.color=O});tap8();const fs=B.fs,m=(a.x+c.x)/2;
+  if(j===i+1){
+    const x0=a.x-twd(a.t,fs)/2-8,x1=c.x+twd(c.t,fs)/2+8;g.innerHTML=`<g class="cbx" opacity="0"><rect x="${f1(x0)}" y="${BY-fs-8}" width="${f1(x1-x0)}" height="${f1(fs*1.6+8)}" rx="12" fill="none" stroke="${O}" stroke-width="3" stroke-dasharray="7 5"/>${tx((x0+x1)/2,BY+42,lab||(a.t+' 和 '+c.t+' 抵銷'),{fs:19,col:O})}</g>`;
+    const cb=g.querySelector('.cbx');anim(500,k=>cb.setAttribute('opacity',k.toFixed(2)));
+    later(()=>anim(1300,k=>{const e=ease(k);const d=Math.max(0,(c.x-a.x)/2-34);ea.setAttribute('transform',`translate(${f1(a.x+d*e)},${BY})`);ec.setAttribute('transform',`translate(${f1(c.x-d*e)},${BY})`)}),900);
+    later(()=>{tap8();ea.innerHTML=brInner('0',fs);ea.setAttribute('transform',`translate(${f1(m)},${BY})`);ec.setAttribute('opacity','0');g.insertAdjacentHTML('beforeend',tx(m,BY-fs-16,'＝ 0',{fs:22,col:O}))},2400);
+  }else{
+    /* 不相鄰：各自框起來，上面用弧線連起來，再畫線刪掉 */
+    let h='';[a,c].forEach(y=>{const w=twd(y.t,fs)+12;h+=`<rect x="${f1(y.x-w/2)}" y="${BY-fs-6}" width="${f1(w)}" height="${f1(fs*1.5+6)}" rx="10" fill="none" stroke="${O}" stroke-width="3" stroke-dasharray="7 5"/>`});
+    const top=BY-fs-60;h+=`<path d="M${f1(a.x)} ${BY-fs-8} Q ${f1(m)} ${top-30} ${f1(c.x)} ${BY-fs-8}" fill="none" stroke="${O}" stroke-width="3"/>`+tx(m,top-4,'一加一減，一樣多',{fs:17,col:O})+tx(m,BY+44,lab||(a.t+' 和 '+c.t+' 抵銷'),{fs:19,col:O});
+    g.innerHTML=`<g class="cbx" opacity="0">${h}</g>`;const cb=g.querySelector('.cbx');anim(600,k=>cb.setAttribute('opacity',k.toFixed(2)));
+    later(()=>{const st=[a,c].map(y=>{const w=twd(y.t,fs)/2+4;g.insertAdjacentHTML('beforeend',`<line x1="${f1(y.x-w)}" y1="${BY-fs*.35}" x2="${f1(y.x-w)}" y2="${BY-fs*.35}" stroke="${K9.r}" stroke-width="4" stroke-linecap="round"/>`);return [g.lastElementChild,y.x-w,y.x+w]});
+      tap8();anim(1200,k=>st.forEach(([l,x0,x1])=>l.setAttribute('x2',f1(x0+(x1-x0)*k))))},1300);
+    later(()=>{tap8();g.insertAdjacentHTML('beforeend',tx(m,top-28,'＝ 0',{fs:22,col:K9.r}))},2700);
+  }
+  later(()=>{anim(600,k=>{ea.setAttribute('opacity',(1-k).toFixed(2));if(j!==i+1)ec.setAttribute('opacity',(1-k).toFixed(2))},()=>{ea.remove();ec.remove();B[sd]=B[sd].filter(y=>y!==a&&y!==c);g.innerHTML='';brTrim(sv,B);brRe(sv,B,700)})},3500);
+  animHold(5000)}
 /* 在原來的圖上面，蓋一張「等號橋」的動畫，做完自己收起來（給其他章節用）
    mv：[[從哪邊,第幾項,變成什麼],...]；o.res：最後整理好的 [左邊,右邊] */
 function brPop(r,L,R,mv,o){if(!r)return;o=o||{};r.querySelectorAll('.brpop').forEach(e=>e.remove());
