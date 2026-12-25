@@ -3555,6 +3555,25 @@ function brTrim(sv,B){let ch=0;['L','R'].forEach(sd=>{const f=B[sd][0];if(f&&/^�
 function brSet(r,sd,i,nt,col){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id],x=B[sd][i];const el=sv.querySelector(`.brt[data-i="${x.id}"]`);el.innerHTML=brInner(nt,B.fs);x.t=nt;el.setAttribute('fill',col||K9.r);el.style.color=col||K9.r;tap8();brRe(sv,B,700);animHold(900)}
 /* 整個換成新的一行 */
 function brNew(r,L,R,o){const sv=brSv(r);if(!sv)return;const h=brFig(L,R,o);anim(400,t=>sv.setAttribute('opacity',(1-t).toFixed(2)),()=>{sv.outerHTML=h;const n=brSv(r);n.setAttribute('opacity','0');anim(500,t=>n.setAttribute('opacity',t.toFixed(2)))});animHold(1100)}
+/* 在某一邊加一項（從上面慢慢掉下來） */
+function brAdd(r,sd,t,col){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id];const x={t,id:B.n++};B[sd].push(x);brLay(B);x.x=x.nx;
+  sv.querySelector('.brn').insertAdjacentHTML('beforebegin',`<g class="brt" data-i="${x.id}" transform="translate(${f1(x.nx)},${BY-90})" fill="${col||K9.g||'#2b8a3e'}" style="color:${col||K9.g||'#2b8a3e'}" opacity="0">${brInner(t,B.fs)}</g>`);
+  const el=sv.querySelector(`.brt[data-i="${x.id}"]`);brRe(sv,B,700);x.x=x.nx;
+  anim(1200,k=>{el.setAttribute('opacity',Math.min(1,k*2).toFixed(2));el.setAttribute('transform',`translate(${f1(x.nx)},${f1(BY-90*(1-ease(k)))})`)},()=>tap8());animHold(1500)}
+/* 同一邊的兩項抵銷：變色→靠在一起→變成0→消失 */
+function brCancel(r,sd,i,j,lab){const sv=brSv(r);if(!sv)return;const B=BR[sv.dataset.id];const a=B[sd][i],c=B[sd][j];if(!a||!c)return;
+  const ea=sv.querySelector(`.brt[data-i="${a.id}"]`),ec=sv.querySelector(`.brt[data-i="${c.id}"]`),g=sv.querySelector('.brn');const O='#e8590c';
+  [ea,ec].forEach(e=>{e.setAttribute('fill',O);e.style.color=O});tap8();
+  const x0=a.x-24,x1=c.x+24;g.innerHTML=`<g class="cbx" opacity="0"><rect x="${f1(x0)}" y="${BY-40}" width="${f1(x1-x0)}" height="56" rx="12" fill="none" stroke="${O}" stroke-width="3" stroke-dasharray="7 5"/>${tx((x0+x1)/2,BY+42,lab||(a.t+' 和 '+c.t+' 抵銷'),{fs:19,col:O})}</g>`;
+  const cb=g.querySelector('.cbx');anim(500,k=>cb.setAttribute('opacity',k.toFixed(2)));
+  const m=(a.x+c.x)/2;
+  /* 慢慢靠在一起 */
+  later(()=>anim(1300,k=>{const e=ease(k);const d=Math.max(0,(c.x-a.x)/2-34);ea.setAttribute('transform',`translate(${f1(a.x+d*e)},${BY})`);ec.setAttribute('transform',`translate(${f1(c.x-d*e)},${BY})`)}),900);
+  /* 變成 0 */
+  later(()=>{tap8();ea.innerHTML=brInner('0',B.fs);ea.setAttribute('transform',`translate(${f1(m)},${BY})`);ec.setAttribute('opacity','0');g.insertAdjacentHTML('beforeend',tx(m,BY-52,'＝ 0',{fs:22,col:O}))},2400);
+  /* 0 消失，其他的字排好 */
+  later(()=>{anim(600,k=>ea.setAttribute('opacity',(1-k).toFixed(2)),()=>{ea.remove();ec.remove();B[sd]=B[sd].filter(y=>y!==a&&y!==c);g.innerHTML='';brRe(sv,B,700)})},3400);
+  animHold(4900)}
 function brNote(r,t,col){const sv=brSv(r);if(!sv)return;const g=sv.querySelector('.brn');g.innerHTML=tx(210,BH-12,t,{fs:18,col:col||K9.v});animHold(500)}
 
 /* ---------- 倒著拆禮物（兩排方塊） ---------- */
@@ -3616,8 +3635,9 @@ LS('e3a','從數字到□，再到x','買3枝筆，再買一本15元的筆記本
 LS('e4a','同一個式子，用國中的方法算：移項','解方程式：3x＋15＝63',()=>brFig(['3x','＋15'],['63'],{title:'3x＋15 ＝ 63'}),[
  ['剛剛我們用國小的倒著算：63減15等於48，48除以3等於16。現在用國中的方法，算同一個式子：3x加15，等於63。','3x＋15 ＝ 63',null,2200],
  ['等號的意思是兩邊一樣多，就像平的天平。左邊是3枝筆的錢再加15元，右邊是63元。','左邊 ＝ 右邊',null,1800],
- ['我們想讓3x自己留在左邊，就要把加15拿掉。可是只拿掉左邊的15，天平就歪了，所以兩邊都要減15。','3x＋15−15 ＝ 63−15',r=>brNew(r,['3x','＋15','−15'],['63','−15']),2300],
- ['左邊：加15再減15，剛好抵銷，不見了。右邊：多了一個減15。','3x ＝ 63−15',r=>brNew(r,['3x'],['63','−15']),2000],
+ ['我們想讓3x自己留在左邊，就要把加15拿掉。可是只拿掉左邊的15，天平就歪了，所以兩邊都要減15。','3x＋15−15 ＝ 63−15',r=>{brAdd(r,'L','−15');later(()=>brAdd(r,'R','−15'),1600)},3400],
+ ['左邊：加15再減15，剛好抵銷，變成0，不見了。','＋15 −15 ＝ 0',r=>brCancel(r,'L',1,2,'＋15 和 −15 抵銷'),5000],
+ ['右邊：還留著一個減15。所以3x等於63減15。','3x ＝ 63−15',null,1800],
  ['我們把剛剛的事情慢慢再看一次：回到3x加15等於63。','3x＋15 ＝ 63',r=>brNew(r,['3x','＋15'],['63']),1800],
  ['看起來就像：加15從等號的左邊，走上等號橋，在橋上翻一個身，加號變成減號，走到右邊，就變成了減15。這就叫做移項。','＋15 過橋 → −15',r=>later(()=>brMove(r,'L',1,'−15'),300),4600],
  ['箭頭的意思很簡單：一個數從等號的一邊搬到另一邊，加變減，減變加。因為這就是兩邊同時做一樣的事。','＋ 過橋變 −　　− 過橋變 ＋',null,2200],
