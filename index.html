@@ -38,7 +38,7 @@
         /* 階層 2：黃底黑字副標題 */
         .category-box { 
             background: #f1c40f; color: #000000; 
-            font-size: 1.1em; width: fit-content; margin: 10px auto; 
+            font-size: 1.3em; width: fit-content; margin: 28px auto 10px; padding: 10px 36px; 
         }
         
         /* 階層 3：橘色按鈕 Grid 佈局 */
@@ -72,9 +72,7 @@
 <body>
 
     <div class="box header-box">國中數學　名師教室</div>
-    <div class="box category-box">請選擇章節</div>
-
-    <ul id="game-list"></ul>
+    <div id="grades"></div>
 
     <script>
         const version = "2";
@@ -92,14 +90,22 @@
             { name: "國三 1-3<br>縮放與相似", file: "math-9-3.html" }
         ];
 
-        const listElement = document.getElementById('game-list');
-        
-        /* 透過迴圈中的 index 自動幫每一個項目加上流水編號 */
-        games.forEach((game, index) => {
-            const li = document.createElement('li');
-            const displayNumber = index + 1; // 自動計算編號 (1, 2, 3...)
-            li.innerHTML = `<div class="box game-link"><a href="${game.file}?v=${version}">${displayNumber}.${game.name}</a></div>`;
-            listElement.appendChild(li);
+        /* 依檔名分成國一（math-7）、國二（math-8）、國三（math-9），每個年級各自編號 */
+        const GRADES = [["7","國一"],["8","國二"],["9","國三"]];
+        const wrap = document.getElementById('grades');
+        GRADES.forEach(([g, label]) => {
+            const list = games.filter(x => x.file.startsWith('math-' + g + '-'));
+            if (!list.length) return;
+            wrap.insertAdjacentHTML('beforeend', `<div class="box category-box">${label}</div>`);
+            const ul = document.createElement('ul');
+            ul.className = 'game-list';
+            list.forEach((game, index) => {
+                const li = document.createElement('li');
+                const name = game.name.replace(/^國[一二三]\s*/, '');
+                li.innerHTML = `<div class="box game-link"><a href="${game.file}?v=${version}">${name}</a></div>`;
+                ul.appendChild(li);
+            });
+            wrap.appendChild(ul);
         });
     </script>
 
@@ -111,7 +117,7 @@
     </style>
     <script>
       (function(){
-        document.querySelectorAll('#game-list li').forEach(function(li){
+        document.querySelectorAll('.game-list li').forEach(function(li){
           var a=li.querySelector('a');if(!a)return;
           var m=(a.getAttribute('href')||'').match(/^(math-\d+-\d+\.html)(\?v=([^&]*))?/);if(!m)return;
           var b=document.createElement('a');b.className='mst-link';
