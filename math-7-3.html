@@ -4145,51 +4145,47 @@ function trRes(r,k){[k,'a'+k].forEach(q=>{const e=r.querySelector(`.tr9 .res[dat
 const s9=rows=>`<div class="s9">${rows.map((x,k)=>`<div data-i="${k}">${tokH(x)}</div>`).join('')}</div>`;
 function s9On(r,k){const e=r.querySelector(`.s9 div[data-i="${k}"]`);if(e){e.classList.add('on');tap8()}animHold(700)}
 const P9Q='小華身上有x元，小華身上的錢是小明的3倍少5元，那麼兩人共有多少元？';
-const TR9A=()=>tr9([['小華身上的錢','x'],['是','＝'],['小明的3倍','3(小明的錢)'],['少5元','−5']],['x ＝ 3(小明的錢) − 5']);
+const TR9A=()=>tr9([['小華身上的錢','x'],['是','＝'],['小明的3倍','3×□'],['少5元','−5']],['x ＝ 3×□ − 5']);
 const TR9B=()=>tr9([['兩人','小華的錢、小明的錢'],['共有','＋']],['小華的錢＋小明的錢','x＋[x＋5/3]']);
 const CH9=rows=>`<div class="c9" style="height:100%;display:flex;align-items:center">${chFig(rows)}</div>`;
-const wb9B='display:inline-block;border:3px solid transparent;border-radius:.4em;padding:.05em .25em;transition:all .6s';
-const wb9Fig=()=>`<div class="wb9" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;height:100%;font-weight:900;font-size:calc(var(--u)*1.25)">
-<div class="w9q" style="background:#fff;border-radius:.5em;padding:.3em .6em;text-align:center;line-height:1.6"><span class="w9x" style="${wb9B}">小華身上有x元</span>，<span class="w9s" style="${wb9B}">小華身上的錢是小明的3倍少5元</span>，那麼兩人共有多少元？</div>
-<div style="display:flex;align-items:flex-end;gap:.15em;flex-wrap:wrap;justify-content:center;font-size:1.1em">
-<div class="w9c" data-k="0" style="display:flex;flex-direction:column;align-items:center;opacity:.15;transition:opacity .6s"><span style="${wb9B};border-color:#1c7ed6;background:#d0ebff">小華身上的錢</span><span style="font-size:.6em;color:#1c7ed6">拿來比的人</span></div>
-<div class="w9c" data-k="1" style="display:flex;flex-direction:column;align-items:center;opacity:.15;transition:opacity .6s"><span style="${wb9B};border-color:#e03131;color:#e03131">是</span><span style="font-size:.6em">&nbsp;</span></div>
-<div class="w9c" data-k="2" style="display:flex;flex-direction:column;align-items:center;opacity:.15;transition:opacity .6s"><span style="${wb9B};border-color:#e8590c;background:#ffe8cc">小明</span><span style="font-size:.6em;color:#e8590c">被比的人（標準）</span></div>
-<div class="w9c" data-k="3" style="display:flex;flex-direction:column;align-items:center;opacity:.15;transition:opacity .6s"><span style="${wb9B}">的3倍少5元</span><span style="font-size:.6em">&nbsp;</span></div></div>
-<div class="w9t" style="color:#2b8a3e;min-height:1.3em;opacity:0;transition:opacity .6s"></div></div>`;
-function wb9Mark(r,c,col){const e=r.querySelector('.wb9 .'+c);if(e){e.style.borderColor=col;e.style.background='#fff3bf';tap8()}animHold(900)}
-function wb9On(r,...ks){ks.forEach((k,i)=>later(()=>{const e=r.querySelector(`.wb9 .w9c[data-k="${k}"]`);if(e){e.style.opacity=1;tap8()}},i*900));animHold(ks.length*900+300)}
-function wb9T(r,t){const e=r.querySelector('.wb9 .w9t');if(e){e.textContent=t;e.style.opacity=1}animHold(700)}
-LS('e9a','題型2：倒著算出另一個人',P9Q,()=>TR9A(),[
+const EV9=['任務：小華的錢＋小明的錢','證據1：小華的錢＝x','證據2：小明的錢＝□，x＝3×□−5','證據3：□＝[x＋5/3]','破案：x＋□＝x＋[x＋5/3]'];
+const ev9Fig=k=>`<div class="ev9" style="display:flex;flex-direction:column;justify-content:center;gap:.35em;height:100%;padding:.2em .5em;font-weight:900;font-size:calc(var(--u)*1.05)"><div style="text-align:center;font-size:1.1em">🕵️ 小偵探證據板</div>${EV9.map((t,n)=>`<div class="e9r" data-n="${n}" style="background:#fff;border:2.5px solid ${n<k?'#1971c2':'#dee2e6'};border-radius:.5em;padding:.15em .6em;color:${n<k?'#1d2b3a':'#adb5bd'};transition:all .6s">${n<k?tokH(t):tokH(t.split('：')[0]+'：？')}</div>`).join('')}</div>`;
+function ev9Set(r,n){const e=r.querySelector(`.ev9 .e9r[data-n="${n}"]`);if(!e)return;e.innerHTML=tokH(EV9[n]);e.style.borderColor=n==4?'#2b8a3e':'#1971c2';e.style.color=n==4?'#2b8a3e':'#1d2b3a';if(e.animate)e.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:600});tap8();animHold(900)}
+const BL9C={'□':['#fff','#495057','#1d2b3a'],'−5':['#ffe3e3','#e03131','#c92a2a'],'＋5':['#d3f9d8','#2b8a3e','#2b8a3e'],'x':['#d0ebff','#1971c2','#1864ab'],'x＋5':['#d0ebff','#1971c2','#1864ab'],'1份':['#d0ebff','#1971c2','#1864ab']};
+const BL9T={'□':'□','−5':'−5元','＋5':'＋5元','x':'x元','x＋5':'x＋5 元','1份':'1份'};
+const BL9W={'□':50,'−5':62,'＋5':62,'x':90,'x＋5':180,'1份':58};
+function bl9Items(arr,cx){const g=6,w=arr.reduce((a,t)=>a+BL9W[t]+g,-g);let x=cx-w/2;return arr.map((t,k)=>{const W=BL9W[t],c=BL9C[t],h=`<g class="bi" data-t="${t}" data-k="${k}"><rect x="${x}" y="142" width="${W}" height="52" rx="8" fill="${c[0]}" stroke="${c[1]}" stroke-width="2.5"/><text x="${x+W/2}" y="${t=='□'?181:177}" text-anchor="middle" font-size="${t=='□'?38:24}" font-weight="900" fill="${c[2]}">${BL9T[t]}</text></g>`;x+=W+g;return h}).join('')}
+function bl9Fig(L,R){return `<svg class="ag bl9" viewBox="0 0 600 330" style="width:100%;height:100%"><polygon points="300,95 270,250 330,250" fill="#ced4da"/><rect x="230" y="250" width="140" height="12" rx="5" fill="#adb5bd"/><g class="bm"><rect x="60" y="88" width="480" height="10" rx="5" fill="#868e96"/></g><circle cx="300" cy="93" r="9" fill="#495057"/>${['L','R'].map(sd=>{const cx=sd=='L'?150:450,it=sd=='L'?L:R;return `<g class="pn" data-s="${sd}"><line x1="${cx-110}" y1="93" x2="${cx-115}" y2="198" stroke="#adb5bd" stroke-width="2"/><line x1="${cx+110}" y1="93" x2="${cx+115}" y2="198" stroke="#adb5bd" stroke-width="2"/><rect x="${cx-130}" y="198" width="260" height="9" rx="4" fill="#868e96"/><g class="its">${bl9Items(it,cx)}</g></g>`}).join('')}<text class="bmsg" x="300" y="305" text-anchor="middle" font-size="26" font-weight="900" fill="#2b8a3e"></text></svg>`}
+function bl9Msg(r,t,c){const e=r.querySelector('.bl9 .bmsg');if(e){e.textContent=t;e.setAttribute('fill',c||'#2b8a3e')}}
+let BL9A=0;
+function bl9Tilt(r,to,ms){const sv=r.querySelector('.bl9');if(!sv)return;ms=ms||1200;const a0=BL9A;anim(ms,q=>{const e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,a=a0+(to-a0)*e;BL9A=a;sv.querySelector('.bm').setAttribute('transform',`rotate(${a} 300 93)`);const dy=Math.sin(a*Math.PI/180)*150;sv.querySelector('.pn[data-s="L"]').setAttribute('transform',`translate(0,${-dy})`);sv.querySelector('.pn[data-s="R"]').setAttribute('transform',`translate(0,${dy})`)});animHold(ms+200)}
+function bl9Set(r,sd,arr,fade){const sv=r.querySelector('.bl9');if(!sv)return;const g=sv.querySelector(`.pn[data-s="${sd}"] .its`);g.innerHTML=bl9Items(arr,sd=='L'?150:450);if(fade)[...g.querySelectorAll('.bi')].forEach(b=>{if(fade.includes(+b.dataset.k)){b.setAttribute('opacity',0);anim(700,q=>b.setAttribute('opacity',q.toFixed(2)))}});tap8();animHold(900)}
+function bl9Cross(r,sd,ks){const sv=r.querySelector('.bl9');ks.forEach(k=>{const b=sv&&sv.querySelector(`.pn[data-s="${sd}"] .bi[data-k="${k}"]`);if(!b)return;const R=b.querySelector('rect'),x=+R.getAttribute('x'),w=+R.getAttribute('width');b.insertAdjacentHTML('beforeend',`<line x1="${x-4}" y1="196" x2="${x+w+4}" y2="140" stroke="#e03131" stroke-width="5" stroke-dasharray="90" stroke-dashoffset="90"/>`);const l=b.lastElementChild;anim(700,q=>l.setAttribute('stroke-dashoffset',(90*(1-q)).toFixed(1)))});animHold(1000)}
+function bl9Dim(r,sd,ks){const sv=r.querySelector('.bl9');ks.forEach(k=>{const b=sv&&sv.querySelector(`.pn[data-s="${sd}"] .bi[data-k="${k}"]`);if(b)anim(900,q=>b.setAttribute('opacity',(1-.8*q).toFixed(2)))});animHold(1100)}
+LS('e9a','題型2：倒著算出另一個人',P9Q,()=>ev9Fig(0),[
  ...TQ73('小華有x元，小華的錢是小明的3倍少5元。兩人共有多少元？'),
- ['這種題目，小朋友常常搞不清楚，要設誰是x。我們每一題都照同樣的順序想。第一步，先找題目有沒有說誰是x。','第一步：題目有沒有說誰是 x？',r=>figSwap(r,wb9Fig(),'這一題，誰是x？'),3000],
- ['這題寫著：小華身上有x元。所以x就是小華的錢，要照題目，不能自己改。','x 是小華的錢',r=>{wb9Mark(r,'w9x','#2b8a3e');later(()=>wb9T(r,'x＝小華的錢（照題目，不能改）'),700)},3000],
- ['第二步，找出被比的人。看這一句：小華身上的錢是小明的3倍少5元。','第二步：找出被比的人',r=>wb9Mark(r,'w9s','#7048e8'),2600],
- ['看「是」這個字。「是」前面的小華，是拿來比的人；「是」後面，「的3倍」前面的小明，是被比的人，也就是比較的標準。','小華：拿來比　小明：被比（標準）',r=>wb9On(r,1,0,2,3),3800],
- ['這題的x是拿來比的小華，所以小明的錢，要用小華的x倒著算出來。','x 是小華 → 倒著算出小明',r=>wb9T(r,'x 是小華 → 用 x 倒著算出小明'),2800],
- ['題目的句子很長，我們不要一次寫完，一段一段把文字變成數學符號。先看這一句：小華身上的錢是小明的3倍少5元。','一段一段：文字 → 符號',r=>figSwap(r,TR9A(),'小華身上的錢是小明的3倍少5元'),3000],
- ['第一段，「小華身上的錢」。小華身上有多少錢，我們不知道，題目說用x代表，所以「小華身上的錢」就寫成x。','小華身上的錢 → x',r=>trOn(r,0),3000],
- ['第二段，「是」。「是」的意思是：前面小華的錢，和後面說的錢一樣多。一樣多，就寫成等號。','是 → ＝',r=>trOn(r,1),2800],
- ['第三段，「小明的3倍」。小明身上的錢，我們也不知道，就先用文字寫「小明的錢」。3倍，就是3個小明的錢，也就是3乘以小明的錢。和3x一樣，數字寫在前面，乘號不寫，把小明的錢用括號包起來，寫成3括號小明的錢。','小明的3倍 → 3(小明的錢)',r=>trOn(r,2),3200],
- ['要小心：x是小華的錢，不是小明的錢，所以這裡不能寫成3x，要寫3括號小明的錢。','x 是小華，不是小明',null,2600],
- ['第四段，「少5元」。小華的錢比小明的3倍還少5元。少，就是減掉，所以後面再減5。','少5元 → −5',r=>trOn(r,3),2800],
- ['把四段照題目的順序接起來：小華身上的錢x，等於3括號小明的錢，再減5。','x＝3(小明的錢)−5',r=>trRes(r,0),2800],
- ['這個式子是什麼意思？我們用簡單的數字想一想。假設小明有5元。','先用數字：小明 5元',r=>{figSwap(r,CH9([{lab:'原來',items:['小明 5元','>×3','15元','>−5','小華 10元']}]),'假設小明有5元，小華有多少元？');chOn(r,0)},2200],
- ['小明的3倍，就是3括號小明的錢，小明的錢是5元：3乘以5，等於15元。','3(小明的錢)＝3×5＝15',r=>chOn(r,1,2),1700],
- ['再少5元：15減5，等於10元。所以小華有10元。','15−5＝10',r=>chOn(r,3,4),1800],
- ['現在反過來：只知道小華有10元，要找小明有多少錢，就要倒著走回去。','小華 10元 → 小明？',r=>{figSwap(r,CH9([{lab:'原來',items:['小明 5元','>×3','15元','>−5','小華 10元']},{lab:'倒回去',items:['小華 10元','>＋5','15元','>÷3','小明 5元']}]),'反過來：小華有10元，小明有多少元？');chOn(r,0,4);later(()=>chOn(r,5),2400)},2600],
- ['倒著走，每一步都要相反：原來減5，倒回去就加5。10加5，等於15元。','10＋5＝15',r=>chOn(r,6,7),2300],
- ['原來乘以3，倒回去就除以3。15除以3，等於5元。小明有5元，和一開始一樣！','15÷3＝5',r=>chOn(r,8,9),2400],
- ['倒著算的規則：順序倒過來，加變減、減變加、乘變除、除變乘。','順序倒過來，＋−×÷ 都相反',null,2200],
- ['現在把小華的10元換成x元。先把剛剛的算式寫成一整串：10加5，再除以3。','(10＋5)÷3',r=>{figSwap(r,CH9([{lab:'數字',items:['10','>＋5','10＋5','>÷3','(10＋5)÷3']},{lab:'換成 x',items:['x','>＋5','x＋5','>÷3','(x＋5)÷3']}]),'小華有x元，小明有多少元？');chOn(r,0,4)},2600],
- ['10換成x，寫法完全一樣：x加5，再除以3。','(x＋5)÷3',r=>chOn(r,5,9),2000],
- ['要先加5，再除以3，所以x加5要用括號包起來，表示先算。','括號：先算 x＋5',null,2000],
- ['除以3，可以寫成分數，3分之括號x加5。所以小明有3分之(x加5)元。','小明＝[x＋5/3]',r=>{figSwap(r,s9(['小華：x 元','小明：(x＋5)÷3＝[x＋5/3] 元']),'小華有x元，小明有多少元？');s9On(r,0);later(()=>s9On(r,1),900)},2600],
- ['再把問題的文字一段一段變成符號：那麼兩人共有多少元？','兩人共有多少元 → ？',r=>figSwap(r,TR9B(),'那麼兩人共有多少元？'),2400],
- ['「兩人」，是誰和誰？就是小華和小明。所以要用到小華的錢和小明的錢。','兩人 → 小華的錢、小明的錢',r=>trOn(r,0),2600],
- ['「共有」，就是兩個人的錢合起來。合起來，用加。','共有 → ＋',r=>trOn(r,1),2000],
- ['接起來：兩人共有的錢，就是小華的錢加上小明的錢。','小華的錢＋小明的錢',r=>trRes(r,0),2200],
- ['小華的錢是x；小明的錢，剛剛算出來是3分之(x加5)。換進去，兩人共有：x加3分之(x加5)。','x＋[x＋5/3]',r=>trRes(r,1),3000],
+ ['小偵探，我們來破案！先看最後一句問句：那麼兩人共有多少元？任務是：把小華的錢和小明的錢加起來。','任務：小華的錢＋小明的錢',r=>{figSwap(r,ev9Fig(0),P9Q);later(()=>ev9Set(r,0),600)},3600],
+ ['證據1：「小華身上有x元」。找到了！小華的錢就是x。','證據1：小華的錢＝x',r=>ev9Set(r,1),2600],
+ ['證據2在這一句：小華身上的錢是小明的3倍少5元。我們一段一段，把文字變成數學符號。','證據2：一段一段變成符號',r=>figSwap(r,TR9A(),'小華身上的錢是小明的3倍少5元'),3000],
+ ['第一段，「小華身上的錢」，就是x。','小華身上的錢 → x',r=>trOn(r,0),2000],
+ ['第二段，「是」。前面小華的錢，和後面說的錢一樣多，一樣多就寫成等號。','是 → ＝',r=>trOn(r,1),2600],
+ ['第三段，「小明的3倍」。小明的錢，題目沒有說，我們也不知道，先用□代表。小明的3倍，就是3個□，寫成3乘以□。','小明的3倍 → 3×□',r=>trOn(r,2),3800],
+ ['第四段，「少5元」。少，就是減掉，所以再減5。','少5元 → −5',r=>trOn(r,3),2400],
+ ['接起來：x等於3乘以□，減5。','x＝3×□−5',r=>trRes(r,0),2200],
+ ['證據2找到了：小明的錢是□，x等於3乘以□減5。','證據2：小明的錢＝□',r=>{figSwap(r,ev9Fig(2),P9Q);later(()=>ev9Set(r,2),500)},2600],
+ ['證據3：把□算出來。等號就像平的天平，左右兩邊交換，天平還是平的，所以寫成：3乘以□減5，等於x。','3×□−5＝x',r=>{BL9A=0;figSwap(r,bl9Fig(['□','□','□','−5'],['x']),'用天平把□算出來')},4000],
+ ['左邊是3個□，再拿走5元；右邊是x元。兩邊一樣多，天平是平的。','左：3×□−5　右：x',r=>bl9Msg(r,'兩邊一樣多，天平是平的'),3000],
+ ['我們想讓3個□自己留在左邊，就要把拿走的5元補回來。可是，如果只補左邊，左邊變多了，天平就歪了。','只補左邊 → 天平歪了',r=>{bl9Set(r,'L',['□','□','□','−5','＋5'],[4]);later(()=>{bl9Tilt(r,-7);bl9Msg(r,'只補左邊，天平歪了！','#e03131')},900)},4400],
+ ['所以右邊也要加5。兩邊都加5，天平又平了。','兩邊都加5',r=>{bl9Set(r,'R',['x','＋5'],[1]);later(()=>{bl9Tilt(r,0);bl9Msg(r,'兩邊都加5，天平又平了')},900)},3200],
+ ['左邊拿走5元，又補回5元，剛好抵銷，只剩下3個□。右邊是x加5元。','3×□＝x＋5',r=>{bl9Cross(r,'L',[3,4]);later(()=>{bl9Set(r,'L',['□','□','□']);bl9Set(r,'R',['x＋5'],[0]);bl9Msg(r,'3×□＝x＋5')},1400)},3600],
+ ['用移項來看：減5走上等號橋，在橋上翻過來變成加5，走到右邊。和兩邊都加5的結果，一模一樣。','−5 過橋 → ＋5',r=>{figSwap(r,brFig(['3×□','−5'],['x'],{title:'3×□−5 ＝ x'}));later(()=>brMove(r,'L',1,'＋5'),900)},5400],
+ ['現在3個□，一共是x加5元。','3×□＝x＋5',r=>{BL9A=0;figSwap(r,bl9Fig(['□','□','□'],['x＋5']),'用天平把□算出來');later(()=>bl9Msg(r,'3個□ 一共是 x＋5 元'),500)},2600],
+ ['我們只想知道1個□。右邊的x加5元，也平分成3份。','x＋5 平分成3份',r=>{bl9Set(r,'R',['1份','1份','1份'],[0,1,2]);bl9Msg(r,'x＋5 平分成3份')},3000],
+ ['兩邊都只留3份中的1份，就是兩邊都乘以3分之1。兩邊本來一樣多，剩下的還是一樣多，天平還是平的。','兩邊都乘以[1/3]',r=>{bl9Dim(r,'L',[1,2]);bl9Dim(r,'R',[1,2]);later(()=>bl9Msg(r,'□ ＝ (x＋5)÷3'),1100)},4000],
+ ['用移項來看：乘以3走上等號橋，在橋上翻過來變成除以3，走到右邊。','×3 過橋 → ÷3',r=>{figSwap(r,brFig(['□','×3'],['x＋5'],{title:'3×□ ＝ x＋5'}));later(()=>brMove(r,'L',1,'÷3'),900)},5000],
+ ['所以□等於x加5，再除以3。除以3可以寫成分數：3分之括號x加5。','□＝(x＋5)÷3＝[x＋5/3]',r=>figSwap(r,s9(['□＝(x＋5)÷3','□＝[x＋5/3]']),'用天平把□算出來')||later(()=>{s9On(r,0);later(()=>s9On(r,1),900)},400),3400],
+ ['證據3找到了：小明的錢是3分之(x加5)元。','證據3：□＝[x＋5/3]',r=>{figSwap(r,ev9Fig(3),P9Q);later(()=>ev9Set(r,3),500)},2600],
+ ['證據都找齊了，破案！兩人共有：小華的錢加小明的錢，就是x加□。把□換成3分之(x加5)，就是x加3分之(x加5)。','破案：x＋[x＋5/3]',r=>ev9Set(r,4),4000],
  ['x和分數要加在一起，要先讓分母一樣。x就是3分之3x，因為3x除以3，又變回x。就像10等於3分之30。','x＝[3x/3]',r=>{figSwap(r,s9(['x＝[3x/3]（10＝[30/3]）','x＋[x＋5/3]＝[3x/3]＋[x＋5/3]']),P9Q);s9On(r,0)},3200],
  ['所以x加3分之(x加5)，就變成3分之3x，加上3分之(x加5)。','[3x/3]＋[x＋5/3]',r=>s9On(r,1),2200],
  ['分母都是3，分子相加：3x加x加5，分母還是3。','[3x＋x＋5/3]',r=>{figSwap(r,s9(['分母一樣，分子相加：[3x＋x＋5/3]','3x＋x＝4x → [4x＋5/3]（元）']),P9Q);s9On(r,0)},2200],
@@ -4197,8 +4193,7 @@ LS('e9a','題型2：倒著算出另一個人',P9Q,()=>TR9A(),[
  ['最後用數字檢查：小華10元時，小明5元，兩人共有15元。','10＋5＝15',r=>{figSwap(r,s9(['數字：10＋5＝15（元）','x＝10：(4×10＋5)÷3＝45÷3＝15','一樣，答對了 ✔']),'檢查：小華有10元時，兩人共有多少元？');s9On(r,0)},2400],
  ['把x換成10：4乘以10是40，加5是45，除以3是15。','x＝10 → 15',r=>s9On(r,1),2300],
  ['兩個算法都是15元，一模一樣，答案對了！','15＝15 ✔',r=>s9On(r,2),1700],
- ['最後提醒：如果題目沒有說誰是x，就設被比的那個人，也就是小明，為x。','題目沒說：設被比的小明為 x',r=>{figSwap(r,s9(['題目沒有說誰是 x','設被比的人：小明的錢＝x','小華的錢＝3x−5']),'如果題目沒有說誰是x呢？');s9On(r,0);later(()=>s9On(r,1),900)},3000],
- ['這樣，小華的錢就可以直接寫成3x減5，不用倒著算，比較不會出錯。','小華＝3x−5',r=>s9On(r,2),2600]]);
+ ['最後提醒：如果題目沒有說誰是x，就設小明的錢是x，小華的錢就是3x減5。','題目沒說：小明的錢＝x',r=>{figSwap(r,s9(['題目沒有說誰是 x','設小明的錢＝x','小華的錢＝3x−5']),'如果題目沒有說誰是x呢？');s9On(r,0);later(()=>s9On(r,1),900);later(()=>s9On(r,2),1800)},3400]]);
 PB73('e10a','題型3：哪一個是一元一次方程式','下列何者為一元一次方程式？(A)3x＝7　(B)x＋3　(C)x＋7＝x²　(D)2x＋y＝1',['一元：只有一種未知數','一次：x 最高是1次方，沒有 x²','方程式：要有等號','(B) 沒有等號　(C) 有 x²　(D) 有 x 和 y','答案：(A) 3x＝7'],[
  ...TQ73('哪一個是一元一次方程式？選項A，3x等於7；B，x加3；C，x加7等於x的平方；D，2x加y等於1。'),
  ['一元一次方程式，三個條件：一元，只有一種未知數；一次，x最高是1次方，沒有x的平方；方程式，要有等號。','一元、一次、有等號',r=>{cdOn73(r,0);cdOn73(r,1);cdOn73(r,2)},2800],
