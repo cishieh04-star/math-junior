@@ -3657,6 +3657,46 @@ LS('a1a','因數和倍數','有12顆糖果，要排成長方形，每一排一�
  ['1、2、3、4、6、12，都能把12剛好除盡，餘數是0。它們叫做12的因數。','12的因數：1、2、3、4、6、12',null,1300],
  ['反過來說，12是這些數的倍數。','12是1、2、3、4、6、12的倍數',null,1200],
  ...THINK2('想一想：15的因數有哪些？','答案是：1、3、5、15。15顆糖果，可以排成1排15顆，或3排5顆。','15的因數：1、3、5、15','15的因數有哪些？',()=>cdyFig(15),null,r=>cdyArr(r,3,'3排，每排5顆：3×5'))]);
+/* ===== 美國小學的教法：彩虹配對法 ===== */
+const RBC=['#e03131','#f08c00','#2f9e44','#1c7ed6','#7048e8','#c2255c'];
+const rbT=()=>{try{typeof tap8==='function'&&tap8()}catch(e){}};
+function rbFig(N,slots){return `<svg class="ag rbw" data-n="${N}" data-s="${slots}" viewBox="0 0 420 270" style="width:100%;height:100%"><text x="210" y="22" text-anchor="middle" font-size="16" font-weight="900" fill="#7048e8">美國小學的教法：彩虹配對法（找 ${N} 的因數）</text><g class="rbA"></g><g class="rbN"></g><text class="rbT" x="210" y="252" text-anchor="middle" font-size="16" font-weight="900" fill="#868e96"></text></svg>`}
+const rbSv=r=>r&&r.querySelector('svg.rbw');
+const RBY=196;
+function rbXs(sv,side,k){const s=+sv.dataset.s,step=Math.min(58,170/Math.max(s,1));return side==='L'?40+k*step:380-k*step}
+function rbPut(r,side,k,v){const sv=rbSv(r);if(!sv)return;const x=rbXs(sv,side,k);sv.querySelector('.rbN').insertAdjacentHTML('beforeend',`<g class="rn" data-k="${side}${k}" transform="translate(${x},${RBY})" opacity="0"><circle r="19" fill="#fff" stroke="#495057" stroke-width="2.5"/><text y="8" text-anchor="middle" font-size="${String(v).length>2?16:20}" font-weight="900" fill="#1d2b3a">${v}</text></g>`);
+  const g=sv.querySelector('.rbN').lastElementChild;anim(500,e=>{g.setAttribute('opacity',e.toFixed(2));g.setAttribute('transform',`translate(${x},${(RBY-14*(1-ease(e))).toFixed(1)})`)});rbT();animHold(700)}
+function rbArc(r,k,lab){const sv=rbSv(r);if(!sv)return;const xl=rbXs(sv,'L',k),xr=rbXs(sv,'R',k),hh=Math.max(26,112-k*34),c=RBC[k%RBC.length],y0=RBY-22,top=y0-hh;
+  sv.querySelector('.rbA').insertAdjacentHTML('beforeend',`<g class="ra" data-k="${k}"><path d="M${xl} ${y0} Q ${(xl+xr)/2} ${y0-2*hh} ${xr} ${y0}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><text x="${(xl+xr)/2}" y="${top-6}" text-anchor="middle" font-size="15" font-weight="900" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke" opacity="0">${lab}</text></g>`);
+  const g=sv.querySelector('.rbA').lastElementChild,p=g.querySelector('path'),L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;
+  anim(1600,e=>p.style.strokeDashoffset=(L*(1-ease(e))).toFixed(1),()=>{g.querySelector('text').setAttribute('opacity',1);rbT()});animHold(2000)}
+function rbTry(r,s,col){const sv=rbSv(r);if(!sv)return;const t=sv.querySelector('.rbT');t.textContent=s;t.setAttribute('fill',col||'#868e96');t.setAttribute('opacity',0);anim(400,e=>t.setAttribute('opacity',e.toFixed(2)));rbT()}
+/* 兩個一樣的數，慢慢靠在一起，合成一個；彩虹縮成頭上的小圈圈 */
+function rbMerge(r,k){const sv=rbSv(r);if(!sv)return;const a=sv.querySelector(`.rn[data-k="L${k}"]`),b=sv.querySelector(`.rn[data-k="R${k}"]`),ar=sv.querySelector(`.ra[data-k="${k}"]`);if(!a||!b||!ar)return;
+  const xl=rbXs(sv,'L',k),xr=rbXs(sv,'R',k),m=(xl+xr)/2,p=ar.querySelector('path'),tx=ar.querySelector('text'),c=RBC[k%RBC.length],y0=RBY-22;p.style.strokeDasharray='none';
+  animHold(3400);anim(2400,e=>{const q=ease(e),l=xl+(m-xl)*q,rr=xr-(xr-m)*q,hh=Math.max(16,Math.max(26,112-k*34)*(rr-l)/(xr-xl));a.setAttribute('transform',`translate(${l.toFixed(1)},${RBY})`);b.setAttribute('transform',`translate(${rr.toFixed(1)},${RBY})`);
+    if(rr-l>30)p.setAttribute('d',`M${l} ${y0} Q ${m} ${y0-2*hh} ${rr} ${y0}`);else{const w=Math.max(9,(rr-l)/2);p.setAttribute('d',`M${m-w} ${y0+2} C ${m-w-14} ${y0-40} ${m+w+14} ${y0-40} ${m+w} ${y0+2}`)}
+    tx.setAttribute('y',(y0-hh-6).toFixed(1))},()=>{b.remove();p.setAttribute('d',`M${m-10} ${y0+3} C ${m-30} ${y0-44} ${m+30} ${y0-44} ${m+10} ${y0+3}`);tx.setAttribute('y',y0-40);rbT()})}
+LS('a1b','美國小學的教法：彩虹配對法','用彩虹配對法，找出15、12、16的因數。',()=>rbFig(15,2),[
+ ['找因數，美國小學有一種教法，叫做彩虹配對法。我們一起來看看，找15的因數。','美國小學的教法：彩虹配對法',null,1500],
+ ['從1開始試：1乘15等於15。把1寫在最左邊，15寫在最右邊。','1×15＝15',r=>{rbPut(r,'L',0,1);later(()=>rbPut(r,'R',0,15),700);rbTry(r,'試 1：1×15＝15 ✔','#2f9e44')},1300],
+ ['畫一道彩虹，把1和15連起來。','1 和 15',r=>rbArc(r,0,'1×15＝15'),1300],
+ ['再試2：15除以2，不能剛好除盡，2不是15的因數，跳過。','15÷2 不能剛好除盡',r=>rbTry(r,'試 2：15÷2 不能剛好除盡 ✗','#e03131'),1500],
+ ['再試3：3乘5等於15。把3寫在左邊第二個，5寫在右邊第二個，再畫一道彩虹。','3×5＝15',r=>{rbTry(r,'試 3：3×5＝15 ✔','#2f9e44');rbPut(r,'L',1,3);later(()=>rbPut(r,'R',1,5),700);later(()=>rbArc(r,1,'3×5＝15'),1500)},1800],
+ ['再試4：15除以4，不能剛好除盡，跳過。下一個是5，5已經在彩虹上了，左邊和右邊碰在一起，就找完了。','5 已經在彩虹上：找完了',r=>rbTry(r,'試 4：不能剛好除盡 ✗　下一個 5 已經在彩虹上','#e03131'),2200],
+ ['15的因數是1、3、5、15。每一道彩虹，兩端的數相乘，都等於15。','15的因數：1、3、5、15',r=>rbTry(r,'15 的因數：1、3、5、15','#7048e8'),1600],
+ ['再找12的因數。1和12，一道彩虹。','1×12＝12',r=>{figSwap(r,rbFig(12,3),'用彩虹配對法，找出12的因數。');later(()=>{rbPut(r,'L',0,1);later(()=>rbPut(r,'R',0,12),700);later(()=>rbArc(r,0,'1×12＝12'),1500)},300)},1800],
+ ['2乘6等於12，2和6，一道彩虹。','2×6＝12',r=>{rbPut(r,'L',1,2);later(()=>rbPut(r,'R',1,6),700);later(()=>rbArc(r,1,'2×6＝12'),1500)},1700],
+ ['3乘4等於12，3和4，一道彩虹。','3×4＝12',r=>{rbPut(r,'L',2,3);later(()=>rbPut(r,'R',2,4),700);later(()=>rbArc(r,2,'3×4＝12'),1500)},1700],
+ ['再試，下一個是4，4已經在彩虹上了，就找完了。12的因數是1、2、3、4、6、12。','12的因數：1、2、3、4、6、12',r=>rbTry(r,'12 的因數：1、2、3、4、6、12','#7048e8'),2000],
+ ['再找16的因數。1和16，一道彩虹；16除以2等於8，2和8，一道彩虹。','1×16　2×8',r=>{figSwap(r,rbFig(16,3),'用彩虹配對法，找出16的因數。');later(()=>{rbPut(r,'L',0,1);later(()=>rbPut(r,'R',0,16),600);later(()=>rbArc(r,0,'1×16＝16'),1200);later(()=>{rbPut(r,'L',1,2);later(()=>rbPut(r,'R',1,8),600);later(()=>rbArc(r,1,'2×8＝16'),1200)},3200)},300)},2600],
+ ['試3：16除以3，不能剛好除盡，跳過。','16÷3 不能剛好除盡',r=>rbTry(r,'試 3：16÷3 不能剛好除盡 ✗','#e03131'),1400],
+ ['試4：4乘4等於16。左邊寫一個4，右邊也寫一個4，畫一道彩虹，把兩個4連起來。','4×4＝16',r=>{rbTry(r,'試 4：4×4＝16 ✔','#2f9e44');rbPut(r,'L',2,4);later(()=>rbPut(r,'R',2,4),700);later(()=>rbArc(r,2,'4×4＝16'),1500)},1800],
+ ['兩個4是同一個數。我們把兩個4慢慢靠在一起，合成一個4，彩虹也跟著縮小，變成4頭上的小圈圈。','兩個 4 合成一個',r=>rbMerge(r,2),2000],
+ ['所以因數只要寫一次。16的因數是1、2、4、8、16，一共5個。','16的因數：1、2、4、8、16',r=>rbTry(r,'16 的因數：1、2、4、8、16（5個）','#7048e8'),1700],
+ ['像16這樣，有一個數自己和自己配對的，因數的個數會是單數，例如16有5個因數。','自己配自己：因數個數是單數',null,1800],
+ ['和課本比一比：課本是排糖果，像15顆排成1排15顆、3排5顆。彩虹配對法的每一道彩虹，就是一種排法。','每一道彩虹＝一種排法',null,1900],
+ ['彩虹的好處是一對一對找，最後左右碰在一起，就知道找完了，不會漏掉。你看看哪一種方法比較適合你。','看哪一種適合你',null,1800]]);
 LS('a2a','2、5、10的倍數：看個位','346是不是2的倍數？',()=>pvFig(3,4,6),[
  ['一個數是不是2的倍數，只要看個位。為什麼呢？我們來看346。','346',null,900],
  ['346是3個百、4個十、6個一。','',null,900],
@@ -3954,7 +3994,7 @@ LSTEP.d9a=sumStep('最後，記住這些重要的話。',['次方，就是*重�
   .replace(/\(([^()]+)\)\^2/g,'$1的平方').replace(/\^2(?!\d)/g,'的平方');
   return _sp(s).replace(/Ⓣ/g,'樹').replace(/(^|[^一二三四五六七八九十百千萬零第點])二(排|堆|組|顆)/g,'$1兩$2')}}
 Object.assign(LES_SET,{
- a1:['a1a'],a2:['a2a'],a3:['a3a','a3b'],a4:['a4a'],a5:['a5a'],a6:['a6a'],a7:['a7a','a7b'],a8:['a8a'],a9:['a9a'],
+ a1:['a1a','a1b'],a2:['a2a'],a3:['a3a','a3b'],a4:['a4a'],a5:['a5a'],a6:['a6a'],a7:['a7a','a7b'],a8:['a8a'],a9:['a9a'],
  b1:['b1a'],b2:['b2a'],b3:['b3a'],b4:['b4a'],b5:['b5a'],b6:['b6a'],b7:['b7a','b7b','b7c'],b8:['b8a'],
  c1:['c1a','c1b','c1c','c1d','c1e','c1f'],c2:['c2a'],c3:['c3a'],c4:['c4a','c4b'],c5:['c5a'],c6:['c6a','c6b'],c7:['c7a','c7b'],c8:['c8a'],
  d1:['d1a'],d2:['d2a'],d3:['d3a'],d4:['d4a'],d5:['d5a'],d6:['d6a'],d7:['d7a'],d8:['d8a','d8b'],d9:['d9a']});
