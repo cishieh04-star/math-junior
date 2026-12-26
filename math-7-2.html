@@ -4130,7 +4130,7 @@ function hcFig(){const W=window.innerWidth>window.innerHeight*1.1;let s=`<svg cl
   for(let n=1;n<=100;n++)s+=`<g class="hcc" data-n="${n}"><rect class="bg" x="${HCX(n)}" y="${HCY(n)}" width="36" height="36" rx="5" fill="#fff" stroke="#adb5bd" stroke-width="1.2"/><text x="${HCX(n)+18}" y="${HCY(n)+24}" text-anchor="middle" font-size="15" font-weight="900" fill="${HCC.ink}">${n}</text></g>`;
   return s+`<g class="hcO"></g><text class="e1" x="${W?600:210}" y="${W?180:420}" text-anchor="middle" font-size="${W?28:21}" font-weight="900" fill="${HCC.ink}"></text><text class="e2" x="${W?600:210}" y="${W?228:452}" text-anchor="middle" font-size="${W?18:17}" font-weight="900" fill="${HCC.v}"></text></svg>`}
 const hcSv=r=>r&&r.querySelector('svg.hc100');
-function hcEq(r,a,b,ca){const sv=hcSv(r);if(!sv)return;const e1=sv.querySelector('.e1'),e2=sv.querySelector('.e2');e1.textContent=a||'';e2.textContent=b||'';e1.setAttribute('fill',ca||HCC.ink);[e1,e2].forEach(e=>{e.setAttribute('opacity',0);anim(350,k=>e.setAttribute('opacity',k.toFixed(2)))})}
+function hcEq(r,a,b,ca){const sv=hcSv(r);if(!sv)return;const e1=sv.querySelector('.e1'),e2=sv.querySelector('.e2');e1.textContent=a||'';e2.textContent=b||'';[e1,e2].forEach(e=>{if(!e.dataset.fs)e.dataset.fs=e.getAttribute('font-size');e.setAttribute('font-size',e.dataset.fs);try{const vb=sv.viewBox.baseVal,mx=vb.width>500?375:405,w=e.getComputedTextLength();if(w>mx)e.setAttribute('font-size',(e.dataset.fs*mx/w).toFixed(1))}catch(x){}});e1.setAttribute('fill',ca||HCC.ink);[e1,e2].forEach(e=>{e.setAttribute('opacity',0);anim(350,k=>e.setAttribute('opacity',k.toFixed(2)))})}
 /* 塗一格：col='a'第一種顏色，'b'第二種；兩種都有就變成一半一半 */
 function hcPaint(r,n,col){const sv=hcSv(r);if(!sv)return;const g=sv.querySelector(`.hcc[data-n="${n}"]`);if(!g)return;const bg=g.querySelector('.bg');
   if(col==='b'&&g.dataset.a){g.insertAdjacentHTML('afterbegin','');const x=HCX(n),y=HCY(n);g.insertAdjacentHTML('beforeend','');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x+36} ${y} L${x+36} ${y+36} L${x} ${y+36} Z`);p.setAttribute('fill',HCC.b);g.insertBefore(p,g.querySelector('text'));g.dataset.b=1}
@@ -4199,6 +4199,10 @@ LS('h10','10的倍數','用百數表找10的倍數',()=>hcFig(),[
  ['再找10的倍數。10等於1乘10，表示10是10的倍數，10是10的因數。20等於2乘10，表示20是10的倍數。','10＝1×10　20＝2×10',r=>{hcOne(r,10,10);later(()=>hcOne(r,20,10),1200)},2000],
  ['後面的，很快塗完。','10的倍數',r=>hcRun(r,hcMul(10).slice(2),'a',10,220),1600],
  ['塗起來只有最右邊1條直線，個位都是0。','1條直線：個位0',r=>{hcLines(r,[hcCol(10)]);hcEq(r,'個位是 0','就是 10 的倍數')},1700],
+ ['我們把10的倍數寫出來：10、20、30、40、50，個位都是0。','個位都是0',r=>{hcClrO(r);[10,20,30,40,50].forEach((n,i)=>later(()=>hcFrame(r,n,HCC.g),i*600));later(()=>hcEq(r,'10、20、30、40、50','個位都是 0'),3000)},4400],
+ ['百數表只到100，我們再往後寫：110等於10乘11，120等於10乘12，130等於10乘13，個位還是0。','110、120、130：個位0',r=>{hcClrO(r);hcEq(r,'110＝10×11　120＝10×12','');later(()=>hcEq(r,'110＝10×11　120＝10×12','130＝10×13 → 個位還是 0'),2600)},5600],
+ ['整理出規則：10的倍數，個位一定是0。','規則：個位0',r=>hcEq(r,'10 的倍數：個位一定是 0','',HCC.g),2600],
+ ['例如1430，個位是0，是10的倍數；1325，個位是5，不是10的倍數。','1430 是　1325 不是',r=>hcEq(r,'1430 → 個位 0：是 10 的倍數','1325 → 個位 5：不是 10 的倍數'),4200],
  ['同時是2的倍數，也是5的倍數，是哪些數呢？我們用一張新的百數表，慢慢來看。','同時是2和5的倍數？',r=>figSwap(r,hcFig(),'同時是2和5的倍數'),2600],
  ['先把2的倍數塗黃色：2、4、6、8、10，一直塗到100。','2的倍數：黃色',r=>hcRun(r,hcMul(2),'a',2,160),9000],
  ['黃色的格子，排成5條直線，個位是0、2、4、6、8。','黃色：個位0、2、4、6、8',r=>{hcLines(r,[2,4,6,8,10].map(hcCol));later(()=>hcEq(r,'黃色：2 的倍數','個位是 0、2、4、6、8'),1500)},4000],
@@ -4231,9 +4235,13 @@ LS('h4','4的倍數','用百數表找4的倍數',()=>hcFig(),[
  ['10呢？10等於2乘4，再加2，還多2，10不是4的倍數，不塗。','10＝2×4＋2',r=>hcNo(r,10,4),1800],
  ['後面的，很快塗完。','4的倍數',r=>hcRun(r,hcMul(4).slice(3),'a',4,180),1800],
  ['塗起來是鋸齒形：一排塗在4、8，下一排塗在2、6、10，輪流換。','鋸齒形',r=>{hcLines(r,H4Z());hcEq(r,'十位是雙數：個位 0、4、8','十位是單數：個位 2、6')},2000],
- ['100有被塗到。100等於25乘4，表示100是4的倍數，4是100的因數。','100＝25×4',r=>{hcClrO(r);hcFrame(r,100);hcEq(r,'100＝25×4','表示 100 是 4 的倍數，4 是 100 的因數')},1900],
- ['1000是10個100，等於250乘4，也是4的倍數。所以大數字的百位、千位都不用管，只看最後兩位。','1000＝250×4　只看最後兩位',r=>hcEq(r,'1000＝250×4','百位以上不用管，只看最後兩位'),2000],
- ['例如13716，只看最後兩位16。16有被塗到，在鋸齒上，所以13716是4的倍數。','13716 → 16',r=>hcBig(r,[['13716','百位以上不用管'],['13716 → 16','只看最後兩位 16']],16,true),2000],
+ ['我們把4的倍數寫出來，看看個位：4、8、12、16、20，個位是4、8、2、6、0。','個位：4、8、2、6、0',r=>{hcClrO(r);[4,8,12,16,20].forEach((n,i)=>later(()=>hcFrame(r,n,HCC.g),i*600));later(()=>hcEq(r,'4、8、12、16、20','個位：4、8、2、6、0'),3000)},4600],
+ ['要小心：12有塗到，22沒有塗到，可是個位都是2。12等於3乘4；22等於5乘4，再加2，還多2。所以4的倍數，只看個位不夠。','只看個位不夠',r=>{hcClrO(r);hcFrame(r,12,HCC.g);hcFrame(r,22,HCC.red);hcEq(r,'12＝3×4　22＝5×4＋2，還多2','個位都是 2：只看個位不夠',HCC.red)},5600],
+ ['再看100，100有被塗到。100等於25乘4，100是4的倍數。','100＝25×4',r=>{hcClrO(r);hcFrame(r,100,HCC.g);hcEq(r,'100＝25×4','100 是 4 的倍數')},3200],
+ ['百數表只到100，我們再往後寫：104等於4乘26，108等於4乘27，112等於4乘28，116等於4乘29，120等於4乘30。','104、108、112、116、120',r=>{hcEq(r,'104＝4×26　108＝4×27　112＝4×28','');later(()=>hcEq(r,'104＝4×26　108＝4×27　112＝4×28','116＝4×29　120＝4×30'),3200)},7000],
+ ['你發現了嗎？最後兩位是04、08、12、16、20，和百數表上塗到的4、8、12、16、20，一模一樣。','最後兩位一模一樣',r=>{hcClrO(r);[4,8,12,16,20].forEach((n,i)=>later(()=>hcFrame(r,n,HCC.g),i*600));later(()=>hcEq(r,'最後兩位：04、08、12、16、20','和 4、8、12、16、20 一模一樣',HCC.g),3000)},5200],
+ ['整理出規則：4的倍數，要看最後兩位。最後兩位是4的倍數，原來的數就是4的倍數。','規則：看最後兩位',r=>hcEq(r,'4 的倍數：看最後兩位','最後兩位是 4 的倍數',HCC.g),4000],
+ ['例如13716，最後兩位是16，16等於4乘4，是4的倍數，所以13716是4的倍數。','13716 → 16＝4×4',r=>{hcClrO(r);hcFrame(r,16,HCC.g);hcEq(r,'13716 → 最後兩位 16','16＝4×4 → 13716 是 4 的倍數',HCC.g)},4400],
   ["考試題目：753542□6是一個八位數，假如753542□6是4的倍數，那麼□可以是哪些數？4的倍數只看最後兩位□6。","只看最後兩位□6",r=>{figSwap(r,hxFig(),"753542□6是一個八位數：(1)假如753542□6是4的倍數，那麼□可以是哪些數？答：　　　　　　。(2)假如753542□6是11的倍數，那麼□可以是哪些數？答：　　　　　　。");later(()=>{hxAdd(r,"753542□6 是 4 的倍數",'#1d2b3a');hxAdd(r,"只看最後兩位 □6",HCC.v)},300)},2400],
  ["□從0試到9：06、16、26、36、46、56、66、76、86、96。用4去除，剛好除盡的有：16等於4乘4，36等於4乘9，56等於4乘14，76等於4乘19，96等於4乘24。","16、36、56、76、96",r=>{hxAdd(r,"16＝4×4　36＝4×9　56＝4×14",'#1d2b3a');hxAdd(r,"76＝4×19　96＝4×24",HCC.g)},3600],
  ["其他的，例如26等於4乘6還多2，不是4的倍數。所以□可以是1、3、5、7、9。","□＝1、3、5、7、9",r=>{hxAdd(r,"26＝4×6＋2，還多2　✗",HCC.red);hxAdd(r,"□＝1、3、5、7、9",HCC.g)},2600]]);
