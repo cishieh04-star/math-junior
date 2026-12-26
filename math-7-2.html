@@ -3921,7 +3921,7 @@ LS('a7b','質因數分解：短除法','用短除法，把60拆成質數相乘�
  ['30再用2去除，得到15。','30÷2＝15',r=>sdOn(r,2),1000],
  ['15用3去除，得到5。5是質數，停下來。','15÷3＝5',r=>sdOn(r,3),1000],
  ['左邊的2、2、3，和最後的5乘起來，就是60。','60＝2×2×3×5＝2^2×3×5',r=>sdHL(r,'all','60＝2×2×3×5'),1400]]);
-LS('a8a','用積木找因數的個數','12有幾個因數？',()=>patFig([['拿0個2、0個3','1'],['拿1個2、0個3','2'],['拿2個2、0個3','2×2＝4'],['拿0個2、1個3','3'],['拿1個2、1個3','2×3＝6'],['拿2個2、1個3','2×2×3＝12']],{title:'12＝2^2×3'}),[
+LS('a8a','用樹狀圖找因數的個數','12有幾個因數？',()=>patFig([['拿0個2、0個3','1'],['拿1個2、0個3','2'],['拿2個2、0個3','2×2＝4'],['拿0個2、1個3','3'],['拿1個2、1個3','2×3＝6'],['拿2個2、1個3','2×2×3＝12']],{title:'12＝2^2×3'}),[
  ['12等於2的平方乘以3。12的因數，就是從這些積木裡，拿一些出來乘。','12＝2^2×3',null,1100],
  ['2可以拿0個、1個或2個，有3種拿法；3可以拿0個或1個，有2種拿法。','2：3種拿法　3：2種拿法',null,1200],
  ['一種一種拿拿看。','',r=>patAll(r,800),900],
@@ -4305,6 +4305,37 @@ function dgBs(r){return [...r.querySelectorAll('.dg11 .dgb')].sort((a,b)=>a.data
 function dgPos(r){dgBs(r).forEach((g,k)=>later(()=>{const t=g.querySelector('.dgp');t.setAttribute('font-size','21');anim(500,q=>t.setAttribute('opacity',(.3+.7*q).toFixed(2)))},k*600));animHold(dgBs(r).length*600+400)}
 function dgAlt(r){const E=typeof ease=='function'?ease:(q=>q);dgBs(r).forEach((g,k)=>later(()=>{const up=k%2==0;g.querySelector('rect').setAttribute('fill',up?'#a5d8ff':'#ffd8a8');anim(800,q=>g.setAttribute('transform',`translate(0,${(up?-30:30)*E(q)})`))},k*700));animHold(dgBs(r).length*700+900)}
 function hxClr(r){const b=r&&r.querySelector('.exl');if(b)b.innerHTML=''}
+const TR8P='12有幾個因數？';
+function tr8Fig(){const L1=[[110,'1','不乘2'],[300,'2','×2'],[490,'4','×2×2']];let s=`<svg class="ag tr8" viewBox="0 0 600 410" style="width:100%;height:100%"><g class="t0"><rect x="215" y="12" width="170" height="50" rx="12" fill="#fff3bf" stroke="#f08c00" stroke-width="3"/><text x="300" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#1d2b3a">12＝2×2×3</text></g>`;
+L1.forEach(([x,v,lb],i)=>{s+=`<g class="e1" data-i="${i}" opacity="0"><line x1="300" y1="62" x2="${x}" y2="150" stroke="#1c7ed6" stroke-width="4"/><text x="${(300+x)/2+(i==0?-30:i==2?30:22)}" y="${i==1?112:100}" text-anchor="middle" font-size="19" font-weight="900" fill="#1c7ed6">${lb}</text></g><g class="n1" data-i="${i}" opacity="0"><circle cx="${x}" cy="175" r="27" fill="#d0ebff" stroke="#1c7ed6" stroke-width="3"/><text x="${x}" y="185" text-anchor="middle" font-size="28" font-weight="900" fill="#1864ab">${v}</text></g>`;
+ [[x-50,v,'×1'],[x+50,String(+v*3),'×3']].forEach(([x2,v2,l2],j)=>{const k=i*2+j;s+=`<g class="e2" data-i="${k}" opacity="0"><line x1="${x}" y1="202" x2="${x2}" y2="285" stroke="#e8590c" stroke-width="4"/><text x="${(x+x2)/2+(j?30:-36)}" y="250" text-anchor="middle" font-size="18" font-weight="900" fill="#e8590c">${j?'×3':'不乘3'}</text></g><g class="n2" data-i="${k}" opacity="0"><rect x="${x2-30}" y="285" width="60" height="48" rx="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="3"/><text x="${x2}" y="319" text-anchor="middle" font-size="26" font-weight="900" fill="#2b8a3e">${v2}</text><text class="no" x="${x2}" y="356" text-anchor="middle" font-size="19" font-weight="900" fill="#c2255c" opacity="0">${k+1}</text></g>`})});
+return s+`<text class="tm" x="300" y="398" text-anchor="middle" font-size="24" font-weight="900" fill="#2b8a3e"></text></svg>`}
+function tr8On(r,sel,gap){const sv=r.querySelector('.tr8');if(!sv)return;const es=[...sv.querySelectorAll(sel)];es.forEach((e,i)=>later(()=>{anim(600,q=>e.setAttribute('opacity',q.toFixed(2)));tap8()},i*(gap||800)));animHold(es.length*(gap||800)+500)}
+function tr8Msg(r,t,c){const e=r.querySelector('.tr8 .tm');if(e){e.textContent=t;e.setAttribute('fill',c||'#2b8a3e')}}
+function tr8Hi(r,sel,col){const sv=r.querySelector('.tr8');sv&&sv.querySelectorAll(sel).forEach(g=>{const c=g.querySelector('circle,rect');if(c){c.setAttribute('stroke',col||'#c2255c');c.setAttribute('stroke-width','6')}});animHold(700)}
+function dt8Fig(){const lv=[1,4,12,24],Y=[40,140,240,340];let s=`<svg class="ag dt8" viewBox="0 0 640 400" style="width:100%;height:100%">`;const pos=lv.map((n,l)=>Array.from({length:n},(_,i)=>40+(i+.5)*(520/n)));
+for(let l=1;l<4;l++){const per=lv[l]/lv[l-1];pos[l].forEach((x,i)=>{const px=pos[l-1][Math.floor(i/per)];s+=`<line class="d${l}" x1="${px}" y1="${Y[l-1]}" x2="${x}" y2="${Y[l]}" stroke="${['','#1c7ed6','#e8590c','#7048e8'][l]}" stroke-width="${l==3?2:3}" opacity="0"/>`})}
+lv.forEach((n,l)=>pos[l].forEach(x=>{s+=`<circle class="d${l}" cx="${x}" cy="${Y[l]}" r="${l==3?7:l==0?14:10}" fill="${['#f08c00','#1c7ed6','#e8590c','#7048e8'][l]}" opacity="${l?0:1}"/>`}));
+['','2³：3＋1＝4 根','3²：每根分 2＋1＝3 根','5：每根分 1＋1＝2 根'].forEach((t,l)=>{if(l)s+=`<text class="d${l}" x="575" y="${Y[l]+8}" text-anchor="middle" font-size="19" font-weight="900" fill="#1d2b3a" opacity="0">${lv[l]}</text>`});
+return s+`<text class="dm" x="320" y="390" text-anchor="middle" font-size="24" font-weight="900" fill="#2b8a3e"></text></svg>`}
+function dt8On(r,l){const sv=r.querySelector('.dt8');if(!sv)return;sv.querySelectorAll('.d'+l).forEach(e=>anim(900,q=>e.setAttribute('opacity',q.toFixed(2))));tap8();animHold(1200)}
+function dt8Msg(r,t){const e=r.querySelector('.dt8 .dm');if(e)e.textContent=t}
+LS('a8a','用樹狀圖找因數的個數',TR8P,()=>tr8Fig(),[
+ ['12有幾個因數？我們用日本常用的樹狀圖，讓因數像樹枝一樣，一根一根長出來。先把12拆開：12等於2乘2乘3，有兩個2、一個3。','12＝2×2×3',r=>figSwap(r,tr8Fig(),TR8P),5000],
+ ['先看2。12有兩個2，所以可以：不乘2，得到1；乘一個2，得到2；乘兩個2，2乘2等於4。樹長出3根樹枝：1、2、4。','第一層：1、2、4',r=>{tr8On(r,'.e1',1500);later(()=>tr8On(r,'.n1',1500),600)},6400],
+ ['為什麼是3根，不是2根？因為除了乘一個2、乘兩個2，還多了一根「不乘2」的1。兩個2，再加上不乘的那一根，2加1等於3根。','2＋1＝3根',r=>{tr8Hi(r,'.n1[data-i="0"]');tr8Msg(r,'兩個 2：2＋1＝3 根')},5600],
+ ['再看3。12有一個3。每一根樹枝，都可以不乘3，或乘3，所以每一根，再分成2根。','每根分成2根',r=>{tr8Msg(r,'');tr8On(r,'.e2',700)},4400],
+ ['1不乘3是1，乘3是3；2不乘3是2，乘3是6；4不乘3是4，乘3是12。','1、3、2、6、4、12',r=>tr8On(r,'.n2',1200),7600],
+ ['數一數樹枝末端：1、3、2、6、4、12，一共6個，就是12的6個因數。','末端6個',r=>{tr8On(r,'.n2 .no',600);later(()=>tr8Msg(r,'末端 6 個 → 12 有 6 個因數'),3800)},5200],
+ ['為什麼可以用乘法？第一層有3根，每一根分成2根，就是3個2，3乘2等於6。','3×2＝6',r=>tr8Msg(r,'3 根，每根分 2 根：3×2＝6'),4000],
+ ['用彩虹配對法檢查：1乘12、2乘6、3乘4，3條彩虹，6個因數，答案一樣。','彩虹檢查：6個',r=>tr8Msg(r,'彩虹：1×12、2×6、3×4 → 6 個 ✔'),4400],
+ ['這就是課本的方法。12等於2的平方乘以3。2有兩個，加1，是3根；3有一個，加1，每根分2根。所以12的因數有，括號2加1，乘以括號1加1，等於6個。','(2＋1)×(1＋1)＝6',r=>tr8Msg(r,'12＝2²×3 → (2＋1)×(1＋1)＝6'),6400],
+ ['大的數字也一樣。360等於2的3次方，乘以3的平方，乘以5。樹有三層。','360＝2³×3²×5',r=>figSwap(r,dt8Fig(),'360有幾個因數？'),3600],
+ ['第一層看2：360有三個2，3加1，長出4根。','第一層：4根',r=>{dt8On(r,1);dt8Msg(r,'三個 2：3＋1＝4 根')},3600],
+ ['第二層看3：有兩個3，2加1，每一根再分成3根，4乘3等於12根。','第二層：4×3＝12',r=>{dt8On(r,2);dt8Msg(r,'兩個 3：每根分 2＋1＝3 根 → 12')},4400],
+ ['第三層看5：有一個5，1加1，每一根再分成2根，12乘2等於24根。','第三層：12×2＝24',r=>{dt8On(r,3);dt8Msg(r,'一個 5：每根分 1＋1＝2 根 → 24')},4400],
+ ['所以360有，括號3加1，乘以括號2加1，乘以括號1加1，等於4乘3乘2，等於24個因數。','(3＋1)×(2＋1)×(1＋1)＝24',r=>dt8Msg(r,'(3＋1)×(2＋1)×(1＋1)＝24 個'),5000]]);
+Object.assign(LES_NAME,{a8:'用樹狀圖找因數的個數'});
 LS('h11b','11的倍數','11的倍數：把數字抽出來看',()=>hcFig(),[
  ['我們從百數表開始找11的倍數：11等於11乘1，22等於11乘2，一直到99等於11乘9。','11、22……99',r=>{figSwap(r,hcFig(),'11的倍數：把數字抽出來看');later(()=>hcRun(r,hcMul(11),'a',11,450),400)},6400],
  ['百數表上的11的倍數，都是兩位數，十位和個位一樣：11、22、33，一直到99。','十位和個位一樣',r=>{hcLines(r,[hcMul(11)]);later(()=>hcEq(r,'11、22、33……99','十位和個位一樣'),1200)},3800],
@@ -4357,7 +4388,7 @@ LS('hz','總整理：一張百數表，三個問題','大數字怎麼縮小？',
 
 
 Object.assign(LES_NAME,{
- a1:'因數和倍數',a2:'2、5、10的倍數',a3:'3和9的倍數',a4:'4的倍數',a5:'11的倍數',a6:'質數',a7:'質因數分解',a8:'用積木找因數的個數',a9:'重要的話',
+ a1:'因數和倍數',a2:'2、5、10的倍數',a3:'3和9的倍數',a4:'4的倍數',a5:'11的倍數',a6:'質數',a7:'質因數分解',a8:'用樹狀圖找因數的個數',a9:'重要的話',
  b1:'公因數、最大公因數',b2:'公倍數、最小公倍數',b3:'兩個圈圈',b4:'短除法',b5:'用標準分解式找',b6:'兩個答案相乘',b7:'應用題：切小，還是拼大',b8:'重要的話',
  c1:'五塊地基',c2:'負號放在哪裡都一樣',c3:'分數比大小',c4:'分數的加減',c5:'分數的乘法',c6:'分數的除法',c7:'四則混合：四句話',c8:'重要的話',
  d1:'次方，就是重複乘',d2:'負數的次方',d3:'次方只管緊貼在左邊的那一個',d4:'分數的次方',d5:'同一個底數相乘',d6:'次方的次方',d7:'乘積的次方',d8:'比大小',d9:'重要的話'});
