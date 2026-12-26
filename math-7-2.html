@@ -4124,9 +4124,9 @@ Object.assign(LES_SET,{
 const HCC={a:'#ffd43b',b:'#74c0fc',ab:'#8ce99a',line:'#e8590c',red:'#e03131',v:'#7048e8',ink:'#1d2b3a',g:'#2f9e44'};
 const hcT=()=>{try{typeof tap8==='function'&&tap8()}catch(e){}};
 const HCX=n=>20+((n-1)%10)*38,HCY=n=>16+Math.floor((n-1)/10)*38;
-function hcFig(){let s=`<svg class="ag hc100" viewBox="0 0 420 470" style="width:100%;height:100%"><g class="hcB"></g>`;
+function hcFig(){const W=window.innerWidth>window.innerHeight*1.1;let s=`<svg class="ag hc100" viewBox="${W?"0 6 800 388":"0 0 420 470"}" style="width:100%;height:100%"><g class="hcB"></g>`;
   for(let n=1;n<=100;n++)s+=`<g class="hcc" data-n="${n}"><rect class="bg" x="${HCX(n)}" y="${HCY(n)}" width="36" height="36" rx="5" fill="#fff" stroke="#adb5bd" stroke-width="1.2"/><text x="${HCX(n)+18}" y="${HCY(n)+24}" text-anchor="middle" font-size="15" font-weight="900" fill="${HCC.ink}">${n}</text></g>`;
-  return s+`<g class="hcO"></g><text class="e1" x="210" y="420" text-anchor="middle" font-size="21" font-weight="900" fill="${HCC.ink}"></text><text class="e2" x="210" y="452" text-anchor="middle" font-size="17" font-weight="900" fill="${HCC.v}"></text></svg>`}
+  return s+`<g class="hcO"></g><text class="e1" x="${W?600:210}" y="${W?180:420}" text-anchor="middle" font-size="${W?28:21}" font-weight="900" fill="${HCC.ink}"></text><text class="e2" x="${W?600:210}" y="${W?228:452}" text-anchor="middle" font-size="${W?18:17}" font-weight="900" fill="${HCC.v}"></text></svg>`}
 const hcSv=r=>r&&r.querySelector('svg.hc100');
 function hcEq(r,a,b,ca){const sv=hcSv(r);if(!sv)return;const e1=sv.querySelector('.e1'),e2=sv.querySelector('.e2');e1.textContent=a||'';e2.textContent=b||'';e1.setAttribute('fill',ca||HCC.ink);[e1,e2].forEach(e=>{e.setAttribute('opacity',0);anim(350,k=>e.setAttribute('opacity',k.toFixed(2)))})}
 /* 塗一格：col='a'第一種顏色，'b'第二種；兩種都有就變成一半一半 */
@@ -5159,19 +5159,6 @@ document.head.insertAdjacentHTML('beforeend',`<style>.snav{display:flex;gap:calc
 })();
 
 /* ===== SENTNAV END ===== */</script>
-<!-- FITSAY START：說明文字太長時自動縮小字體，不會被遮住 -->
-<style>.les-say{align-items:safe center!important}#snList{display:none!important}</style>
-<script>(function(){
-function fit(e){if(!e||!e.clientHeight)return;e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize),n=0;
-  while(e.scrollHeight>e.clientHeight+2&&n<25&&fs>11){fs*=0.93;e.style.fontSize=fs+'px';n++}}
-var seen=new WeakSet(),q=[];
-function sched(e){if(q.indexOf(e)<0)q.push(e);requestAnimationFrame(function(){var a=q;q=[];a.forEach(fit)})}
-function hook(){document.querySelectorAll('.les-say').forEach(function(e){if(seen.has(e))return;seen.add(e);
-  new MutationObserver(function(){sched(e)}).observe(e,{childList:true,characterData:true,subtree:true});sched(e)})}
-new MutationObserver(hook).observe(document.documentElement,{childList:true,subtree:true});
-addEventListener('resize',function(){document.querySelectorAll('.les-say').forEach(sched)});hook();
-})();</script>
-<!-- FITSAY END -->
 <!-- ANIMKIT START：算式會動、圖一步一步出現（名師教室共用） -->
 <style>
 .akt.tb{display:inline-block;white-space:pre}
@@ -5287,5 +5274,34 @@ if(typeof lessonStart==='function'){const L0=lessonStart;window.lessonStart=func
 })();
 </script>
 <!-- ANIMKIT END -->
+<!-- FITSAY START：說明文字太長時自動縮小字體，不會被遮住 -->
+<style>.les-say{align-items:safe center!important}#snList{display:none!important}/*compact*/
+.bar .btn{padding:calc(var(--u)*.18) calc(var(--u)*.6)!important;font-size:calc(var(--u)*.72)!important;min-height:0!important;box-shadow:0 .15em 0 #c9d3e6!important}
+.bar{margin-bottom:calc(var(--u)*.15)!important}
+#clsTabs .btn{padding:calc(var(--u)*.16) calc(var(--u)*.2)!important;font-size:calc(var(--u)*.72)!important;min-height:0!important;box-shadow:0 .15em 0 #c9d3e6!important}
+#clsTabs .btn.sel{box-shadow:0 .15em 0 #d7a91c!important}
+#clsTabs{margin-bottom:calc(var(--u)*.15)!important}
+#lsChap{padding-top:calc(var(--u)*.12)!important;padding-bottom:calc(var(--u)*.12)!important;font-size:calc(var(--u)*.75)!important;min-height:0!important;height:auto!important}
+.les-chap .btn,.sfxT{padding:calc(var(--u)*.08) calc(var(--u)*.3)!important;font-size:calc(var(--u)*.62)!important;min-height:0!important}
+.les-scrubbox{padding:calc(var(--u)*.12) calc(var(--u)*.3)!important;gap:calc(var(--u)*.08)!important}
+.les-scrubbox .scr-help,.les-scrubbox .scr-help *{font-size:calc(var(--u)*.55)!important;line-height:1.15!important}
+.scr-row .scr-arr{min-height:calc(var(--u)*1.4)!important;min-width:calc(var(--u)*1.8)!important;font-size:calc(var(--u)*.75)!important}
+.les-scrubbox .les-scrub{margin-top:calc(var(--u)*.7)!important;height:calc(var(--u)*1.3)!important}
+.snav .btn,.spbar2 .btn{padding:calc(var(--u)*.12) calc(var(--u)*.4)!important;font-size:calc(var(--u)*.75)!important;min-height:calc(var(--u)*1.6)!important;box-shadow:0 .15em 0 #c9d3e6!important}
+.les-btns .btn{padding:calc(var(--u)*.15) calc(var(--u)*.4)!important;font-size:calc(var(--u)*.8)!important;min-height:calc(var(--u)*1.8)!important}
+.les-btns{row-gap:calc(var(--u)*.2)!important}
+/*endcompact*/
+</style>
+<script>(function(){
+function fit(e){if(!e||!e.clientHeight)return;e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize),n=0;
+  while(e.scrollHeight>e.clientHeight+2&&n<25&&fs>11){fs*=0.93;e.style.fontSize=fs+'px';n++}}
+var seen=new WeakSet(),q=[];
+function sched(e){if(q.indexOf(e)<0)q.push(e);requestAnimationFrame(function(){var a=q;q=[];a.forEach(fit)})}
+function hook(){document.querySelectorAll('.les-say').forEach(function(e){if(seen.has(e))return;seen.add(e);
+  new MutationObserver(function(){sched(e)}).observe(e,{childList:true,characterData:true,subtree:true});sched(e)})}
+new MutationObserver(hook).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('resize',function(){document.querySelectorAll('.les-say').forEach(sched)});hook();
+})();</script>
+<!-- FITSAY END -->
 </body>
 </html>
