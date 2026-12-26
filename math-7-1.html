@@ -3305,12 +3305,12 @@ function kwMark(root,word,cls){if(!root||!word)return null;const w=document.crea
   hits.forEach(t=>{let s=t.nodeValue,i,frag=document.createDocumentFragment(),last=0;while((i=s.indexOf(word,last))>=0){frag.appendChild(document.createTextNode(s.slice(last,i)));const sp=document.createElement('span');sp.className=cls;sp.textContent=word;frag.appendChild(sp);if(!first)first=sp;last=i+word.length;if(cls==='kqs')break}frag.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(frag,t)});return first}
 const kwP=r=>(r&&r.querySelector&&r.querySelector('.lprob'))||document.querySelector('.les-stage .lprob');
 function frMark(root,ab){if(!root)return;const[a,b]=ab.split('/');const e=[...root.querySelectorAll('.fr')].find(f=>{const i=f.querySelectorAll('i');return i.length===2&&i[0].textContent===a&&i[1].textContent===b});if(e){e.classList.add('kev');if(e.animate)e.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:800})}}
-const evBoard=d=>`<div class="evb"><div class="evh">🕵️ 小偵探證據板</div><div class="evr evt">任務：？</div>${d.ev.map((e,j)=>`<div class="evr eve" data-j="${j}">證據${j+1}：？</div>`).join('')}<div class="evr evs">破案：？</div></div>`;
+const evBoard=d=>`<div class="evb"><div class="evh">🕵️ 大偵探證據板</div><div class="evr evt">任務：？</div>${d.ev.map((e,j)=>`<div class="evr eve" data-j="${j}">證據${j+1}：？</div>`).join('')}<div class="evr evs">破案：？</div></div>`;
 function evSet(r,sel,html){const e=r.querySelector('.evb '+sel);if(!e)return;e.innerHTML=html;e.classList.add('on');try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}if(e.animate)e.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:600});lfx()}
 const DTL=(d,ask,swap)=>{const kws=d.kw.map(x=>`「${x}」`).join('、'),n=d.ev.length,L=[
-  {t:`小偵探，我們來破案！先看最後一句問句：「${d.say||d.q+'？'}」`,gap:900,on:r=>{kwMark(kwP(r),d.q,'kqs');lfx()}},
+  {t:`大偵探，我們來破案！先看最後一句問句：「${d.say||d.q+'？'}」`,gap:900,on:r=>{kwMark(kwP(r),d.q,'kqs');lfx()}},
   {t:`任務的關鍵詞是${kws}。${d.m}`,gap:1400,on:r=>{const p=kwP(r),s=p&&(p.querySelector('.kqs')||p);d.kw.forEach((w,i)=>later(()=>{kwMark(s,w,'kwq');lfx()},i*700));evSet(r,'.evt','任務：'+d.kw.join('、')+' → '+tokH(d.m))}},
-  {t:`這個任務要找${n}個證據。小偵探，拿出放大鏡，我們一個一個找。`,gap:900}];
+  {t:`這個任務要找${n}個證據。大偵探，拿出放大鏡，我們一個一個找。`,gap:900}];
   d.ev.forEach((e,j)=>{if(ask)L.push({t:`證據${j+1}在哪裡呢？`,gap:2200});
     const said=e.u?`兩種單位「${d.u[0]}」和「${d.u[1]}」`:(e.s||e.mk);
     L.push({t:`證據${j+1}：${e.u?'':'「'}${said}${e.u?'':'」'}。找到了！${e.m}。`,gap:1300,on:r=>{const p=kwP(r);if(e.u){kwMark(p,d.u[0],'ku1');later(()=>kwMark(p,d.u[1],'ku2'),700)}else if(e.fr)frMark(p,e.fr);else{const x=kwMark(p,e.mk,'kev');if(x&&x.animate)x.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:800})}

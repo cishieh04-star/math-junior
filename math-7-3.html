@@ -4149,7 +4149,7 @@ const TR9A=()=>tr9([['小華身上的錢','x'],['是','＝'],['小明的3倍','3
 const TR9B=()=>tr9([['兩人','小華的錢、小明的錢'],['共有','＋']],['小華的錢＋小明的錢','x＋[x＋5/3]']);
 const CH9=rows=>`<div class="c9" style="height:100%;display:flex;align-items:center">${chFig(rows)}</div>`;
 const EV9=['任務：小華的錢＋小明的錢','證據1：小華的錢＝x','證據2：小明的錢＝□，x＝3×□−5','證據3：□＝[x＋5/3]','破案：x＋□＝x＋[x＋5/3]'];
-const ev9Fig=k=>`<div class="ev9" style="display:flex;flex-direction:column;justify-content:center;gap:.35em;height:100%;padding:.2em .5em;font-weight:900;font-size:calc(var(--u)*1.05)"><div style="text-align:center;font-size:1.1em">🕵️ 小偵探證據板</div>${EV9.map((t,n)=>`<div class="e9r" data-n="${n}" style="background:#fff;border:2.5px solid ${n<k?'#1971c2':'#dee2e6'};border-radius:.5em;padding:.15em .6em;color:${n<k?'#1d2b3a':'#adb5bd'};transition:all .6s">${n<k?tokH(t):tokH(t.split('：')[0]+'：？')}</div>`).join('')}</div>`;
+const ev9Fig=k=>`<div class="ev9" style="display:flex;flex-direction:column;justify-content:center;gap:.35em;height:100%;padding:.2em .5em;font-weight:900;font-size:calc(var(--u)*1.05)"><div style="text-align:center;font-size:1.1em">🕵️ 大偵探證據板</div>${EV9.map((t,n)=>`<div class="e9r" data-n="${n}" style="background:#fff;border:2.5px solid ${n<k?'#1971c2':'#dee2e6'};border-radius:.5em;padding:.15em .6em;color:${n<k?'#1d2b3a':'#adb5bd'};transition:all .6s">${n<k?tokH(t):tokH(t.split('：')[0]+'：？')}</div>`).join('')}</div>`;
 function ev9Set(r,n){const e=r.querySelector(`.ev9 .e9r[data-n="${n}"]`);if(!e)return;e.innerHTML=tokH(EV9[n]);e.style.borderColor=n==4?'#2b8a3e':'#1971c2';e.style.color=n==4?'#2b8a3e':'#1d2b3a';if(e.animate)e.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:600});tap8();animHold(900)}
 const BL9C={'□':['#fff','#495057','#1d2b3a'],'−5':['#ffe3e3','#e03131','#c92a2a'],'＋5':['#d3f9d8','#2b8a3e','#2b8a3e'],'x':['#d0ebff','#1971c2','#1864ab'],'x＋5':['#d0ebff','#1971c2','#1864ab'],'1份':['#d0ebff','#1971c2','#1864ab']};
 const BL9T={'□':'□','−5':'−5元','＋5':'＋5元','x':'x元','x＋5':'x＋5 元','1份':'1份'};
@@ -4164,7 +4164,7 @@ function bl9Cross(r,sd,ks){const sv=r.querySelector('.bl9');ks.forEach(k=>{const
 function bl9Dim(r,sd,ks){const sv=r.querySelector('.bl9');ks.forEach(k=>{const b=sv&&sv.querySelector(`.pn[data-s="${sd}"] .bi[data-k="${k}"]`);if(b)anim(900,q=>b.setAttribute('opacity',(1-.8*q).toFixed(2)))});animHold(1100)}
 LS('e9a','題型2：倒著算出另一個人',P9Q,()=>ev9Fig(0),[
  ...TQ73('小華有x元，小華的錢是小明的3倍少5元。兩人共有多少元？'),
- ['小偵探，我們來破案！先看最後一句問句：那麼兩人共有多少元？任務是：把小華的錢和小明的錢加起來。','任務：小華的錢＋小明的錢',r=>{figSwap(r,ev9Fig(0),P9Q);later(()=>ev9Set(r,0),600)},3600],
+ ['大偵探，我們來破案！先看最後一句問句：那麼兩人共有多少元？任務是：把小華的錢和小明的錢加起來。','任務：小華的錢＋小明的錢',r=>{figSwap(r,ev9Fig(0),P9Q);later(()=>ev9Set(r,0),600)},3600],
  ['證據1：「小華身上有x元」。找到了！小華的錢就是x。','證據1：小華的錢＝x',r=>ev9Set(r,1),2600],
  ['證據2在這一句：小華身上的錢是小明的3倍少5元。我們一段一段，把文字變成數學符號。','證據2：一段一段變成符號',r=>figSwap(r,TR9A(),'小華身上的錢是小明的3倍少5元'),3000],
  ['第一段，「小華身上的錢」，就是x。','小華身上的錢 → x',r=>trOn(r,0),2000],
