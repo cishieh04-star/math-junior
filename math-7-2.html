@@ -4305,10 +4305,10 @@ function dgBs(r){return [...r.querySelectorAll('.dg11 .dgb')].sort((a,b)=>a.data
 function dgPos(r){dgBs(r).forEach((g,k)=>later(()=>{const t=g.querySelector('.dgp');t.setAttribute('font-size','21');anim(500,q=>t.setAttribute('opacity',(.3+.7*q).toFixed(2)))},k*600));animHold(dgBs(r).length*600+400)}
 function dgAlt(r){const E=typeof ease=='function'?ease:(q=>q);dgBs(r).forEach((g,k)=>later(()=>{const up=k%2==0;g.querySelector('rect').setAttribute('fill',up?'#a5d8ff':'#ffd8a8');anim(800,q=>g.setAttribute('transform',`translate(0,${(up?-30:30)*E(q)})`))},k*700));animHold(dgBs(r).length*700+900)}
 function hxClr(r){const b=r&&r.querySelector('.exl');if(b)b.innerHTML=''}
-function sdSteps(n){const r=[];for(const p of [2,3,5,7,11,13]){while(n%p===0&&n>p){r.push([p,n]);n/=p}if(n===p){r.push([null,n]);return r}}r.push([null,n]);return r}
+function sdSteps(n){const r=[];for(const p of [2,3,5,7,11,13]){while(n%p===0){r.push([p,n]);n/=p}}if(n>1){r.push([n,n]);n=1}r.push([null,1]);return r}
 const SDC={2:'#1c7ed6',3:'#e8590c',5:'#2b8a3e',7:'#7048e8',11:'#c2255c',13:'#0c8599'};
 function sdFig(n){const st=sdSteps(n),RH=st.length>6?40:50,H=70+st.length*RH+80;let s=`<svg class="ag sd8" viewBox="0 0 420 ${H}" style="width:100%;height:100%"><text x="210" y="28" text-anchor="middle" font-size="20" font-weight="900" fill="#1d2b3a">短除法：拆開 ${n}</text>`;
- st.forEach(([p,v],i)=>{const y=70+i*RH;s+=`<g class="sdr" data-i="${i}" data-p="${p||''}" opacity="0">${p?`<text class="sdp" x="150" y="${y}" text-anchor="end" font-size="${RH*.6}" font-weight="900" fill="${SDC[p]}">${p}</text><line x1="162" y1="${y-RH*.62}" x2="162" y2="${y+RH*.2}" stroke="#495057" stroke-width="3"/><line x1="162" y1="${y+RH*.2}" x2="330" y2="${y+RH*.2}" stroke="#495057" stroke-width="3"/>`:''}<text x="${p?176:176}" y="${y}" font-size="${RH*.6}" font-weight="900" fill="${p?'#1d2b3a':'#c2255c'}">${v}${p?'':'　質數，停'}</text></g>`});
+ st.forEach(([p,v],i)=>{const y=70+i*RH;s+=`<g class="sdr" data-i="${i}" data-p="${p||''}" opacity="0">${p?`<text class="sdp" x="150" y="${y}" text-anchor="end" font-size="${RH*.6}" font-weight="900" fill="${SDC[p]}">${p}</text><line x1="162" y1="${y-RH*.62}" x2="162" y2="${y+RH*.2}" stroke="#495057" stroke-width="3"/><line x1="162" y1="${y+RH*.2}" x2="330" y2="${y+RH*.2}" stroke="#495057" stroke-width="3"/>`:''}<text x="${p?176:176}" y="${y}" font-size="${RH*.6}" font-weight="900" fill="${p?'#1d2b3a':'#c2255c'}">${v}${p?'':'　除到 1，停'}</text></g>`});
  return s+`<text class="sdm1" x="210" y="${H-48}" text-anchor="middle" font-size="22" font-weight="900" fill="#1d2b3a"></text><text class="sdm2" x="210" y="${H-14}" text-anchor="middle" font-size="22" font-weight="900" fill="#2b8a3e"></text></svg>`}
 function sdOn(r,from,to,gap){const sv=r.querySelector('.sd8');if(!sv)return;const rs=[...sv.querySelectorAll('.sdr')].slice(from,to==null?from+1:to+1);rs.forEach((g,i)=>later(()=>{anim(600,q=>g.setAttribute('opacity',q.toFixed(2)));try{SFX.tap()}catch(e){}},i*(gap||1200)));animHold(rs.length*(gap||1200)+400)}
 function sdAll(r){const sv=r.querySelector('.sd8');sv&&sv.querySelectorAll('.sdr').forEach(g=>g.setAttribute('opacity',1))}
@@ -4317,32 +4317,49 @@ function sdCount(r,txt){const sv=r.querySelector('.sd8');if(!sv)return;const ps=
  later(()=>sdMsg(r,1,txt),ps.length*900);animHold(ps.length*900+800)}
 function sdMsg(r,k,t,c){const e=r.querySelector('.sd8 .sdm'+k);if(e){e.textContent=t;if(c)e.setAttribute('fill',c)}}
 function rbDo(r,N,pairs,sq,gap){pairs.forEach(([a,b],k)=>later(()=>{rbPut(r,'L',k,a);if(!(sq&&k===pairs.length-1)){later(()=>rbPut(r,'R',k,b),500);later(()=>rbArc(r,k,`${a}×${b}＝${N}`),1000)}else later(()=>rbMerge(r,k),600)},k*(gap||1800)));animHold(pairs.length*(gap||1800)+1200)}
-const SDP='12有幾個因數？';
-LS('a8a','用短除法找因數的個數',SDP,()=>sdFig(12),[
- ['12有幾個因數？我們學一個做法，只有三步。','三步做法',r=>figSwap(r,sdFig(12),SDP),2600],
- ['第一步，用短除法拆開。12是2的倍數，12除以2，等於6。','12÷2＝6',r=>sdOn(r,0),3000],
- ['6也是2的倍數，6除以2，等於3。3是質數，停。','6÷2＝3',r=>sdOn(r,1,2),3400],
- ['第二步，數一數：有兩個2，一個3。','兩個2、一個3',r=>sdCount(r,'兩個 2、一個 3'),3200],
- ['第三步，每一種的個數加1，再乘起來。兩個2，2加1，等於3；一個3，1加1，等於2；3乘2，等於6。所以12有6個因數。','(2＋1)×(1＋1)＝6',r=>sdMsg(r,2,'(2＋1)×(1＋1)＝3×2＝6 個'),6400],
- ['馬上用彩虹配對法檢查。','彩虹檢查',r=>figSwap(r,rbFig(12,3),'用彩虹配對法檢查12'),2000],
- ['1乘12、2乘6、3乘4，3條彩虹，每條2個因數，3乘2，等於6個。','3條彩虹：6個',r=>rbDo(r,12,[[1,12],[2,6],[3,4]]),6000],
- ['兩種方法答案一樣，所以這個做法是對的。','答案一樣 ✔',r=>rbTry(r,'兩種方法都是 6 個 ✔','#2f9e44'),3000],
- ['再試18。18除以2，等於9；9除以3，等於3；3是質數，停。','18 → 2、3、3',r=>{figSwap(r,sdFig(18),'18有幾個因數？');later(()=>sdOn(r,0,2,1400),400)},5600],
- ['數一數：一個2，兩個3。1加1等於2，2加1等於3，2乘3，等於6個因數。','(1＋1)×(2＋1)＝6',r=>{sdCount(r,'一個 2、兩個 3');later(()=>sdMsg(r,2,'(1＋1)×(2＋1)＝2×3＝6 個'),2400)},6400],
- ['用彩虹檢查：1乘18、2乘9、3乘6，也是6個，答案一樣。','彩虹：6個 ✔',r=>{figSwap(r,rbFig(18,3),'用彩虹配對法檢查18');later(()=>rbDo(r,18,[[1,18],[2,9],[3,6]]),400)},6400],
- ['再試36。36除以2等於18，18除以2等於9，9除以3等於3，3是質數，停。','36 → 2、2、3、3',r=>{figSwap(r,sdFig(36),'36有幾個因數？');later(()=>sdOn(r,0,3,1400),400)},6800],
- ['數一數：兩個2，兩個3。2加1等於3，2加1等於3，3乘3，等於9個因數。','(2＋1)×(2＋1)＝9',r=>{sdCount(r,'兩個 2、兩個 3');later(()=>sdMsg(r,2,'(2＋1)×(2＋1)＝3×3＝9 個'),2400)},6400],
+function kcFig(N,mul){const n=mul.length,W=Math.max(140+n*95,420);let s=`<svg class="ag cd8" data-n="${N}" viewBox="0 0 ${W} 330" style="width:100%;height:100%"><text x="${W/2}" y="30" text-anchor="middle" font-size="20" font-weight="900" fill="#1d2b3a">${N}＝1${mul.map(m=>'×'+m).join('')}</text><g><rect x="40" y="55" width="80" height="70" rx="12" fill="#fff3bf" stroke="#f08c00" stroke-width="3"/><text x="80" y="102" text-anchor="middle" font-size="34" font-weight="900" fill="#1d2b3a">1</text></g>`;
+ mul.forEach((m,i)=>{const x=135+i*95;s+=`<g class="cdc" data-i="${i}"><rect x="${x}" y="55" width="82" height="70" rx="12" fill="${SDC[m]?SDC[m]+'22':'#eee'}" stroke="${SDC[m]||'#495057'}" stroke-width="3"/><text x="${x+41}" y="102" text-anchor="middle" font-size="32" font-weight="900" fill="${SDC[m]||'#1d2b3a'}">×${m}</text><g class="cov" opacity="0"><rect x="${x}" y="55" width="82" height="70" rx="12" fill="#868e96"/><text x="${x+41}" y="100" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">蓋住</text></g></g>`});
+ return s+`<text class="cd1" x="${W/2}" y="170" text-anchor="middle" font-size="24" font-weight="900" fill="#1971c2"></text><text class="cd2" x="${W/2}" y="208" text-anchor="middle" font-size="24" font-weight="900" fill="#868e96"></text><text class="cd3" x="${W/2}" y="250" text-anchor="middle" font-size="26" font-weight="900" fill="#2b8a3e"></text><text class="cd4" x="${W/2}" y="300" text-anchor="middle" font-size="22" font-weight="900" fill="#c2255c"></text></svg>`}
+const KCF=[];
+function kcSet(r,keep,add){const sv=r.querySelector('.cd8');if(!sv)return;const N=+sv.dataset.n;const cs=[...sv.querySelectorAll('.cdc')];let k=1,c=1,kl=['1'],cl=[];
+ cs.forEach((g,i)=>{const m=+g.querySelector('text').textContent.slice(1),on=keep.includes(i),cv=g.querySelector('.cov');anim(600,q=>cv.setAttribute('opacity',(on?0:q).toFixed(2)));if(on){k*=m;kl.push(m)}else{c*=m;cl.push(m)}});
+ const t=(c2,txt)=>{const e=sv.querySelector('.'+c2);if(!e)return;e.textContent=txt;kcFit(sv,e)};
+ later(()=>{t('cd1',`留下：${kl.join('×')}＝${k}`);try{SFX.tap()}catch(e){}},700);
+ later(()=>t('cd2',`蓋住：${cl.length>1?cl.join('×')+'＝'+c:cl.length?c:'沒有（就是 1）'}`),1500);
+ later(()=>{t('cd3',`留下 × 蓋住：${k}×${c}＝${N}　→ ${k} 是因數`);if(add!==false){if(!KCF.includes(k))KCF.push(k)}t('cd4',KCF.length?'找到的因數：'+KCF.join('、'):'')},2300);
+ animHold(3000)}
+function kcReset(r){KCF.length=0}
+function kcFit(sv,e){if(!e.dataset.fs)e.dataset.fs=e.getAttribute('font-size');e.setAttribute('font-size',e.dataset.fs);try{const mx=sv.viewBox.baseVal.width-20,w=e.getComputedTextLength();if(w>mx)e.setAttribute('font-size',(e.dataset.fs*mx/w).toFixed(1))}catch(x){}}
+function kcMsg(r,c2,txt){const sv=r.querySelector('.cd8'),e=sv&&sv.querySelector('.'+c2);if(e){e.textContent=txt;kcFit(sv,e)}}
+const SDP='98有幾個因數？';
+LS('a8a','用短除法找因數的個數',SDP,()=>sdFig(98),[
+ ['98有幾個因數？大偵探，我們來破案！先用短除法，一直除到1為止。','短除法：除到1',r=>figSwap(r,sdFig(98),SDP),3200],
+ ['98是2的倍數，98除以2，等於49。49除以7，等於7。7除以7，等於1。除到1，停。','98→49→7→1',r=>sdOn(r,0,3,1400),6600],
+ ['現在倒著算回去：1乘7，等於7；1乘7乘7，等於49；1乘7乘7乘2，等於98。所以98可以寫成1乘7乘7乘2。','98＝1×7×7×2',r=>{sdMsg(r,1,'7＝1×7　49＝1×7×7');later(()=>sdMsg(r,2,'98＝1×7×7×2'),2600)},7000],
+ ['把1乘7乘7乘2做成卡片。我們可以把一些卡片留下，一些卡片蓋住。','卡片：留下、蓋住',r=>{kcReset(r);figSwap(r,kcFig(98,[7,7,2]),SDP)},3600],
+ ['破案關鍵：留下的乘起來，蓋住的也乘起來，留下的乘以蓋住的，一定等於98。例如留下一個7和2，1乘7乘2，等於14；蓋住另一個7。14乘7，等於98，表示98是7個14，所以14是98的因數。','留下 × 蓋住＝98',r=>kcSet(r,[1,2],false),9600],
+ ['所以，留下的數，一定是98的因數。我們把每一種留法，都試一次。','每一種留法都試',r=>{kcReset(r);kcMsg(r,'cd1','');kcMsg(r,'cd2','');kcMsg(r,'cd3','');kcMsg(r,'cd4','')},3400],
+ ['全部蓋住，只留1：1乘98，等於98，1是因數。','留1',r=>kcSet(r,[]),3800],
+ ['留一個7：7，蓋住7乘2等於14，7乘14，等於98，7是因數。','留7',r=>kcSet(r,[0]),4000],
+ ['留兩個7：49，蓋住2，49乘2，等於98，49是因數。','留49',r=>kcSet(r,[0,1]),3800],
+ ['只留2：2，蓋住7乘7等於49，2乘49，等於98，2是因數。','留2',r=>kcSet(r,[2]),3800],
+ ['留一個7和2：14，蓋住7，14乘7，等於98，14是因數。','留14',r=>kcSet(r,[1,2]),3800],
+ ['全部留下：98，沒有蓋住，98乘1，等於98，98是因數。一共找到6個因數：1、7、49、2、14、98。','6個因數',r=>kcSet(r,[0,1,2]),6000],
+ ['用彩虹配對法檢查：留下和蓋住，剛好就是彩虹的兩端。1乘98、2乘49、7乘14，3條彩虹，6個因數，答案一樣。','彩虹檢查：6個 ✔',r=>{figSwap(r,rbFig(98,3),'用彩虹配對法檢查98');later(()=>rbDo(r,98,[[1,98],[2,49],[7,14]]),400)},8000],
+ ['不用一個一個試，也能算出6個。7有兩個，可以留0個、1個、2個，共3種，也就是2加1。2有一個，可以留0個、1個，共2種，也就是1加1。','7：3種　2：2種',r=>{figSwap(r,kcFig(98,[7,7,2]),SDP);later(()=>{kcMsg(r,'cd1','7 有兩個：留 0、1、2 個 → 2＋1＝3 種');kcMsg(r,'cd2','2 有一個：留 0、1 個 → 1＋1＝2 種')},400)},8400],
+ ['每一種7的留法，都可以配上2的兩種留法，所以是3個2，3乘2，等於6個因數。加1的那一種，就是留0個，只剩下1。','3×2＝6',r=>{kcMsg(r,'cd3','(2＋1)×(1＋1)＝3×2＝6 個');kcMsg(r,'cd4','「＋1」就是留 0 個（只剩 1）')},6400],
+ ['再看36。36除以2等於18，18除以2等於9，9除以3等於3，3除以3等於1。36等於1乘2乘2乘3乘3。','36＝1×2×2×3×3',r=>{figSwap(r,sdFig(36),'36有幾個因數？');later(()=>{sdOn(r,0,4,1200);later(()=>sdMsg(r,2,'36＝1×2×2×3×3'),6200)},400)},8000],
+ ['2有兩個，可以留0、1、2個，共3種；3有兩個，也可以留0、1、2個，共3種。3乘3，等於9個因數。','(2＋1)×(2＋1)＝9',r=>{figSwap(r,kcFig(36,[2,2,3,3]),'36有幾個因數？');later(()=>{kcMsg(r,'cd1','2 有兩個：留 0、1、2 個 → 3 種');kcMsg(r,'cd2','3 有兩個：留 0、1、2 個 → 3 種');kcMsg(r,'cd3','3×3＝9 個')},400)},7000],
  ['用彩虹檢查：1乘36、2乘18、3乘12、4乘9，還有6自己配自己，只算一個。4條彩虹是8個，再加1個，一共9個，答案一樣。','彩虹：9個 ✔',r=>{figSwap(r,rbFig(36,5),'用彩虹配對法檢查36');later(()=>rbDo(r,36,[[1,36],[2,18],[3,12],[4,9],[6,6]],true,1600),400)},9600],
- ['每一次，兩種方法的答案都一樣，所以這個做法一定是對的。數字再大，也可以直接用。','做法是對的',r=>rbTry(r,'每次都一樣 → 做法是對的 ✔','#2f9e44'),4000],
+ ['所以課本的做法是：短除法除到1，數出每一種質數有幾個，每一種的個數加1，再乘起來。','課本的做法',r=>rbTry(r,'個數＋1，再乘起來','#2f9e44'),5000],
  ['大的數字：113400有幾個因數？113400，個位是0，是2的倍數，一直除以2：113400、56700、28350，一共除了3次。','除以2：3次',r=>{figSwap(r,sdFig(113400),'113400有幾個因數？');later(()=>sdOn(r,0,2,1500),400)},7600],
  ['14175，個位是5，不是2的倍數。1加4加1加7加5，等於18，是3的倍數，一直除以3，一共除了4次。','除以3：4次',r=>sdOn(r,3,6,1300),7600],
- ['175，1加7加5，等於13，不是3的倍數；個位是5，除以5，一共除了2次，剩下7，是質數，停。','除以5：2次',r=>sdOn(r,7,9,1300),6800],
+ ['175，1加7加5，等於13，不是3的倍數；個位是5，除以5，一共除了2次，剩下7，再除以7，等於1，停。','除以5：2次、除以7：1次',r=>sdOn(r,7,10,1200),7600],
  ['數一數：三個2，四個3，兩個5，一個7。','三個2、四個3、兩個5、一個7',r=>sdCount(r,'三個 2、四個 3、兩個 5、一個 7'),4400],
  ['每一種的個數加1，再乘起來：3加1等於4，4加1等於5，2加1等於3，1加1等於2。4乘5乘3乘2，等於120個因數。','4×5×3×2＝120',r=>sdMsg(r,2,'4×5×3×2＝120 個'),7000],
- ['如果用彩虹，要找60對，要很久；用這個做法，很快就算出來了。','做法很快',null,3200],
  ['考試題目：90、60、150這三數的公因數個數共有多少個？先找出最大公因數，是30。公因數，就是30的因數。','最大公因數：30',r=>{figSwap(r,sdFig(30),'90、60、150這三數的公因數個數共有多少個？');later(()=>sdMsg(r,1,'最大公因數＝30'),400)},6000],
- ['30除以2等於15，15除以3等於5，5是質數。一個2、一個3、一個5，2乘2乘2，等於8個。','(1＋1)×(1＋1)×(1＋1)＝8',r=>{sdOn(r,0,2,1300);later(()=>sdMsg(r,2,'2×2×2＝8 個'),4200)},6800],
- ['用彩虹檢查：1乘30、2乘15、3乘10、5乘6，4條彩虹，也是8個。答案是8個。','彩虹：8個 ✔',r=>{figSwap(r,rbFig(30,4),'用彩虹配對法檢查30');later(()=>rbDo(r,30,[[1,30],[2,15],[3,10],[5,6]],false,1500),400)},7600]]);
+ ['30除以2等於15，15除以3等於5，5除以5等於1。一個2、一個3、一個5，2乘2乘2，等於8個。','(1＋1)×(1＋1)×(1＋1)＝8',r=>{sdOn(r,0,3,1200);later(()=>sdMsg(r,2,'2×2×2＝8 個'),5000)},7200],
+ ['用彩虹檢查：1乘30、2乘15、3乘10、5乘6，4條彩虹，也是8個。答案是8個，破案！','彩虹：8個 ✔',r=>{figSwap(r,rbFig(30,4),'用彩虹配對法檢查30');later(()=>rbDo(r,30,[[1,30],[2,15],[3,10],[5,6]],false,1500),400)},7600]]);
 Object.assign(LES_NAME,{a8:'用短除法找因數的個數'});
 LS('h11b','11的倍數','11的倍數：把數字抽出來看',()=>hcFig(),[
  ['我們從百數表開始找11的倍數：11等於11乘1，22等於11乘2，一直到99等於11乘9。','11、22……99',r=>{figSwap(r,hcFig(),'11的倍數：把數字抽出來看');later(()=>hcRun(r,hcMul(11),'a',11,450),400)},6400],
