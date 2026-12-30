@@ -5083,5 +5083,44 @@ new MutationObserver(hook).observe(document.documentElement,{childList:true,subt
 addEventListener('resize',function(){document.querySelectorAll('.les-say').forEach(sched)});hook();
 })();</script>
 <!-- FITSAY END -->
+<script>
+/* ===== 2026-12-30 唸法修正（只改唸出來的字，不改畫面）=====
+   國中版：分數的分子是2唸「二」、比2個唸「比兩個」、選項號碼、比較長、百分率、說明用的括號、日期、圖形符號 */
+(function(){
+  if(typeof spoken!=='function')return;
+  var D='零一二三四五六七八九',H='[零一二三四五六七八九十百千]',C='①②③④⑤⑥⑦⑧⑨',U='[個塊片條段顆份盒袋箱包張枝瓶杯串桶籃種步組隻朵本輛]';
+  var cn=function(s){return s.replace(/\d/g,function(c){return D[+c]})};
+  var J=window.JF||(/math-(\d-\d)/.exec(location.pathname)||[])[1];
+  var R=(J==='8-5'?[[new RegExp('('+H+'+)/('+H+'+)','g'),'$1月$2日']]:[]).concat([
+    [/化成十五比(?=○)/g,'化成十五，'],[/([○△]|空格)正(?=[一二三四五六七八九十○△空a-z])/g,'$1加'],[/([○△]|空格)負(?=[一二三四五六七八九十○△空a-z])/g,'$1減'],
+    [/二△六十三/g,'二，三角形，六，三，'],[/([二三四五六])角([A-Z])(?![A-Z])/g,function(m,n,x){return (n==='二'?'兩':n)+'倍的角'+x}],
+    [/\{/g,'大括號'],[/\}/g,'，']
+  ],J==='9-1'?[[/^.*[○△].*$/gm,function(l){return l.replace(/空格/g,'□').replace(/二(?=[○□△])/g,'兩個').replace(/([三四五六七八九十])(?=[○□△])/g,'$1個').replace(/○/g,'圓形').replace(/□/g,'正方形').replace(/△/g,'三角形')}]]:[],[
+    [/○/g,'圓圈'],[/△/g,'三角形']
+  ],[
+    [/分之兩(?![百千萬億])/g,'分之二'],
+    [new RegExp('比二(?='+U+')','g'),'比兩'],
+    [new RegExp('二('+U+')二\\1','g'),'兩$1兩$1'],
+    [new RegExp('(每|有|是|了|共|前|後|和|買|吃|剩|多|少|，|。|^)二(?='+U+')','g'),'$1兩'],
+    [new RegExp('('+H+'+) ('+H+'+)/('+H+'+)','g'),'$1又$3分之$2'],
+    [new RegExp('('+H+'+)/('+H+'+)','g'),'$2分之$1'],
+    [new RegExp('('+H+'+(?:點'+H+'+)?)\\s*[%％]','g'),'百分之$1'],
+    /*RX1*/[/(第|選)([①②③④⑤⑥])/g,function(m,p,c){return p+D[C.indexOf(c)+1]}],
+    [/第，?選項([一二三四])，個/g,'第$1個'],
+    [/選，?選項([一二三四])，/g,'選$1'],
+    [/比較長度(?=[？，。]|$)/g,'比較常'],
+    [/([零一二三四五六七八九十])～(?=[零一二三四五六七八九十])/g,'$1到'],
+    [/，括號，\s*，/g,'多少'],
+    [/，括號，([^，。；]*)(?=，)/g,function(m,x){return /[加減乘除負正A-Za-z]|平方|次方|根號|^[零一二三四五六七八九十百千點分之又]+$/.test(x.replace(/增加|減少|[加減乘除]法|平方公|正方|正確|負責/g,''))?m:/[\u4e00-\u9fff]/.test(x)?'，'+x:''}],
+    [/？多少(?=[，。]|$)/g,'？'],
+    [/([圖按])([①②③④⑤⑥⑦⑧⑨])/g,function(m,p,c){return p+D[C.indexOf(c)+1]}],
+    [/([①②③④⑤⑥⑦⑧⑨])[：，]?/g,function(m,c){return D[C.indexOf(c)+1]+'，'}],
+    [/(^|[\s。，；])([一二三四五六七八九十])\.(?=[\u4e00-\u9fff])/g,'$1$2，']
+  ]);
+  var fix=window.saidFix=function(t){var t0=t=String(t);R.forEach(function(r){t=t.replace(r[0],r[1])});return t===t0?t:t.replace(/，{2,}/g,'，').replace(/([。？！；：])，/g,'$1').replace(/，(?=[。？！；])/g,'')};
+  var s0=spoken;
+  spoken=function(s){return fix(s0(String(s==null?'':s).replace(/(\d)\.□(\d*)/g,function(m,a,b){return cn(a)+'點空格'+cn(b)})))};
+})();
+</script>
 </body>
 </html>
