@@ -1819,7 +1819,7 @@ function runLesson(i){LES.prob='';{const e=LES.host&&LES.host.querySelector('.le
 function scrubLabel(opt,i){let ci=0;opt.chaps.forEach((c,k)=>{if(c.at<=i)ci=k});const c=opt.chaps[ci],next=opt.chaps[ci+1],tot=(next?next.at:LES.steps.length)-c.at;
   return {chap:`第${ci+1}段　${c.name}`,step:`第${i-c.at+1}步／共${tot}步`,name:(opt.names&&opt.names[i])||''}}
 function scrubHTML(opt){const n=LES.steps.length,pct=k=>n>1?k/(n-1)*100:0;
-  return `<div class="scr-row"><button class="btn scr-arr" id="lsBack" aria-label="往前一步">◀</button><div class="les-scrub"><div class="scr-track"><i class="scr-fill"></i>${opt.chaps.map((c,k)=>`<b class="scr-tick" style="left:${pct(c.at)}%"><span>${k+1}</span></b>`).join('')}</div><input type="range" id="lsScrub" min="0" max="${n-1}" step="1" value="0" aria-label="拖拉選擇要看的地方"><div class="scr-tip" hidden></div></div><button class="btn scr-arr" id="lsFwd" aria-label="往後一步">▶</button></div><div class="scr-help"><span class="scr-now" id="lsNow"></span><span class="scr-how">👆 拖拉圓點，或按 ◀ ▶ 微調，選好就從那裡開始看</span></div>`}
+  return `<div class="scr-row"><button class="btn scr-arr" id="lsBack" aria-label="往前一步">◀</button><div class="les-scrub"><div class="scr-track"><i class="scr-fill"></i>${opt.chaps.map((c,k)=>`<b class="scr-tick" style="left:${pct(c.at)}%"><span>${k+1}</span></b>`).join('')}</div><input type="range" id="lsScrub" min="0" max="${n-1}" step="1" value="0" aria-label="拖拉選擇要看的地方"><div class="scr-tip" hidden></div></div><button class="btn scr-arr" id="lsFwd" aria-label="往後一步">▶</button></div><div class="scr-help"><span class="scr-now" id="lsNow"></span><span class="scr-how">👆 拖拉圓點，或按 ◀ ▶（電腦也可按鍵盤 ← →）微調，選好就從那裡開始看</span></div>`}
 function scrubTip(opt,v,show){const tip=lq('.scr-tip');if(!tip)return;const n=LES.steps.length;if(!show){tip.hidden=true;return}
   const L=scrubLabel(opt,v);tip.innerHTML=`<b>${L.chap}</b><span>${L.step}${L.name?'：'+L.name:''}</span>`;tip.hidden=false;
   const p=n>1?v/(n-1):0;tip.style.left=`clamp(0px, calc(${p*100}% - ${tip.offsetWidth/2}px), calc(100% - ${tip.offsetWidth}px))`}
@@ -1831,7 +1831,7 @@ function scrubBind(opt){const r=lq('#lsScrub');if(!r)return;let drag=false;
   r.addEventListener('pointerdown',()=>{drag=true;LES.dragging=true;scrubTip(opt,+r.value,true)});
   let tm=null;const nud=d=>{const n=LES.steps.length;const v=Math.max(0,Math.min(n-1,(LES.dragging?+r.value:LES.cur)+d));r.value=v;LES.dragging=true;scrubTip(opt,v,true);const f=lq('.scr-fill');f&&(f.style.width=(n>1?v/(n-1)*100:0)+'%');
     clearTimeout(tm);tm=setTimeout(()=>{LES.dragging=false;scrubTip(opt,0,false);TTS.stop();runLesson(+r.value)},1100)};
-  const bk=lq('#lsBack'),fw=lq('#lsFwd');bk&&(bk.onclick=()=>nud(-1));fw&&(fw.onclick=()=>nud(1));
+  const bk=lq('#lsBack'),fw=lq('#lsFwd');bk&&(bk.onclick=()=>nud(-1));fw&&(fw.onclick=()=>nud(1));window.LES_NUD=nud;if(!window.LES_KEY){window.LES_KEY=1;document.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const t=e.target;if(t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName)&&t.id!=='lsScrub')return;if(!document.querySelector('#lsScrub')||!document.querySelector('#lsScrub').offsetParent)return;e.preventDefault();window.LES_NUD&&window.LES_NUD(e.key==='ArrowLeft'?-1:1)})}
 }
 function scrubSet(i){const opt=LES.opt;const r=lq('#lsScrub');const n=LES.steps.length;if(r&&!LES.dragging)r.value=i;const f=lq('.scr-fill');f&&!LES.dragging&&(f.style.width=(n>1?i/(n-1)*100:0)+'%');
   const now=lq('#lsNow');if(now){const L=scrubLabel(opt,i);now.textContent=`${L.step}${L.name?'　'+L.name:''}`}
