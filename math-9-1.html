@@ -5099,5 +5099,56 @@ addEventListener('resize',function(){document.querySelectorAll('.les-say').forEa
   spoken=function(s){return fix(s0(String(s==null?'':s).replace(/(\d)\.□(\d*)/g,function(m,a,b){return cn(a)+'點空格'+cn(b)})))};
 })();
 </script>
+<script>/* 2027-01-02 分子：子唸ㄗˇ（只改唸的字，畫面不變） */
+if(typeof spoken==='function'){const _fz=spoken;spoken=function(s){return String(_fz(s)).replace(/分子/g,'分紫')}}
+</script>
+<script>/* ===== 2027-01-02 遊戲音效加強版：像線上遊戲的連擊、金幣、過關音樂；老師說話時自動變小聲 ===== */
+(()=>{if(typeof SFX!=='object'||typeof ac!=='function'||typeof S!=='object')return;
+let bus=null,wet=null,bc=null,talk=0,combo=0,lastTap=0;
+const on=()=>S.sfx!==false&&S.lfx!==false;
+function out(){const c=ac();if(!c)return null;if(bc!==c){bc=c;bus=c.createGain();const k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=6;k.attack.value=.003;k.release.value=.15;bus.connect(k);k.connect(c.destination);
+    wet=c.createGain();wet.gain.value=.28;const d=c.createDelay(.5),f=c.createGain(),l=c.createBiquadFilter();d.delayTime.value=.13;f.gain.value=.32;l.type='lowpass';l.frequency.value=3800;wet.connect(d);d.connect(l);l.connect(f);f.connect(d);l.connect(bus)}
+  bus.gain.value=talk?.38:1;return c}
+function duck(v){talk=v;if(bus&&bc)try{bus.gain.setTargetAtTime(v?.38:1,bc.currentTime,.06)}catch(e){}}
+function nt(f,t,d,type,vol,to,echo){const c=out();if(!c)return;const o=c.createOscillator(),g=c.createGain(),T=c.currentTime+.005+t;o.type=type||'triangle';o.frequency.setValueAtTime(f,T);if(to)o.frequency.exponentialRampToValueAtTime(to,T+d);
+  g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(vol,T+.008);g.gain.exponentialRampToValueAtTime(vol*.55,T+Math.min(.07,d*.4));g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(bus);if(echo)g.connect(wet);o.start(T);o.stop(T+d+.03)}
+function ns(t,d,vol,f1,f2,type,q){const c=out();if(!c)return;const n=Math.max(1,Math.floor(c.sampleRate*d)),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),T=c.currentTime+.005+t;s.buffer=b;f.type=type||'bandpass';f.Q.value=q||1;f.frequency.setValueAtTime(f1,T);if(f2)f.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(vol,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);s.connect(f);f.connect(g);g.connect(bus);s.start(T)}
+const kick=(t,v)=>nt(150,t,.16,'sine',v||.34,48),snare=(t,v)=>{ns(t,.12,v||.16,1900,1100,'bandpass',.7);nt(210,t,.08,'triangle',.1,120)},hat=(t,v)=>ns(t,.04,v||.07,8500,0,'highpass');
+const N=m=>440*Math.pow(2,(m-69)/12),UP=[0,2,4,5,7,9,11,12];
+/* 金幣 */
+const coin=(t,k)=>{nt(N(83+(k||0)),t,.08,'square',.07,0,1);nt(N(88+(k||0)),t+.07,.38,'square',.075,0,1);nt(N(88+(k||0)),t+.07,.38,'triangle',.1)};
+const spark=(t,n,m)=>{for(let i=0;i<n;i++)nt(N((m||88)+[0,4,7,12,16,19,24][i%7]),t+i*.045,.16,'sine',.07,0,1)};
+function label(n){try{let d=document.getElementById('gcombo');if(!d){d=document.createElement('div');d.id='gcombo';d.setAttribute('aria-hidden','true');document.body.appendChild(d)}d.innerHTML=`${n>=5?'🔥🔥':n>=3?'🔥':'⭐'} 連對 <b>${n}</b> 題！`;d.className='';void d.offsetWidth;d.className='go'+(n>=5?' hot':'');clearTimeout(label.t);label.t=setTimeout(()=>d.className='',1300)}catch(e){}}
+const G={
+ tap(){const t=performance.now();if(t-lastTap<90)return;lastTap=t;nt(620,0,.08,'triangle',.3,980);ns(0,.02,.1,4200,0,'highpass')},
+ /* 答對：每連對一題，音就高一階；連對3題以上加上亮晶晶的聲音，5題以上加上鼓聲 */
+ ok(){combo++;const k=UP[Math.min(combo,8)-1];[72,76,79].forEach((m,i)=>{nt(N(m+k),i*.07,.2,'triangle',.17,0,1);nt(N(m+k-12),i*.07,.16,'square',.035)});coin(.22,Math.min(k,7));if(combo>=3)spark(.3,Math.min(3+combo,9),84+k%5);if(combo>=5){kick(0);snare(.14);kick(.28);ns(0,.4,.07,600,5200)}if(combo>=2)label(combo)},
+ /* 答錯：輕輕的「噗—咚」，不嚇人 */
+ bad(){combo=0;nt(330,0,.16,'triangle',.14,277);nt(262,.15,.3,'triangle',.14,185)},
+ place(){nt(300,0,.09,'sine',.4,150);nt(880,.05,.1,'triangle',.18,1320);ns(0,.04,.1,2400,900)},
+ swap(){ns(0,.2,.13,700,3600,'bandpass',1.4);nt(480,0,.12,'sine',.1,960);nt(960,.1,.13,'sine',.1,1440,1)},
+ /* 升級：往上衝 */
+ floor(){[60,64,67,72,76,79,84].forEach((m,i)=>{nt(N(m),i*.06,.14,'square',.05,0,1);nt(N(m),i*.06,.16,'triangle',.13)});ns(0,.45,.08,500,6000);[72,76,79,84].forEach(m=>nt(N(m),.46,.6,'triangle',.1,0,1));kick(.46,.4);snare(.46,.12);spark(.55,7,84)},
+ /* 過關：勝利進行曲 */
+ fanfare(){const b=.13,M=[[0,67,1],[1,67,1],[2,67,1],[3,72,3],[6,67,1.5],[7.5,72,1.5],[9,76,1.5],[10.5,74,.5],[11,76,.5],[11.5,77,.5],[12,79,5]];M.forEach(([t,m,d])=>{nt(N(m),t*b,d*b+.08,'square',.06,0,1);nt(N(m),t*b,d*b+.1,'triangle',.14);nt(N(m-5),t*b,d*b+.05,'triangle',.06)});
+   [[0,48],[3,48],[6,43],[9,48],[12,48]].forEach(([t,m])=>nt(N(m),t*b,.3,'triangle',.2));[0,3,6,9,12].forEach(t=>kick(t*b));[1.5,4.5,7.5,10.5].forEach(t=>snare(t*b));for(let i=0;i<12;i++)hat(i*b);[72,76,79,84].forEach(m=>nt(N(m),12*b,1.1,'triangle',.07,0,1));spark(12.5*b,9,84)},
+ fire(){nt(380,0,.5,'sine',.13,2100);ns(0,.5,.05,1200,5200);kick(.52,.5);ns(.52,.6,.24,1500,220,'lowpass');for(let i=0;i<12;i++)ns(.62+i*.05+Math.random()*.03,.05,.07,5000+Math.random()*3000,0,'highpass');spark(.6,8,86)},
+ clap(){for(let i=0;i<34;i++)ns(i*.045+Math.random()*.04,.05,.28+Math.random()*.25,1100+Math.random()*1500,0,'bandpass',1.2);nt(900,.1,.5,'sine',.035,1500);nt(1100,.5,.5,'sine',.03,1700)},
+ fold(){ns(0,.32,.12,2600,700,'bandpass',1.2);nt(300,0,.3,'sine',.1,720)},
+ /* 連續答對的加分 */
+ bonus(){[79,83,86,91].forEach((m,i)=>nt(N(m),i*.055,.16,'square',.055,0,1));coin(.24,4);coin(.36,6)},
+ /* 破案了 */
+ solved(){[[0,64],[.11,67],[.22,71],[.33,76]].forEach(([t,m])=>{nt(N(m),t,.18,'triangle',.16,0,1);nt(N(m-12),t,.16,'square',.04)});[76,79,83,88].forEach(m=>nt(N(m),.5,.8,'triangle',.09,0,1));kick(.5,.42);snare(.5,.13);coin(.62);spark(.74,8,88)}};
+Object.keys(G).forEach(k=>SFX[k]=function(){if(!on())return;try{G[k].apply(null,arguments)}catch(e){}});
+SFX.ok=function(){if(on())try{G.ok()}catch(e){}else combo++};SFX.bad=function(){if(on())try{G.bad()}catch(e){}else combo=0};
+/* 每一個按鈕都有按下去的聲音（同一下不會重複） */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.floor');if(b&&!b.disabled&&!b.matches('.sfxT,.lfxbtn'))SFX.tap()},true);
+if(typeof ptAdd==='function'){const p0=ptAdd;ptAdd=function(n,w){const r=p0.apply(this,arguments);if(w==='連續答對')SFX.bonus();return r}}
+if(typeof levelScreen==='function'){const l0=levelScreen;levelScreen=function(){combo=0;return l0.apply(this,arguments)}}
+/* 老師說話時，音效變小聲 */
+if(typeof TTS==='object'&&TTS.one){const o0=TTS.one,s0=TTS.stop;TTS.one=function(t,g,d){duck(1);return o0.call(TTS,t,g,function(){duck(0);return d&&d.apply(this,arguments)})};if(s0)TTS.stop=function(){duck(0);return s0.apply(TTS,arguments)}}
+document.head.insertAdjacentHTML('beforeend',`<style>#gcombo{position:fixed;left:50%;top:9%;transform:translate(-50%,0) scale(.3);opacity:0;pointer-events:none;z-index:9999;background:linear-gradient(#fff3bf,#ffd43b);border:3px solid #f08c00;border-radius:1em;padding:.15em .8em;font-weight:900;font-size:clamp(20px,4.6vmin,40px);color:#862e00;white-space:nowrap;box-shadow:0 4px 0 #e67700}#gcombo b{font-size:1.35em;color:#e03131}#gcombo.hot{background:linear-gradient(#ffe066,#ff922b);border-color:#e03131}#gcombo.go{animation:gcb 1.25s both}@keyframes gcb{0%{opacity:0;transform:translate(-50%,0) scale(.3)}18%{opacity:1;transform:translate(-50%,0) scale(1.18)}30%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(.9)}}</style>`);
+})();
+</script>
 </body>
 </html>

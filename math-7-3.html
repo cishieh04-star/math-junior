@@ -945,7 +945,7 @@ svg.cf .dim{opacity:.25}
 
  <section class="scr" id="class">
   <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn vbtn"></button></div>
-  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">第1節 列式</button><button class="btn">第2節 化簡</button><button class="btn">第3節 解方程式</button><button class="btn">第4節 括號與分母</button><button class="btn">第5節 應用問題</button></div>
+  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">第1節 列式</button><button class="btn">第2節 化簡</button><button class="btn">第3節 解方程式</button><button class="btn">第4節 括號與分母</button><button class="btn">第5節 應用問題</button><button class="btn">解題教室</button></div>
   <div class="stage" id="clsStage" style="margin-top:calc(var(--u)*.4)"></div>
  </section>
 
@@ -1761,7 +1761,7 @@ function lessonStart(host,opt){
   host.classList.remove('land');
   host.innerHTML=`<div class="les"><div class="les-dots"></div><div class="les-say"></div><div class="les-stage"></div><div class="les-eq"></div><div class="les-q"></div><div class="les-btns"><button class="btn" id="lsSkip">${opt&&opt.cls?'再看一次':'跳過教學'}</button><button class="btn g big" id="lsNext" disabled>下一步</button></div></div>`;
   LES.steps=LES.opt.steps||lessonSteps(LES.opt.kind||1);
-  if(opt&&opt.watch){lq('.les-dots').outerHTML='<div class="les-chap"><select id="lsChap"></select></div>';lq('.les-eq').insertAdjacentHTML('afterend','<div class="les-scrubbox">'+scrubHTML(opt)+'</div>');scrubBind(opt);const sel=lq('#lsChap');sel.innerHTML=opt.chaps.map((c,k)=>`<option value="${c.at}">第${k+1}段　${c.name}</option>`).join('');sel.onchange=()=>{TTS.stop();runLesson(+sel.value)};lq('#lsSkip').textContent='⏮ 上一步'}
+  if(opt&&opt.watch){lq('.les-dots').outerHTML='<div class="les-chap"><select id="lsChap"></select></div>';lq('.les-eq').insertAdjacentHTML('afterend','<div class="les-scrubbox">'+scrubHTML(opt)+'</div>');scrubBind(opt);const sel=lq('#lsChap');sel.innerHTML=opt.chaps.map((c,k)=>`<option value="${c.at}">${c.lab?'':'第'+(k+1)+'段　'}${c.name}</option>`).join('');sel.onchange=()=>{TTS.stop();runLesson(+sel.value)};lq('#lsSkip').textContent='⏮ 上一步'}
   else lq('.les-dots').innerHTML=LES.steps.map(()=>'<i></i>').join('');
   lq('#lsSkip').onclick=()=>{if(!guard(400))return;TTS.stop();if(opt&&opt.watch){runLesson(Math.max(0,LES.cur-1));return}LES.tok++;if(opt&&opt.cls)lessonStart(host,opt);else opt.onDone&&opt.onDone()};
   LES.go=()=>{
@@ -1817,9 +1817,9 @@ function runLesson(i){LES.prob='';{const e=LES.host&&LES.host.querySelector('.le
 
 /* ---- 名師教室：像影片一樣的拉把，拖到想看的地方 ---- */
 function scrubLabel(opt,i){let ci=0;opt.chaps.forEach((c,k)=>{if(c.at<=i)ci=k});const c=opt.chaps[ci],next=opt.chaps[ci+1],tot=(next?next.at:LES.steps.length)-c.at;
-  return {chap:`第${ci+1}段　${c.name}`,step:`第${i-c.at+1}步／共${tot}步`,name:(opt.names&&opt.names[i])||''}}
+  return {chap:`${c.lab?'':'第'+(ci+1)+'段　'}${c.name}`,step:`第${i-c.at+1}步／共${tot}步`,name:(opt.names&&opt.names[i])||''}}
 function scrubHTML(opt){const n=LES.steps.length,pct=k=>n>1?k/(n-1)*100:0;
-  return `<div class="scr-row"><button class="btn scr-arr" id="lsBack" aria-label="往前一步">◀</button><div class="les-scrub"><div class="scr-track"><i class="scr-fill"></i>${opt.chaps.map((c,k)=>`<b class="scr-tick" style="left:${pct(c.at)}%"><span>${k+1}</span></b>`).join('')}</div><input type="range" id="lsScrub" min="0" max="${n-1}" step="1" value="0" aria-label="拖拉選擇要看的地方"><div class="scr-tip" hidden></div></div><button class="btn scr-arr" id="lsFwd" aria-label="往後一步">▶</button></div><div class="scr-help"><span class="scr-now" id="lsNow"></span><span class="scr-how">👆 拖拉圓點，或按 ◀ ▶（電腦也可按鍵盤 ← →）微調，選好就從那裡開始看</span></div>`}
+  return `<div class="scr-row"><button class="btn scr-arr" id="lsBack" aria-label="往前一步">◀</button><div class="les-scrub"><div class="scr-track"><i class="scr-fill"></i>${opt.chaps.map((c,k)=>`<b class="scr-tick" style="left:${pct(c.at)}%"><span>${c.no!=null?c.no||'':k+1}</span></b>`).join('')}</div><input type="range" id="lsScrub" min="0" max="${n-1}" step="1" value="0" aria-label="拖拉選擇要看的地方"><div class="scr-tip" hidden></div></div><button class="btn scr-arr" id="lsFwd" aria-label="往後一步">▶</button></div><div class="scr-help"><span class="scr-now" id="lsNow"></span><span class="scr-how">👆 拖拉圓點，或按 ◀ ▶（電腦也可按鍵盤 ← →）微調，選好就從那裡開始看</span></div>`}
 function scrubTip(opt,v,show){const tip=lq('.scr-tip');if(!tip)return;const n=LES.steps.length;if(!show){tip.hidden=true;return}
   const L=scrubLabel(opt,v);tip.innerHTML=`<b>${L.chap}</b><span>${L.step}${L.name?'：'+L.name:''}</span>`;tip.hidden=false;
   const p=n>1?v/(n-1):0;tip.style.left=`clamp(0px, calc(${p*100}% - ${tip.offsetWidth/2}px), calc(100% - ${tip.offsetWidth}px))`}
@@ -1841,7 +1841,27 @@ const KEYS={ping:'平分，就是每一塊一樣大',eq:'分數一定要平分�
 const keyH=k=>`<span class="keyp">🔑 ${KEYS[k]}</span>`;
 function keyLine(k,pre){return {t:(pre==null?'記住這句重要的話：':pre)+KEYS[k]+'。',gap:1600,on:(r,eq)=>{eq(keyH(k));try{SFX.ok()}catch(e){}}}}
 // 把題目說明的 lines 放到教學畫面上播放
-function lsRun(S,lines,cb){S.sp(lines.map(l=>typeof l==='string'?{t:l}:{t:l.t,gap:l.gap,on:()=>l.on&&l.on(lstg(),S.eq)}),cb)}
+/* ===== 2027-01-02 一句話一個圖：長的說明拆成一句一句；算式跟著聲音出現 ===== */
+let SYL=null,SYQ=[];const SYA=.305,SYB=.55;
+function syParts(t){t=String(t);if(t.length<=26||/^先聽一次題目/.test(t))return [t];const P=[];let d=0,b='';for(let i=0;i<t.length;i++){const c=t[i];b+=c;if('「『（('.includes(c))d++;else if('」』）)'.includes(c))d=Math.max(0,d-1);if(!d&&'。？！'.includes(c)&&!'。？！'.includes(t[i+1]||'')){P.push(b);b=''}}if(b)P.push(b);
+  const R=[];let h='';P.forEach(p=>{p=h+p;h='';if(p.length<9)h=p;else R.push(p)});if(h){if(R.length)R[R.length-1]+=h;else R.push(h)}return R}
+function syRun(x){if(!x.done){x.done=1;try{x.fn()}catch(e){console.error(e)}}}
+function syFlush(k){const q=SYQ;SYQ=[];q.forEach(x=>{if(k==null||x.p<=k)syRun(x);else SYQ.push(x)})}
+function syMs(t){let p='';try{p=String(spoken(t))}catch(e){p=t}const c=(p.match(/[\u4e00-\u9fff]/g)||[]).length,q=(p.match(/[，。、：？！；]/g)||[]).length;let v=1;try{v=window.GVmath?GVmath.rate()||1:1}catch(e){}return (c*SYA+q*SYB+.1)*1000/v}
+function syDo(i,fn){const L=SYL;if(!L||i<=0)return fn();let p=0;L.P.forEach((o,k)=>{if(o<=i)p=k});const x={fn,p,done:0};
+  if(p>L.k){SYQ.push(x);return}const b=L.P[L.k],ms=i<=b?0:syMs(L.t.slice(b,i))-(performance.now()-L.at);if(ms<120)return fn();SYQ.push(x);later(()=>syRun(x),ms)}
+function syPlain(h){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.fr').forEach(e=>{const i=e.querySelectorAll('i');if(i.length>1)e.textContent=`[${i[0].textContent}/${i[1].textContent}]`});return d.textContent.replace(/\s/g,'').replace(/^[①②③④]/,'')}
+function syEq(t,eq){return h=>{if(!h||typeof h!=='string')return eq(h);const s=syPlain(h);
+  if(s.includes('🔑')){const k=t.search(/[：，]/);return syDo(/^(記住|第.)/.test(t)?k+1:0,()=>eq(h))}
+  const m=s.match(/^(.*)＝([^＝]+)$/);
+  if(m){const R=m[2].replace(/[（(].*$/,'');let q=t.lastIndexOf(R);if(q<0){const n=(R.match(/^[\d.]+/)||[''])[0];if(n){const a=[...t.matchAll(new RegExp('(^|[^\\d.])('+n.replace('.','\\.')+')(?![\\d.])','g'))];if(a.length)q=a[a.length-1].index}}if(q<0)return eq(h);return syDo(q,()=>eq(h))}
+  const u=s.replace(/^.*：/,'').replace(/[（(].*$/,''),P=[s,u,u.split('、').pop(),(u.match(/\[\d+\/\d+\]/)||[''])[0]];for(const p of P){if(!p||p.length<2)continue;const k=t.indexOf(p);if(k>=0)return syDo(k,()=>eq(h))}
+  return eq(h)}}
+/* x={t,gap,on(r,eq)}：拆成一句一句 */
+function sySplit(x,eq){if(typeof x==='string')x={t:x};if(!x||!x.t)return [x];const t=String(x.t),T=x.w?[t]:syParts(t),O=[];let o=0;T.forEach(p=>{O.push(o);o+=p.length});let L=null;
+  return T.map((p,k)=>({t:p,gap:k===T.length-1?x.gap:200,on:(r,e)=>{if(!k){syFlush();SYL=L={t,P:O,k:0,at:performance.now()};const q=eq||e;x.on&&x.on(r,q?syEq(t,q):q)}else if(L){SYL=L;L.k=k;L.at=performance.now();syFlush(k)}}}))}
+const syEnd=cb=>()=>{syFlush();SYL=null;cb&&cb()};
+function lsRun(S,lines,cb){S.sp(lines.flatMap(l=>{const x=typeof l==='string'?{t:l}:l;return sySplit({t:x.t,gap:x.gap,w:x.w,on:x.on&&((r,eq)=>x.on(r,eq))},S.eq).map(y=>({t:y.t,gap:y.gap,on:()=>y.on(lstg(),S.eq)}))}),syEnd(cb))}
 const sumBox=arr=>`<div class="sumb3${arr.length>5?' six':''}">${arr.map((t,i)=>`<div><span>${'①②③④⑤⑥'[i]}</span>${tokH(t).replace(/\*(.+?)\*/g,'<b>$1</b>')}</div>`).join('')}</div>`;
 const sumSay=arr=>arr.map(t=>({t:t.replace(/\*/g,'')}));
 function lessonSteps(kind){
@@ -4166,7 +4186,7 @@ function bl9Cross(r,sd,ks){const sv=r.querySelector('.bl9');ks.forEach(k=>{const
 function bl9Dim(r,sd,ks){const sv=r.querySelector('.bl9');ks.forEach(k=>{const b=sv&&sv.querySelector(`.pn[data-s="${sd}"] .bi[data-k="${k}"]`);if(b)anim(900,q=>b.setAttribute('opacity',(1-.8*q).toFixed(2)))});animHold(1100)}
 LS('e9a','題型2：倒著算出另一個人',P9Q,()=>ev9Fig(0),[
  ...TQ73('小華有x元，小華的錢是小明的3倍少5元。兩人共有多少元？'),
- ['大偵探，我們來破案！先看最後一句問句：那麼兩人共有多少元？任務是：把小華的錢和小明的錢加起來。','任務：小華的錢＋小明的錢',r=>{figSwap(r,ev9Fig(0),P9Q);later(()=>ev9Set(r,0),600)},3600],
+ ['大偵探，我們來破案！第1步，問什麼？先看最後一句問句：那麼兩人共有多少元？任務是：把小華的錢和小明的錢加起來。','任務：小華的錢＋小明的錢',r=>{figSwap(r,ev9Fig(0),P9Q);later(()=>ev9Set(r,0),600)},3600],
  ['證據1：「小華身上有x元」。找到了！小華的錢就是x。','證據1：小華的錢＝x',r=>ev9Set(r,1),2600],
  ['證據2在這一句：小華身上的錢是小明的3倍少5元。我們一段一段，把文字變成數學符號。','證據2：一段一段變成符號',r=>figSwap(r,TR9A(),'小華身上的錢是小明的3倍少5元'),3000],
  ['第一段，「小華身上的錢」，就是x。','小華身上的錢 → x',r=>trOn(r,0),2000],
@@ -4317,16 +4337,58 @@ PB73('i13a','題型6：上山下山，比較難','某人上山、下山共需6�
 ['e','f','g','h','i'].forEach(c=>{for(let n=0;n<=20;n++)if(LSTEP[c+n+'a'])LES_SET[c+n]=[c+n+'a']});
 ['e','f','g','h','i'].forEach(c=>{for(let n=0;n<=20;n++){const k=c+n;if(LES_SET[k])LES_NAME[k]=STEPNAME[k+'a']}});
 const SEC73=["用文字符號列式", "代數式的化簡", "解一元一次方程式", "有括號、有分母的方程式", "應用問題"].map((name,i)=>({name,keys:Object.keys(LES_SET).filter(k=>k[0]==='efghi'[i]&&/^[efghi]\d+$/.test(k)).sort((a,b)=>+a.slice(1)-+b.slice(1))}));
+/* 2027-01-02 解題教室：題目從各節移過來，按編號看 */
+const SVK=[];const SVG_=SEC73.map(s=>{const q=s.keys.filter(k=>/^(題型|大偵探：)/.test(LES_NAME[k]||'')||/^i[3-6]$/.test(k));s.keys=s.keys.filter(k=>!q.includes(k));return [s.name.replace(/：.*$/,''),q.map(k=>SVK.push(k))]}).filter(x=>x[1].length);
+LES_SET.kw=SVK.map(k=>LES_SET[k][0]);
+function kwMark(root,word,cls){if(!root||!word)return null;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,first=null;const hits=[];
+  while((n=w.nextNode())){if(n.parentNode&&n.parentNode.closest&&(n.parentNode.closest('.fr')||n.parentNode.closest('.lpt')))continue;if(n.nodeValue.indexOf(word)>=0)hits.push(n)}
+  hits.forEach(t=>{let s=t.nodeValue,i,frag=document.createDocumentFragment(),last=0;while((i=s.indexOf(word,last))>=0){frag.appendChild(document.createTextNode(s.slice(last,i)));const sp=document.createElement('span');sp.className=cls;sp.textContent=word;frag.appendChild(sp);if(!first)first=sp;last=i+word.length;if(cls==='kqs')break}frag.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(frag,t)});return first}
+const kwP=r=>(r&&r.querySelector&&r.querySelector('.lprob'))||document.querySelector('.les-stage .lprob');
+const DV73={"e8a": [["大安今年幾歲"], ["小安今年x歲", "大安年齡比小安年齡的2倍少1歲", "小安今年18歲"], "大安今年35歲，選B"], "i3a": [["一瓶果汁多少元"], ["一盒餅乾比一瓶果汁貴35元", "買了2盒餅乾和3瓶果汁", "共付220元"], "一瓶果汁30元"], "i4a": [["有幾個學生", "有幾枝鉛筆"], ["每人5枝會多出8枝", "每人6枝會少4枝"], "12個學生，68枝鉛筆"], "i5a": [["幾年後，媽媽的年齡是女兒的2倍"], ["今年媽媽38歲", "女兒10歲"], "18年後"], "i6a": [["這件外套原價多少元"], ["打8折", "再便宜50元", "賣750元"], "外套原價1000元"], "i8a": [["依題意可列方程式為何", "求出全票一張多少元"], ["買了2張全票和4張學生票", "共花了1540元", "學生票每張比全票便宜20元"], "2x加4乘以括號x減20，等於1540，全票270元", "2x＋4(x−20)＝1540，全票270元"], "i9a": [["此長方形的面積為何"], ["周長為48公分", "長比寬多6公分"], "面積是135平方公分，選C"], "i10a": [["列出方程式並求出x"], ["成人票每張50元", "兒童票每張30元", "售出門票700張", "共得29000元"], "兒童票賣出300張，x等於300", "30x＋50(700−x)＝29000，x＝300"], "i11a": [["列出方程式並求出x"], ["媽媽今年36歲", "意紋今年x歲", "三年前，媽媽的年齡是意紋的3倍"], "意紋今年14歲，x等於14", "33＝3(x−3)，x＝14"], "i12a": [["一共帶了幾顆巧克力"], ["每人分2顆，則剩下25顆", "每人再多分1顆，則不夠13顆"], "一共帶了101顆巧克力，選A"], "i13a": [["山路長為多少公里"], ["上山、下山共需6小時", "上山每小時走1.5公里", "下山每小時走3公里"], "山路長6公里，選B"]};
+/* 大偵探四步驟：問什麼→找證據→看圖想→寫答案 */
+function dvWrap(id,S){const d=DV73[id];if(!d)return S;const M=(w,c)=>()=>{const p=kwP(lstg());if(p){kwMark(p,w,c);lfx()}};
+  const A=[{t:`大偵探，我們來破案！第1步，問什麼？「${d[0].join('？')}？」`,gap:1300,on:()=>d[0].forEach((w,i)=>later(M(w,'kqs'),1200+i*900))},{t:`第2步，找證據。我們要找${d[1].length}個證據。`,gap:800},...d[1].map((w,i)=>({t:`證據${i+1}：「${w}」。`,gap:1000,on:M(w,'kev')})),{t:'第3步，看圖想一想。',gap:900}],Z={t:`第4步，寫答案。${d[2]}。`,gap:1500,on:()=>S.eq(tokH('④ 答案：'+(d[3]||d[2])))};
+  return new Proxy(S,{get:(t,k)=>k==='sp'?(L,cb)=>{L=L.flat(4);const n=L.findIndex(x=>x&&x.t==='想一想……');return t.sp(n>=0?[...L.slice(0,n),...A,L[n],...L.slice(n+1),Z]:[{t:LPB[id]||'',gap:900},...A,...L,Z].filter(x=>x.t),cb)}:k==='prob'?x=>{LPB[id]=LPB[id]||String(x||'').replace(/[(（]A[)）].*$/,'');return t.prob(x)}:typeof t[k]==='function'?t[k].bind(t):t[k],set:(t,k,v)=>(t[k]=v,true)})}
+const LPB={};
+/* ===== 2027-01-02 解題教室：大偵探帶著每一題走四步 ===== */
+STEPNAME.p0='先學破案四步驟';
+const P0T='一盒蠟筆有8枝，妹妹用掉其中的3枝，盒子裡還剩下幾枝蠟筆？';
+function p0Fig(){let s='<rect x="10" y="10" width="360" height="190" rx="16" fill="#fff4e6" stroke="#e8590c" stroke-width="3"/>';for(let i=0;i<8;i++){const x=55+90*(i%4),y=58+92*Math.floor(i/4);s+=`<g class="p0i" data-i="${i}" style="transition:opacity .6s"><circle class="p0r" cx="${x}" cy="${y}" r="34" fill="none" stroke="#2b8a3e" stroke-width="4" opacity="0" style="transition:opacity .3s"/><text x="${x}" y="${y+14}" text-anchor="middle" font-size="42">🖍️</text><text x="${x}" y="${y+36}" text-anchor="middle" font-size="19" font-weight="900" fill="#c92a2a" stroke="#fff" stroke-width="4" paint-order="stroke">${i+1}</text></g>`}
+  return `<svg viewBox="0 0 380 246" style="width:100%;height:100%;max-height:100%">${s}<text x="190" y="234" text-anchor="middle" font-size="24" font-weight="900" fill="#e8590c">1盒蠟筆：8枝</text></svg>`}
+LSTEP.p0={f:S=>{const P=(w,c)=>{kwMark(kwP(lstg()),w,c);lfx()},ST=(n,t)=>`<b>${'①②③④'[n-1]}</b> ${tokH(t)}`,it=(a,b,f)=>{for(let i=a;i<b;i++)later(()=>{const g=lstg()&&lstg().querySelector(`.p0i[data-i="${i}"]`);if(g)f(g);lfx()},(i-a)*400)};S.prob(P0T);S.stage(`<div class="kqf" style="height:100%;width:100%">${p0Fig()}</div>`);
+  lsRun(S,[{t:'大偵探，題目看不懂，不用怕。',gap:700},{t:'跟著四個步驟走，就能破案。',gap:900},{t:P0T,gap:1200,w:1},
+  {t:'第1步，問什麼？先看最後一句。',gap:1100,on:(r,eq)=>{P('盒子裡還剩下幾枝蠟筆','kqs');eq(ST(1,'問什麼？'))}},
+  {t:'問「還剩下幾枝」，答案要寫「枝」。',gap:1300,on:(r,eq)=>{const p=kwP(r);kwMark(p.querySelector('.kqs')||p,'還剩下幾枝','kwq');lfx();eq(ST(1,'問什麼？還剩下幾枝'))}},
+  {t:'第2步，找證據。一盒有8枝。',gap:1200,on:(r,eq)=>{later(()=>P('一盒蠟筆有8枝','kev'),1500);eq(ST(2,'證據：全部8枝'))}},
+  {t:'再找一個證據。用掉其中的3枝。',gap:1200,on:(r,eq)=>{later(()=>P('用掉其中的3枝','kev'),1400);eq(ST(2,'證據：全部8枝、用掉3枝'))}},
+  {t:'第3步，看圖想一想。用掉3枝，就拿走3枝。',gap:1600,on:(r,eq)=>{later(()=>it(0,3,g=>g.style.opacity=.15),1900);eq(ST(3,'看圖想'))}},
+  {t:'8減3等於5，還有5枝。',gap:1400,on:(r,eq)=>{it(3,8,g=>g.querySelector('.p0r').setAttribute('opacity',1));eq(ST(3,'8－3＝5'))}},
+  {t:'第4步，寫答案。還剩下5枝蠟筆。',gap:1400,on:(r,eq)=>eq(ST(4,'答案：5枝'))},
+  {t:'記住四個步驟：問什麼、找證據、看圖想、寫答案。',gap:1700,on:(r,eq)=>eq('<span class="keyp">🔑 問什麼→找證據→看圖想→寫答案</span>')}],()=>S.ready())}};
+const SVT=id=>String(STEPNAME[id]||'').replace(/^(題型\d+|大偵探)：/,'');
+const SVO=SVG_.reduce((a,x)=>a.concat(x[1]),[]);
+function nextCard(a,b,t,sc){return S=>{S.prob('');S.stage(`<div class="chapcard" style="gap:.5em"><b>${a}</b><small>${b}</small><button class="btn g" id="segAll" style="font-size:calc(var(--u)*1.2)">${t} ▶</button></div>`);
+  const x=document.getElementById('segAll');if(x)x.onclick=()=>{TTS.stop();CLS.scene=sc;renderClass()};S.sp([{t:`${a}。${b}。`}],()=>{const n=lq('#lsNext');if(n)n.disabled=true})}}
+function clsSolve(st){st.classList.add('free');st.innerHTML=`<div class="svx"><div class="svh">🕵️ 解題教室：按題目的編號</div><button class="btn g sv0" id="sv0">先學破案四步驟 ▶</button>${SVG_.map(([t,L],g)=>`<div class="svg_ g${g}"><b>${t}</b><div>${L.map(n=>`<button class="svb" data-n="${n}"><i>${n}</i><span>${SVT(LES_SET.kw[n-1])}</span></button>`).join('')}</div></div>`).join('')}</div>`;
+  $('#sv0').onclick=()=>{if(!guard(300))return;SFX.tap();solveOne(0)};$$('.svb',st).forEach(b=>b.onclick=()=>{if(!guard(300))return;SFX.tap();solveOne(+b.dataset.n)});speakSeq(['解題教室。第一次來，先學破案四步驟。學過了，就按題目的編號。'])}
+function solveOne(n){TTS.stop();const st=$('#clsStage'),id=n?LES_SET.kw[n-1]:'p0',nx=n?SVO[SVO.indexOf(n)+1]:SVO[0];st.classList.remove('free');st.innerHTML='<div class="lesbox"></div>';
+  const end=S=>{if(n)later(()=>{try{SFX.solved();confetti(26)}catch(e){}},200);S.prob('');S.stage(`<div class="chapcard" style="gap:.6em"><b>${n?`第${n}題，破案了！`:'四個步驟學會了！'}</b>${nx?`<button class="btn g" id="svNx" style="font-size:calc(var(--u)*1.2)">看第${nx}題 ▶</button>`:''}<button class="btn b" id="svBk" style="font-size:calc(var(--u)*1.2)">選別的題目</button></div>`);
+    const a=$('#svNx'),b=$('#svBk');if(a)a.onclick=()=>solveOne(nx);if(b)b.onclick=()=>{TTS.stop();clsSolve(st)};S.sp([{t:n?'破案了！還想看哪一題呢？':'四個步驟學會了！選一題來看。'}],()=>{const q=lq('#lsNext');if(q)q.disabled=true})};
+  const nm=SVT(id),W=f=>f;
+  lessonStart($('.lesbox',st),{cls:true,watch:true,steps:[W(S=>LSTEP[id].f(dvWrap(id,S))),W(end)],chaps:[{at:0,name:n?`第${n}題　${nm}`:nm,no:n,lab:1}],names:[nm,'破案了']});
+  const c=$('.les-chap',st);if(c){c.insertAdjacentHTML('afterbegin','<button class="btn b svback" id="svBack">◀ 看題號</button>');$('#svBack').onclick=()=>{TTS.stop();clsSolve(st)}}}
+function openClassAt(n){openClass();if(n){CLS.scene=n;renderClass()}}
 CLS_CH.length=0;
 function clsSec73(st,i){const sec=SEC73[i],steps=[],chaps=[],names=[];
   sec.keys.forEach((k,n)=>{chaps.push({at:steps.length,name:LES_NAME[k]});(LES_SET[k]||[]).forEach(id=>names.push(STEPNAME[id]||''));
     lessonSteps(k).forEach((f,j)=>{if(j>0){steps.push(f);return}
       const g=S=>{S.stage(`<div class="chapcard"><small>第${i+1}節　第${n+1}段</small><b>${LES_NAME[k]}</b></div>`);S.sp([{t:n===0?`同學好，歡迎來到名師教室。這一節，我們學${sec.name}。`:''},{t:`第${n+1}段，${LES_NAME[k]}。`,gap:1400}].filter(x=>x.t),()=>f(S))};
       g.q=f.q;steps.push(g)})});
+  if(SVG_.some(x=>x[0]===sec.name.replace(/：.*$/,''))){steps.push(nextCard('這一節的觀念學完了','接著，到解題教室，練習這一節的題目','去解題教室',5));names.push('學完了')}
   st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps,names})}
 renderClass=function(){clsUnpause();window.__holdOff=false;$$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));try{lessonStop()}catch(e){}TTS.stop();
-  const st=$('#clsStage');st.classList.remove('free');clsSec73(st,Math.min(4,CLS.scene||0))};
-const HM73=[['📦','第1節　用文字符號列式','x 是一個箱子、等號像天平'],['🍬','第2節　代數式的化簡','同樣的東西才能數在一起'],['⚖️','第3節　解一元一次方程式','天平、等號橋、倒著拆禮物'],['🧮','第4節　有括號、有分母的方程式','固定四個步驟'],['📝','第5節　應用問題','設、列、解、答']];
+  const st=$('#clsStage');st.classList.remove('free');if(CLS.scene===5)clsSolve(st);else clsSec73(st,Math.min(4,CLS.scene||0))};
+const HM73=[['📦','第1節　用文字符號列式','x 是一個箱子、等號像天平'],['🍬','第2節　代數式的化簡','同樣的東西才能數在一起'],['⚖️','第3節　解一元一次方程式','天平、等號橋、倒著拆禮物'],['🧮','第4節　有括號、有分母的方程式','固定四個步驟'],['📝','第5節　應用問題','設、列、解、答'],['🕵️','解題教室','課本、考卷的題目，一題一題破案']];
 renderHome=function(){$('#tower').innerHTML=HM73.map(([ic,t,s],i)=>`<button class="floor" data-s="${i}"><span class="no">${i+1}</span><span class="ic">${ic}</span><span class="nm">${t}<small>${s}</small></span><span class="st">▶</span></button>`).join('');
   $('#roof').textContent='📘';$('#homeSub').textContent='第3章　一元一次方程式';
   $$('#tower .floor').forEach(b=>b.onclick=()=>{if(!guard(350))return;openClass();CLS.scene=+b.dataset.s;renderClass()})};
@@ -4338,7 +4400,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>@media (max-width:620px) an
 .les-say{font-size:calc(var(--u)*1.02)!important;line-height:1.3}
 .les-stage .lprob{font-size:.92em}
 }</style>`);
-(()=>{const SH=['第1節','第2節','第3節','第4節','第5節'];$$('#clsTabs .btn').forEach((b,i)=>{const t=b.textContent;b.innerHTML=`<span class="lf">${t}</span><span class="sh">${SH[i]||t}</span>`})})();
+(()=>{const SH=['第1節','第2節','第3節','第4節','第5節','解題教室'];$$('#clsTabs .btn').forEach((b,i)=>{const t=b.textContent;b.innerHTML=`<span class="lf">${t}</span><span class="sh">${SH[i]||t}</span>`})})();
 document.head.insertAdjacentHTML('beforeend',`<style>#clsTabs .sh{display:none}@media (max-width:900px){#clsTabs .lf{display:none}#clsTabs .sh{display:inline}}@media (max-width:620px) and (orientation:portrait){
 #clsTabs{flex-wrap:wrap;gap:calc(var(--u)*.35)}#clsTabs .btn{flex:1 1 18%;min-width:0;white-space:nowrap;padding:.28em .2em!important;min-height:0!important;line-height:1.2;font-size:calc(var(--u)*.98)!important}}</style>`);
 
@@ -5119,7 +5181,7 @@ function doEq(box){const el=cur(box),txt=el.textContent;let m=last.get(box);if(!
   last.set(box,{txt,o:s,bx:b.left,by:b.top})}
 
 /* ---------- 卡片、步驟：一行一行出現時，從上一行搬下來 ---------- */
-function doRow(e){if(e._ak)return;e._ak=1;if(!e.textContent.trim()||e.closest('svg'))return;const sib=[...e.parentNode.children],i=sib.indexOf(e);let pv=null;for(let k=i-1;k>=0;k--)if(sib[k].classList.contains('on')){pv=sib[k];break}
+function doRow(e){if(e._ak)return;e._ak=1;if(!e.textContent.trim()||e.closest('svg,.cd73,.dt81,.ev9,.tr9,.s9'))return;const sib=[...e.parentNode.children],i=sib.indexOf(e);let pv=null;for(let k=i-1;k>=0;k--)if(sib[k].classList.contains('on')){pv=sib[k];break}
   if(pv&&!pv.querySelector('.akt')){wrap(pv)}wrap(e);MO.takeRecords();morph(pv?snap(pv).map(o=>(o.used=0,o)):[],e)}
 
 /* ---------- 圖：第一次出現時，線慢慢畫出來，圖形一個一個跳出來 ---------- */
@@ -5242,6 +5304,77 @@ addEventListener('resize',function(){document.querySelectorAll('.les-say').forEa
   var fix=window.saidFix=function(t){var t0=t=String(t);R.forEach(function(r){t=t.replace(r[0],r[1])});return t===t0?t:t.replace(/，{2,}/g,'，').replace(/([。？！；：])，/g,'$1').replace(/，(?=[。？！；])/g,'')};
   var s0=spoken;
   spoken=function(s){return fix(s0(String(s==null?'':s).replace(/(\d)\.□(\d*)/g,function(m,a,b){return cn(a)+'點空格'+cn(b)})))};
+})();
+</script>
+<style id="solve9">
+#home .mst2{display:flex;width:min(94%,42em);margin:0 auto calc(var(--u)*.2);flex:0 0 auto}
+#home .mst2 .btn{flex:1;min-height:0;padding:.3em .3em;font-size:calc(var(--u)*1.05);font-weight:900;display:flex;flex-wrap:wrap;gap:0 .5em;align-items:center;justify-content:center;line-height:1.2;background:linear-gradient(#b2f2bb,#69db7c);color:#0b3d1a;box-shadow:0 .18em 0 #37a34a}
+#home .mst2 small{font-size:.72em;font-weight:700}
+.svx{display:flex;flex-direction:column;gap:calc(var(--u)*.22);width:100%;height:100%;min-height:0;justify-content:space-between;overflow-y:auto}
+.svh{font-size:calc(var(--u)*1.1);font-weight:900;text-align:center;color:#1d2b3a}
+.sv0{flex:none;align-self:center;padding:.2em 1em!important;font-size:calc(var(--u)*1)!important;min-height:0!important}
+.svg_{background:#fff;border-radius:calc(var(--u)*.6);padding:calc(var(--u)*.15) calc(var(--u)*.45) calc(var(--u)*.22);border-left:calc(var(--u)*.35) solid #f08c00;flex:1 0 auto;display:flex;flex-direction:column}
+.svg_.g1{border-color:#1c7ed6}.svg_.g2{border-color:#2b8a3e}.svg_.g3{border-color:#e03131}.svg_.g4{border-color:#7048e8}.svg_.g5{border-color:#0c8599}
+.svg_>b{font-size:calc(var(--u)*.88);font-weight:900;color:#1d2b3a}
+.svg_>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*.26);margin-top:calc(var(--u)*.1);flex:1}
+.svb{display:flex;align-items:center;gap:.3em;border:2px solid #f0c040;background:#fff9db;border-radius:.6em;padding:.05em .3em;font:inherit;font-weight:900;font-size:calc(var(--u)*.74);color:#1d2b3a;text-align:left;cursor:pointer;min-height:calc(var(--u)*1.72);line-height:1.1}
+.svb i{font-style:normal;flex:none;width:1.7em;height:1.7em;border-radius:50%;background:#e8590c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.02em}
+@media (min-aspect-ratio:13/10){.svg_{flex-direction:row;align-items:center;gap:calc(var(--u)*.5)}.svg_>b{width:7.4em;flex:none}.svg_>div{flex:1;grid-template-columns:repeat(6,minmax(0,1fr))}}
+.svback{flex:none;padding:.15em .6em!important;font-size:calc(var(--u)*.85)!important;min-height:0!important;white-space:nowrap}
+.kqw .kq39 div.ans4{display:block!important;opacity:1!important;background:#ebfbee!important;border:2px solid #2b8a3e!important;color:#1d2b3a!important;border-radius:.6em;padding:.1em .6em;font-size:1.2em;line-height:1.35}
+.les .les-stage.lgp>.lprob{font-size:calc(var(--u)*.8)!important;line-height:1.3}
+.les-eq .keyp{font-size:.86em;text-wrap:balance;max-width:100%}
+.lprob .kqs{background:#fff3bf;border-bottom:4px solid #f08c00;border-radius:.2em}.lprob .kev{background:#d3f9d8;border-bottom:4px solid #2b8a3e;border-radius:.2em}
+</style>
+<script>/* 2027-01-02 分子：子唸ㄗˇ（只改唸的字，畫面不變） */
+if(typeof spoken==='function'){const _fz=spoken;spoken=function(s){return String(_fz(s)).replace(/分子/g,'分紫')}}
+</script>
+<script>/* ===== 2027-01-02 遊戲音效加強版：像線上遊戲的連擊、金幣、過關音樂；老師說話時自動變小聲 ===== */
+(()=>{if(typeof SFX!=='object'||typeof ac!=='function'||typeof S!=='object')return;
+let bus=null,wet=null,bc=null,talk=0,combo=0,lastTap=0;
+const on=()=>S.sfx!==false&&S.lfx!==false;
+function out(){const c=ac();if(!c)return null;if(bc!==c){bc=c;bus=c.createGain();const k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=6;k.attack.value=.003;k.release.value=.15;bus.connect(k);k.connect(c.destination);
+    wet=c.createGain();wet.gain.value=.28;const d=c.createDelay(.5),f=c.createGain(),l=c.createBiquadFilter();d.delayTime.value=.13;f.gain.value=.32;l.type='lowpass';l.frequency.value=3800;wet.connect(d);d.connect(l);l.connect(f);f.connect(d);l.connect(bus)}
+  bus.gain.value=talk?.38:1;return c}
+function duck(v){talk=v;if(bus&&bc)try{bus.gain.setTargetAtTime(v?.38:1,bc.currentTime,.06)}catch(e){}}
+function nt(f,t,d,type,vol,to,echo){const c=out();if(!c)return;const o=c.createOscillator(),g=c.createGain(),T=c.currentTime+.005+t;o.type=type||'triangle';o.frequency.setValueAtTime(f,T);if(to)o.frequency.exponentialRampToValueAtTime(to,T+d);
+  g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(vol,T+.008);g.gain.exponentialRampToValueAtTime(vol*.55,T+Math.min(.07,d*.4));g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(bus);if(echo)g.connect(wet);o.start(T);o.stop(T+d+.03)}
+function ns(t,d,vol,f1,f2,type,q){const c=out();if(!c)return;const n=Math.max(1,Math.floor(c.sampleRate*d)),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),T=c.currentTime+.005+t;s.buffer=b;f.type=type||'bandpass';f.Q.value=q||1;f.frequency.setValueAtTime(f1,T);if(f2)f.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(vol,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);s.connect(f);f.connect(g);g.connect(bus);s.start(T)}
+const kick=(t,v)=>nt(150,t,.16,'sine',v||.34,48),snare=(t,v)=>{ns(t,.12,v||.16,1900,1100,'bandpass',.7);nt(210,t,.08,'triangle',.1,120)},hat=(t,v)=>ns(t,.04,v||.07,8500,0,'highpass');
+const N=m=>440*Math.pow(2,(m-69)/12),UP=[0,2,4,5,7,9,11,12];
+/* 金幣 */
+const coin=(t,k)=>{nt(N(83+(k||0)),t,.08,'square',.07,0,1);nt(N(88+(k||0)),t+.07,.38,'square',.075,0,1);nt(N(88+(k||0)),t+.07,.38,'triangle',.1)};
+const spark=(t,n,m)=>{for(let i=0;i<n;i++)nt(N((m||88)+[0,4,7,12,16,19,24][i%7]),t+i*.045,.16,'sine',.07,0,1)};
+function label(n){try{let d=document.getElementById('gcombo');if(!d){d=document.createElement('div');d.id='gcombo';d.setAttribute('aria-hidden','true');document.body.appendChild(d)}d.innerHTML=`${n>=5?'🔥🔥':n>=3?'🔥':'⭐'} 連對 <b>${n}</b> 題！`;d.className='';void d.offsetWidth;d.className='go'+(n>=5?' hot':'');clearTimeout(label.t);label.t=setTimeout(()=>d.className='',1300)}catch(e){}}
+const G={
+ tap(){const t=performance.now();if(t-lastTap<90)return;lastTap=t;nt(620,0,.08,'triangle',.3,980);ns(0,.02,.1,4200,0,'highpass')},
+ /* 答對：每連對一題，音就高一階；連對3題以上加上亮晶晶的聲音，5題以上加上鼓聲 */
+ ok(){combo++;const k=UP[Math.min(combo,8)-1];[72,76,79].forEach((m,i)=>{nt(N(m+k),i*.07,.2,'triangle',.17,0,1);nt(N(m+k-12),i*.07,.16,'square',.035)});coin(.22,Math.min(k,7));if(combo>=3)spark(.3,Math.min(3+combo,9),84+k%5);if(combo>=5){kick(0);snare(.14);kick(.28);ns(0,.4,.07,600,5200)}if(combo>=2)label(combo)},
+ /* 答錯：輕輕的「噗—咚」，不嚇人 */
+ bad(){combo=0;nt(330,0,.16,'triangle',.14,277);nt(262,.15,.3,'triangle',.14,185)},
+ place(){nt(300,0,.09,'sine',.4,150);nt(880,.05,.1,'triangle',.18,1320);ns(0,.04,.1,2400,900)},
+ swap(){ns(0,.2,.13,700,3600,'bandpass',1.4);nt(480,0,.12,'sine',.1,960);nt(960,.1,.13,'sine',.1,1440,1)},
+ /* 升級：往上衝 */
+ floor(){[60,64,67,72,76,79,84].forEach((m,i)=>{nt(N(m),i*.06,.14,'square',.05,0,1);nt(N(m),i*.06,.16,'triangle',.13)});ns(0,.45,.08,500,6000);[72,76,79,84].forEach(m=>nt(N(m),.46,.6,'triangle',.1,0,1));kick(.46,.4);snare(.46,.12);spark(.55,7,84)},
+ /* 過關：勝利進行曲 */
+ fanfare(){const b=.13,M=[[0,67,1],[1,67,1],[2,67,1],[3,72,3],[6,67,1.5],[7.5,72,1.5],[9,76,1.5],[10.5,74,.5],[11,76,.5],[11.5,77,.5],[12,79,5]];M.forEach(([t,m,d])=>{nt(N(m),t*b,d*b+.08,'square',.06,0,1);nt(N(m),t*b,d*b+.1,'triangle',.14);nt(N(m-5),t*b,d*b+.05,'triangle',.06)});
+   [[0,48],[3,48],[6,43],[9,48],[12,48]].forEach(([t,m])=>nt(N(m),t*b,.3,'triangle',.2));[0,3,6,9,12].forEach(t=>kick(t*b));[1.5,4.5,7.5,10.5].forEach(t=>snare(t*b));for(let i=0;i<12;i++)hat(i*b);[72,76,79,84].forEach(m=>nt(N(m),12*b,1.1,'triangle',.07,0,1));spark(12.5*b,9,84)},
+ fire(){nt(380,0,.5,'sine',.13,2100);ns(0,.5,.05,1200,5200);kick(.52,.5);ns(.52,.6,.24,1500,220,'lowpass');for(let i=0;i<12;i++)ns(.62+i*.05+Math.random()*.03,.05,.07,5000+Math.random()*3000,0,'highpass');spark(.6,8,86)},
+ clap(){for(let i=0;i<34;i++)ns(i*.045+Math.random()*.04,.05,.28+Math.random()*.25,1100+Math.random()*1500,0,'bandpass',1.2);nt(900,.1,.5,'sine',.035,1500);nt(1100,.5,.5,'sine',.03,1700)},
+ fold(){ns(0,.32,.12,2600,700,'bandpass',1.2);nt(300,0,.3,'sine',.1,720)},
+ /* 連續答對的加分 */
+ bonus(){[79,83,86,91].forEach((m,i)=>nt(N(m),i*.055,.16,'square',.055,0,1));coin(.24,4);coin(.36,6)},
+ /* 破案了 */
+ solved(){[[0,64],[.11,67],[.22,71],[.33,76]].forEach(([t,m])=>{nt(N(m),t,.18,'triangle',.16,0,1);nt(N(m-12),t,.16,'square',.04)});[76,79,83,88].forEach(m=>nt(N(m),.5,.8,'triangle',.09,0,1));kick(.5,.42);snare(.5,.13);coin(.62);spark(.74,8,88)}};
+Object.keys(G).forEach(k=>SFX[k]=function(){if(!on())return;try{G[k].apply(null,arguments)}catch(e){}});
+SFX.ok=function(){if(on())try{G.ok()}catch(e){}else combo++};SFX.bad=function(){if(on())try{G.bad()}catch(e){}else combo=0};
+/* 每一個按鈕都有按下去的聲音（同一下不會重複） */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.floor');if(b&&!b.disabled&&!b.matches('.sfxT,.lfxbtn'))SFX.tap()},true);
+if(typeof ptAdd==='function'){const p0=ptAdd;ptAdd=function(n,w){const r=p0.apply(this,arguments);if(w==='連續答對')SFX.bonus();return r}}
+if(typeof levelScreen==='function'){const l0=levelScreen;levelScreen=function(){combo=0;return l0.apply(this,arguments)}}
+/* 老師說話時，音效變小聲 */
+if(typeof TTS==='object'&&TTS.one){const o0=TTS.one,s0=TTS.stop;TTS.one=function(t,g,d){duck(1);return o0.call(TTS,t,g,function(){duck(0);return d&&d.apply(this,arguments)})};if(s0)TTS.stop=function(){duck(0);return s0.apply(TTS,arguments)}}
+document.head.insertAdjacentHTML('beforeend',`<style>#gcombo{position:fixed;left:50%;top:9%;transform:translate(-50%,0) scale(.3);opacity:0;pointer-events:none;z-index:9999;background:linear-gradient(#fff3bf,#ffd43b);border:3px solid #f08c00;border-radius:1em;padding:.15em .8em;font-weight:900;font-size:clamp(20px,4.6vmin,40px);color:#862e00;white-space:nowrap;box-shadow:0 4px 0 #e67700}#gcombo b{font-size:1.35em;color:#e03131}#gcombo.hot{background:linear-gradient(#ffe066,#ff922b);border-color:#e03131}#gcombo.go{animation:gcb 1.25s both}@keyframes gcb{0%{opacity:0;transform:translate(-50%,0) scale(.3)}18%{opacity:1;transform:translate(-50%,0) scale(1.18)}30%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(.9)}}</style>`);
 })();
 </script>
 </body>
